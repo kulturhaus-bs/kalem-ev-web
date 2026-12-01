@@ -3,5 +3,5 @@
   "iban": "DE29 2695 1311 0161 3723 54",
   "bic": "NOLADE21GFW",
   "bank": "Sparkasse Gifhorn-Wolfsburg",
-  "paypalUrl": null
+  "paypalUrl": "https://www.paypal.com/qrcodes/managed/5bb33b82-6639-4326-af5c-ce7827a9fb56?utm_source=payandgetpaid"
 }
