@@ -15,7 +15,8 @@ const year = now.slice(0,4);
 const {upcoming,past,notice} = sortEvents(events,now);
 const cover = 'images/blog/coding-course/03.jpg';
 const projectUrl = p => '/projekte/' + p.slug + '/';
-const allImages = ['images/logo.png',cover,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
+const buildingPhoto = 'images/vereinsgebaeude.png';
+const allImages = ['images/logo.png',buildingPhoto,cover,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
   ...activities.map(a=>a.image),...allEvents.flatMap(event=>[event.image,...(event.gallery??[])])];
 await rm('dist',{recursive:true,force:true});
 await buildAssets(allImages);
@@ -179,8 +180,8 @@ page('/mitmachen/','Mitmachen','Mitglied werden, ehrenamtlich mitarbeiten oder m
     '<h2>Ehrenamtlich engagieren</h2><p>Sie können sich bei Veranstaltungen, Bildungsangeboten und Projekten einbringen. Schreiben Sie uns, welche Aufgaben Sie interessieren.</p>'+
     '<h2>Verein unterstützen</h2><p>Für Kooperationen oder Unterstützung bei einer Veranstaltung sprechen Sie uns gerne an.</p>'+button('/kontakt/','Kontakt aufnehmen'))));
 page('/kontakt/','Kontakt','Adresse, Telefon, E-Mail und Anfahrt zu KALEM e.V. in Gifhorn.',
-  lead('Kontakt','Wir freuen uns auf Ihre Nachricht.')+section('So erreichen Sie uns',contact(site)+
-    '<p>'+link(site.instagram,'Instagram · @kalem.ev')+'</p>'+button(site.directions,'Route bei Google Maps planen')));
+  lead('Kontakt','Wir freuen uns auf Ihre Nachricht.')+section('So erreichen Sie uns','<div class="actions"><figure>'+image(buildingPhoto,'Straßenansicht des Vereinsgebäudes von KALEM e.V. in Gifhorn',{sizes:'120px'})+'</figure><div>'+contact(site)+
+    '<p>'+link(site.instagram,'Instagram · @kalem.ev')+'</p>'+button(site.directions,'Route bei Google Maps planen')+'</div></div>'));
 for (const [path,title] of legal) {
   const key = path.slice(1,-1);
   let html = await read('src/content/'+key+'.html','utf8');
