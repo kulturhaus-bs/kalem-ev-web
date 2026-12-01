@@ -11773,3 +11773,105 @@ button:focus-visible {
     transition: none;
   }
 }
+
+.iftar-page main {
+  padding-top: 8rem;
+}
+
+.iftar-page .iftar-event-subheading {
+  margin-bottom: 0.75rem;
+  color: var(--kalem-green);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.iftar-page .iftar-event-intro {
+  max-width: 760px;
+  margin: 0 auto;
+  color: var(--kalem-muted);
+}
+
+.iftar-page .iftar-event-card {
+  max-width: 850px;
+  margin: 2rem auto 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 0.75rem;
+  background-color: #fff;
+  box-shadow: 0 8px 28px rgba(16, 59, 53, 0.12);
+}
+
+.iftar-page .iftar-event-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+}
+
+.iftar-page .iftar-event-facts dt {
+  margin-bottom: 0.35rem;
+  color: var(--kalem-green);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.iftar-page .iftar-event-facts dd,
+.iftar-page .iftar-event-card address {
+  margin: 0;
+  color: var(--kalem-ink);
+  font-style: normal;
+}
+
+.iftar-page .iftar-event-welcome,
+.iftar-page .iftar-event-sponsors,
+.iftar-page .iftar-event-contact {
+  margin: 1.5rem 0 0;
+  text-align: center;
+}
+
+.iftar-page .iftar-event-welcome {
+  color: var(--kalem-green);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.iftar-page .iftar-event-sponsors,
+.iftar-page .iftar-event-contact {
+  color: var(--kalem-muted);
+}
+
+.iftar-page .iftar-event-card a {
+  color: var(--kalem-green);
+}
+
+.iftar-page .iftar-form-heading {
+  margin: 3rem 0 0;
+  color: var(--kalem-green);
+}
+
+.iftar-page .iftar-form-card {
+  max-width: 850px;
+  margin: 2rem auto 0;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background-color: #fff;
+  box-shadow: 0 8px 28px rgba(16, 59, 53, 0.12);
+}
+
+.iftar-page .iftar-form-frame {
+  display: block;
+  width: 100%;
+  height: 876px;
+  border: 0;
+}
+
+.iftar-page .text-muted a {
+  color: var(--kalem-green);
+}
+
+@media (max-width: 575.98px) {
+  .iftar-page .iftar-form-frame {
+    height: 1100px;
+  }
+}
