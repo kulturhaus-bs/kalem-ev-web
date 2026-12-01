@@ -1,3 +1,4 @@
+import { membership, donations } from './membership.mjs';
 import { readFile as read, writeFile, readdir, mkdir, rm, copyFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { berlinClock, calendar, eventUrl, sortEvents, classify, registrationOpen, validateEvents } from './events.mjs';
@@ -20,6 +21,8 @@ const allImages = ['images/logo.png',buildingPhoto,cover,...projects.flatMap(p=>
   ...activities.map(a=>a.image),...allEvents.flatMap(event=>[event.image,...(event.gallery??[])])];
 await rm('dist',{recursive:true,force:true});
 await buildAssets(allImages);
+await mkdir('dist/downloads',{recursive:true});
+await copyFile('src/downloads/mitgliedsantrag-kalem.docx','dist/downloads/mitgliedsantrag-kalem.docx');
 
 const date = value => new Intl.DateTimeFormat('de-DE',{dateStyle:'long',timeZone:'UTC'}).format(new Date(value));
 const description = value => value.length > 155 ? value.slice(0,152).replace(/\s+\S*$/,'')+'…' : value;
@@ -173,12 +176,14 @@ page('/partner/','Partner und Sponsoren','Organisationen, die Veranstaltungen od
     return section(category==='Sponsor'?'Sponsoren':category,sponsors(group)+(associated.length?'<p>Unterstützte Veranstaltungen: '+
       associated.map(event=>link(eventUrl(event),event.title+' '+event.startDate.slice(0,4))).join(', ')+'</p>':''));
   }).join('')+section('Kooperation anfragen',prose('<p>Sie möchten eine Veranstaltung unterstützen oder eine gemeinsame Idee entwickeln?</p>'+button('/kontakt/','Kontakt aufnehmen')),'tinted'));
+page('/mitgliedsantrag/','Mitgliedsantrag','Mitgliedschaft bei KALEM e.V. schriftlich beantragen.',lead('Mitgliedsantrag')+body(prose(membership(site))));
+page('/spenden/','Spenden','KALEM e.V. in Gifhorn mit einer Spende unterstützen.',lead('Spenden')+body(prose(donations(await data('donations')))));
 page('/mitmachen/','Mitmachen','Mitglied werden, ehrenamtlich mitarbeiten oder mit KALEM e.V. zusammenarbeiten.',
   lead('Mitmachen','Gestalten Sie das Vereinsleben mit.')+body(prose('<h2>Mitglied werden</h2>'+
     '<p>Wer die Ziele des Vereins unterstützt, kann einen schriftlichen Antrag an den Vorstand richten. Über die Aufnahme entscheidet der Vorstand.</p>'+
-    '<p>'+link('/satzung/#abschnitt-5','Regelungen zur Mitgliedschaft')+' · '+link('mailto:'+site.email,'Mitgliedsantrag erfragen')+'</p>'+
+    '<p>'+link('/satzung/#abschnitt-5','Regelungen zur Mitgliedschaft')+' · '+button('/mitgliedsantrag/','Mitgliedsantrag ausfüllen')+'</p>'+
     '<h2>Ehrenamtlich engagieren</h2><p>Sie können sich bei Veranstaltungen, Bildungsangeboten und Projekten einbringen. Schreiben Sie uns, welche Aufgaben Sie interessieren.</p>'+
-    '<h2>Verein unterstützen</h2><p>Für Kooperationen oder Unterstützung bei einer Veranstaltung sprechen Sie uns gerne an.</p>'+button('/kontakt/','Kontakt aufnehmen'))));
+    '<h2>Verein unterstützen</h2><p>Für Kooperationen oder Unterstützung bei einer Veranstaltung sprechen Sie uns gerne an.</p>'+button('/kontakt/','Kontakt aufnehmen')+' · '+link('/spenden/','Für KALEM e.V. spenden'))));
 page('/kontakt/','Kontakt','Adresse, Telefon, E-Mail und Anfahrt zu KALEM e.V. in Gifhorn.',
   lead('Kontakt','Wir freuen uns auf Ihre Nachricht.')+section('So erreichen Sie uns','<div class="actions"><figure>'+image(buildingPhoto,'Straßenansicht des Vereinsgebäudes von KALEM e.V. in Gifhorn',{sizes:'120px'})+'</figure><div>'+contact(site)+
     '<p>'+link(site.instagram,'Instagram · @kalem.ev')+'</p>'+button(site.directions,'Route bei Google Maps planen')+'</div></div>'));

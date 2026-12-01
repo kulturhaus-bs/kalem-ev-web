@@ -113,3 +113,8 @@ if (share && (navigator.share || navigator.clipboard)) {
 
 const legacy = { '#satzungModal':'/satzung/', '#datenschutzModal':'/datenschutz/', '#impressumModal':'/impressum/' };
 if (location.pathname === '/' && Object.hasOwn(legacy, location.hash)) location.replace(legacy[location.hash]);
+
+for (const button of document.querySelectorAll('[data-print]')) {
+  button.hidden = false;
+  button.addEventListener('click', () => window.print());
+}
