@@ -11824,7 +11824,6 @@ button:focus-visible {
 }
 
 .iftar-page .iftar-event-welcome,
-.iftar-page .iftar-event-sponsors,
 .iftar-page .iftar-event-contact {
   margin: 1.5rem 0 0;
   text-align: center;
@@ -11836,13 +11835,57 @@ button:focus-visible {
   font-weight: 700;
 }
 
-.iftar-page .iftar-event-sponsors,
 .iftar-page .iftar-event-contact {
   color: var(--kalem-muted);
 }
 
 .iftar-page .iftar-event-card a {
   color: var(--kalem-green);
+}
+
+.iftar-page .iftar-sponsors {
+  margin-top: 1.75rem;
+}
+
+.iftar-page .iftar-sponsors-heading {
+  margin-bottom: 1rem;
+  color: var(--kalem-green);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.iftar-page .iftar-sponsor-logos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+}
+
+.iftar-page .iftar-sponsor-logos figure {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid rgba(37, 51, 47, 0.1);
+  border-radius: 0.5rem;
+  background-color: #fff;
+}
+
+.iftar-page .iftar-sponsor-logos img {
+  display: block;
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+}
+
+.iftar-page .iftar-sponsor-logos figcaption {
+  margin-top: 0.75rem;
+  color: var(--kalem-ink);
+  font-weight: 700;
+  text-align: center;
 }
 
 .iftar-page .iftar-form-heading {
