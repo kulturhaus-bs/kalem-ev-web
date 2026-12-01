@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync,readFileSync,readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { load } from 'cheerio';
+const domain = 'https://kalem-ev.de';
+const parse = path => load(readFileSync(path,'utf8'));
+const targets = new Map(readdirSync('dist',{recursive:true})
+  .filter(name=>name.endsWith('.html')).map(name=>{
+    const route = ('/'+name.replaceAll('\\','/')).replace(/index\.html$/,'');
+    return [route,parse(join('dist',name))];
+  }));
+test('Produktionsseiten, interne Links, Assets, Sprungmarken und Metadaten',()=>{
+  assert.ok(targets.size >= 24);
+  for (const [route,$] of targets) {
+    assert.equal($('html').attr('lang'),'de',route);
+    assert.equal($('main h1').length,1,route);
+    assert.equal($('title').length,1,route);
+    assert.ok($('meta[name="description"]').attr('content'),route);
+    const canonical = $('link[rel="canonical"]').attr('href');
+    assert.ok(canonical.startsWith(domain+'/'),route);
+    if (!$('meta[name="robots"]').attr('content').includes('noindex')) assert.equal(canonical,domain+route);
+    const ids = $('[id]').map((_,el)=>$(el).attr('id')).get();
+    assert.equal(new Set(ids).size,ids.length,route);
+    $('script[type="application/ld+json"]').each((_,el)=>assert.ok(JSON.parse($(el).text())['@type'],route));
+    $('[href],[src],[srcset]').each((_,el)=>{
+      const element = $(el);
+      for (const value of [element.attr('href'),element.attr('src'),
+        ...(element.attr('srcset')??'').split(',').map(part=>part.trim().split(' ')[0])].filter(Boolean)) {
+        const url = new URL(value,domain+route);
+        assert.ok(!['javascript:','http:'].includes(url.protocol),route+' '+value);
+        if (url.origin !== domain) {
+          assert.ok(!el.attribs.src,route+' lädt externen Inhalt '+value);
+          continue;
+        }
+        const target = targets.get(url.pathname);
+        assert.ok(target || existsSync('dist'+url.pathname),route+' '+value);
+        if (target && url.hash) {
+          const id = decodeURIComponent(url.hash.slice(1));
+          assert.ok(target('[id]').toArray().some(el=>el.attribs.id===id),route+' '+value);
+        }
+      }
+      if (el.name==='img') assert.ok('alt' in el.attribs && el.attribs.width && el.attribs.height,route);
+    });
+  }
+});
+test('Sitemap, robots.txt, CNAME, Satzung und öffentliche Dateien',()=>{
+  const sitemap = load(readFileSync('dist/sitemap.xml','utf8'),{xmlMode:true});
+  const urls = sitemap('loc').map((_,el)=>sitemap(el).text()).get();
+  for (const [route,$] of targets) assert.equal(urls.includes(domain+route),!$('meta[name="robots"]').attr('content').includes('noindex'),route);
+  assert.match(readFileSync('dist/robots.txt','utf8'),/Sitemap: https:\/\/kalem-ev.de\/sitemap.xml/);
+  assert.equal(readFileSync('dist/CNAME','utf8').trim(),'kalem-ev.de');
+  assert.equal(targets.get('/satzung/')('main h2').length,15);
+  for (const path of ['dist/docs','dist/src','dist/.github','dist/package.json']) assert.ok(!existsSync(path),path);
+});

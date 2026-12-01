@@ -1,0 +1,22 @@
+[
+  {
+    "title": "Bildung & Kurse",
+    "category": "Bildung & Kurse",
+    "description": "Für Kinder, Jugendliche und Erwachsene – von Deutschkursen über Coding bis hin zu Leseclubs und Seminaren."
+  },
+  {
+    "title": "Integration & Begegnung",
+    "category": "Integration & Begegnung",
+    "description": "Wir fördern den interkulturellen und interreligiösen Dialog und schaffen Räume für Austausch und Verständnis."
+  },
+  {
+    "title": "Beratung & Unterstützung",
+    "category": "Beratung & Unterstützung",
+    "description": "Ob im Alltag, in Schulen, Ausbildung, Studium oder Beruf – wir unterstützen, wenn Hilfe gebraucht wird."
+  },
+  {
+    "title": "Veranstaltungen & Projekte",
+    "category": "Veranstaltungen & Projekte",
+    "description": "Regelmäßige Veranstaltungen, Workshops und Ausflüge bringen Menschen zusammen."
+  }
+]

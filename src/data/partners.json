@@ -1,0 +1,29 @@
+[
+  {
+    "name": "TLB Braunschweig",
+    "logo": "images/iftar-sponsors/tlb.png",
+    "website": "https://www.tlbraunschweig.de",
+    "category": "Sponsor",
+    "events": [
+      "iftar-2027"
+    ]
+  },
+  {
+    "name": "KEYFET",
+    "logo": "images/iftar-sponsors/keyfet.jpeg",
+    "website": "https://keyfet-gifhorn.eatbu.com/?lang=de",
+    "category": "Sponsor",
+    "events": [
+      "iftar-2027"
+    ]
+  },
+  {
+    "name": "timetohelp",
+    "logo": "images/iftar-sponsors/timetohelp.jpeg",
+    "website": "https://timetohelp.eu",
+    "category": "Sponsor",
+    "events": [
+      "iftar-2027"
+    ]
+  }
+]
