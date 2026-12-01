@@ -3,27 +3,48 @@
     "name": "TLB Braunschweig",
     "logo": "images/iftar-sponsors/tlb.png",
     "website": "https://www.tlbraunschweig.de",
-    "category": "Sponsor",
+    "category": "Kooperationspartner",
     "events": [
       "iftar-2027"
-    ]
+    ],
+    "eventOnly": true
   },
   {
     "name": "KEYFET",
     "logo": "images/iftar-sponsors/keyfet.jpeg",
     "website": "https://keyfet-gifhorn.eatbu.com/?lang=de",
-    "category": "Sponsor",
+    "category": "Kooperationspartner",
     "events": [
       "iftar-2027"
-    ]
+    ],
+    "eventOnly": true
   },
   {
     "name": "timetohelp",
     "logo": "images/iftar-sponsors/timetohelp.jpeg",
     "website": "https://timetohelp.eu",
-    "category": "Sponsor",
+    "category": "Kooperationspartner",
     "events": [
       "iftar-2027"
-    ]
+    ],
+    "eventOnly": true
+  },
+  {
+    "name": "GWG – Gifhorner Wohnungsbau-Genossenschaft eG",
+    "logo": "images/kooperationspartner/gwg.jpg",
+    "website": "https://www.gwg-gifhorn.de/",
+    "category": "Kooperationspartner"
+  },
+  {
+    "name": "Der Kinderschutzbund Gifhorn",
+    "logo": "images/kooperationspartner/kinderschutzbund.jpg",
+    "website": "https://www.kinderschutzbund-gf.de/",
+    "category": "Kooperationspartner"
+  },
+  {
+    "name": "Wir füreinander im Quartier",
+    "logo": "images/kooperationspartner/quartiersbeirat.png",
+    "website": "https://www.quartiersbeirat-gifhorn-wir-fuereinander-im-quartier.de/",
+    "category": "Kooperationspartner"
   }
 ]
