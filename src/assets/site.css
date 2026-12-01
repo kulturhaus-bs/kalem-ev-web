@@ -143,3 +143,13 @@ dialog .actions { justify-content: space-between; margin-block: .5rem; }
 .signature { border-top:1px solid currentColor; margin:4rem 0 1rem; }
 @media print { .membership button { display:none; } .membership input { color:black; background:white; } }
 @media print { .original-form { display:none; } }
+
+.paypal-link img { width:3.4rem; height:auto; border-radius:.2rem; }
+.paypal-link { gap:.7rem; }
+.hero figure:has(img[src*="vereinsgebaeude"]) { display:grid; place-items:center; background:var(--white); }
+.hero figure img[src*="vereinsgebaeude"] { width:auto; height:clamp(10rem,21vw,18rem); max-width:100%; aspect-ratio:auto; object-fit:contain; }
+.membership { max-width:48rem; background:var(--white); border:var(--border); padding:var(--gutter); border-radius:var(--radius); }
+.membership fieldset { border:0; border-top:var(--border); padding:1rem 0; }
+.membership legend { padding-right:.6rem; color:var(--green); font-weight:700; }
+.membership label { gap:.25rem; }
+.membership input:not([type=checkbox],[type=radio]) { border:1px solid var(--sage); border-radius:var(--radius); min-height:2.75rem; }
