@@ -1,0 +1,19 @@
+{
+  "id": "origami-workshop-2025-05-28",
+  "slug": "origami-workshop",
+  "title": "Origami-Workshop",
+  "startDate": "2025-05-28",
+  "category": "Bildung",
+  "description": "Beim gemeinsamen Papierfalten entstanden farbige Origami-Arbeiten.",
+  "image": "images/vereinschronik/seite-12.webp",
+  "imageAlt": "Vereinschronik: Origami-Workshop",
+  "gallery": [
+    "images/vereinschronik/seite-13.webp"
+  ],
+  "galleryAlt": [
+    "Eindrücke von Origami-Workshop"
+  ],
+  "startTime": "15:00",
+  "endTime": "16:30",
+  "venue": "Im Heidland 11B, 38518 Gifhorn"
+}
