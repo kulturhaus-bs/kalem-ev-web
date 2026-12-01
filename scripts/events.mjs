@@ -7,6 +7,7 @@ export function validDate(date) {
     Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
 }
 export function eventUrl(event) {
+  if (event.directLink) return event.directLink;
   return '/veranstaltungen/' + event.startDate.slice(0, 4) + '/' + event.slug + '/';
 }
 export function berlinClock(date = new Date()) {
@@ -24,6 +25,7 @@ export function validateEvents(events, checkAsset) {
     }
     const fail = field => { throw Error(event.id + ': ungültiges Feld ' + field); };
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(event.id) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(event.slug)) fail('ID oder Slug');
+    if (event.directLink !== undefined && !/^\/[a-z0-9-]+\/$/.test(event.directLink)) fail('directLink');
     if (!validDate(event.startDate)) fail('startDate');
     for (const key of ['endDate','registrationDeadline','published','updated']) {
       if (event[key] !== undefined && !validDate(event[key])) fail(key);

@@ -11,7 +11,7 @@ const targets = new Map(readdirSync('dist',{recursive:true})
     return [route,parse(join('dist',name))];
   }));
 test('Produktionsseiten, interne Links, Assets, Sprungmarken und Metadaten',()=>{
-  assert.ok(targets.size >= 24);
+  assert.ok(targets.size >= 23);
   for (const [route,$] of targets) {
     assert.equal($('html').attr('lang'),'de',route);
     assert.equal($('main h1').length,1,route);
@@ -52,4 +52,17 @@ test('Sitemap, robots.txt, CNAME, Satzung und öffentliche Dateien',()=>{
   assert.equal(readFileSync('dist/CNAME','utf8').trim(),'kalem-ev.de');
   assert.equal(targets.get('/satzung/')('main h2').length,15);
   for (const path of ['dist/docs','dist/src','dist/.github','dist/package.json']) assert.ok(!existsSync(path),path);
+});
+
+test('Iftar-Einladung ist ausschließlich über den Direktlink erreichbar',()=>{
+  const path = '/iftar-anmeldung-2027/';
+  const invitation = targets.get(path);
+  assert.equal(invitation('h1').text(),'Sharing Ramadan');
+  assert.match(invitation('meta[name="robots"]').attr('content'),/noindex/);
+  assert.ok(!existsSync('dist/veranstaltungen/2027/iftar-abend'));
+  assert.ok(!existsSync('dist'+path+'termin.ics'));
+  for (const [route,$] of targets) {
+    if (route !== path) assert.ok(!$.html().includes(path),route);
+  }
+  assert.ok(!readFileSync('dist/sitemap.xml','utf8').includes(path));
 });

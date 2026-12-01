@@ -7,15 +7,16 @@ import { layout, escape as e, link, image, contact, legal } from './layout.mjs';
 const data = async file => JSON.parse(await read('src/data/' + file + '.json','utf8'));
 const [site, about, activities, projects, partners] = await Promise.all(['site','about','activities','projects','partners'].map(data));
 const eventFiles = (await readdir('src/data/events')).filter(file => file.endsWith('.json')).sort();
-const events = await Promise.all(eventFiles.map(file => data('events/' + file.slice(0,-5))));
-validateEvents(events,checkAsset);
+const allEvents = await Promise.all(eventFiles.map(file => data('events/' + file.slice(0,-5))));
+validateEvents(allEvents,checkAsset);
+const events = allEvents.filter(event => !event.directLink);
 const now = berlinClock(process.env.KALEM_BUILD_DATE ? new Date(process.env.KALEM_BUILD_DATE) : undefined);
 const year = now.slice(0,4);
 const {upcoming,past,notice} = sortEvents(events,now);
 const cover = 'images/blog/coding-course/03.jpg';
 const projectUrl = p => '/projekte/' + p.slug + '/';
 const allImages = ['images/logo.png',cover,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
-  ...activities.map(a=>a.image),...events.flatMap(event=>[event.image,...(event.gallery??[])])];
+  ...activities.map(a=>a.image),...allEvents.flatMap(event=>[event.image,...(event.gallery??[])])];
 await rm('dist',{recursive:true,force:true});
 await buildAssets(allImages);
 
@@ -106,7 +107,7 @@ page('/veranstaltungen/','Veranstaltungen','Termine und Rückblicke zu Veranstal
 page(archive,'Veranstaltungsarchiv','Vergangene Veranstaltungen von KALEM e.V. nach Jahr und Kategorie.',
   lead('Veranstaltungsarchiv')+body('<div data-filter>'+filters(past.map(filterEvent))+list(past,'Zurzeit sind keine vergangenen Veranstaltungen veröffentlicht.')+'</div>'),
   {crumbs:eventCrumbs});
-for (const event of events) {
+for (const event of allEvents) {
   const url = eventUrl(event);
   const eventPartners = partners.filter(p=>p.events?.includes(event.id));
   const open = registrationOpen(event,now);
@@ -138,14 +139,14 @@ for (const event of events) {
       const group = eventPartners.filter(p=>p.category===category&&p.visible!==false);
       return group.length?section({Sponsor:'Sponsoren',Förderer:'Förderer',Veranstaltungspartner:'Veranstaltungspartner',Kooperationspartner:'Kooperationspartner'}[category],sponsors(group),'tinted'):'';
     }).join('');
-  const schema = event.venue && event.address && event.status!=='verschoben' ? [{ '@context':'https://schema.org','@type':'Event',
+  const schema = !event.directLink && event.venue && event.address && event.status!=='verschoben' ? [{ '@context':'https://schema.org','@type':'Event',
     name:event.title,description:event.description,url:site.domain+url,startDate:event.startDate+(event.startTime?'T'+event.startTime+':00':''),
     ...(event.endDate||event.endTime?{endDate:(event.endDate??event.startDate)+(event.endTime?'T'+event.endTime+':00':'')}:{}),
     ...(event.image?{image:site.domain+images.get(event.image).variants.at(-1).url}:{}),
     eventStatus:'https://schema.org/'+(event.status==='abgesagt'?'EventCancelled':'EventScheduled'),
     location:{'@type':'Place',name:event.venue,address:event.address},
     ...(event.organizer?{organizer:{'@type':'Organization',name:event.organizer}}:{}) }] : [];
-  page(url,event.seoTitle??event.title,description(event.seoDescription??event.description),content,{crumbs:eventCrumbs,schema,image:event.image});
+  page(url,event.seoTitle??event.title,description(event.seoDescription??event.description),content,{crumbs:event.directLink ? [] : eventCrumbs,noindex:Boolean(event.directLink),schema,image:event.image});
 }
 const galleryItems = [...projects.filter(p=>p.images.length),...past.filter(event=>event.gallery?.length||event.report).map(event=>({year:event.startDate.slice(0,4),category:event.category}))];
 page('/blog-galerie/','Vereinsleben und Galerie','Berichte und Fotoalben von Projekten und Veranstaltungen des KALEM e.V.',
@@ -191,12 +192,6 @@ for (const [path,title] of legal) {
 }
 page('/404.html','Seite nicht gefunden','Die angeforderte Seite ist nicht verfügbar.',lead('Seite nicht gefunden')+
   body('<p>'+link('/','Zur Startseite')+' · '+link('/veranstaltungen/','Zu den Veranstaltungen')+' · '+link('/kontakt/','Kontakt')+'</p>'),{noindex:true});
-const iftar = events.find(event=>event.id==='iftar-2027');
-if (iftar) {
-  const target = eventUrl(iftar);
-  page('/iftar-anmeldung-2027/','Iftar-Anmeldung 2027','Weiter zur Veranstaltung Sharing Ramadan.',lead('Iftar-Anmeldung 2027')+
-    body(button(target+'#anmeldung','Zu Sharing Ramadan')),{noindex:true,canonical:target});
-}
 const home = pages.find(page=>page.path==='/');
 home.content += '<div class="legacy-links"><a id="satzungModal" href="/satzung/">Satzung</a><a id="datenschutzModal" href="/datenschutz/">Datenschutz</a><a id="impressumModal" href="/impressum/">Impressum</a></div>';
 for (const item of pages) {
