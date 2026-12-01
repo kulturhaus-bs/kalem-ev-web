@@ -11344,10 +11344,8 @@ body {
 }
 
 #mainNav .navbar-brand img {
-  border-radius: 50%;
   object-fit: cover;
   background: #fff;
-  box-shadow: 0 0 0 2px rgba(230, 184, 74, 0.7);
 }
 
 #mainNav .navbar-nav .nav-item .nav-link.active,
