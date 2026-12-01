@@ -61,7 +61,14 @@ nav ul, .crumbs ol { list-style: none; margin: 0; padding: 0; }
 .hero, .page-lead { background: var(--mint); padding-block: var(--section); }
 .hero-grid, .grid, .footer-grid { display: grid; gap: 1.4rem; }
 .hero-grid { align-items: center; }
-.hero figure img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--radius); }
+.hero { background: #eaf0e9; }
+.hero-grid { max-width: 62rem; }
+.hero h1 { max-width: 16ch; text-wrap: balance; }
+.hero figure { width: min(100%, 15rem); }
+.hero figure img { display: block; width: 100%; height: auto; border-radius: 6rem 6rem .35rem .35rem; }
+.hero figcaption { margin-top: .65rem; font-size: .88rem; color: var(--muted); }
+.hero .actions .button:nth-child(2) { color: var(--green); background: transparent; }
+.hero .actions .button:nth-child(2):hover { background: var(--white); }
 .hero p:not(.eyebrow), .page-lead p { max-width: 45ch; color: var(--muted); font-size: clamp(1.04rem, 2vw, 1.2rem); }
 .eyebrow { color: var(--muted); font-size: var(--small); font-weight: 700; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; }
@@ -112,7 +119,7 @@ dialog .actions { justify-content: space-between; margin-block: .5rem; }
   .photo-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @media (min-width: 55rem) {
-  .hero-grid { grid-template-columns: 1fr .95fr; gap: 3rem; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr) 15rem; gap: clamp(2rem, 6vw, 6rem); }
   .grid, .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #navigation { flex-basis: auto; }
   #navigation ul { display: flex; flex-wrap: wrap; }
@@ -146,8 +153,6 @@ dialog .actions { justify-content: space-between; margin-block: .5rem; }
 
 .paypal-link img { width:3.4rem; height:auto; border-radius:.2rem; }
 .paypal-link { gap:.7rem; }
-.hero figure:has(img[src*="vereinsgebaeude"]) { display:grid; place-items:center; background:var(--white); }
-.hero figure img[src*="vereinsgebaeude"] { width:auto; height:clamp(10rem,21vw,18rem); max-width:100%; aspect-ratio:auto; object-fit:contain; }
 .membership { max-width:48rem; background:var(--white); border:var(--border); padding:var(--gutter); border-radius:var(--radius); }
 .membership fieldset { border:0; border-top:var(--border); padding:1rem 0; }
 .membership legend { padding-right:.6rem; color:var(--green); font-weight:700; }
