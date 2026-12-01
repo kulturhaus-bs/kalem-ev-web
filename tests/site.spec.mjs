@@ -2,7 +2,7 @@ import { test,expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test('Navigation bei sieben Bildschirmbreiten und ohne horizontales Scrollen',async ({page})=>{
-  const paths = ['/','/ueber-uns/','/aktivitaeten/','/veranstaltungen/','/veranstaltungen/archiv/','/veranstaltungen/2027/iftar-abend/',
+  const paths = ['/','/ueber-uns/','/aktivitaeten/','/veranstaltungen/','/veranstaltungen/archiv/','/iftar-anmeldung-2027/',
     '/blog-galerie/','/projekte/','/projekte/coding-kurse/','/partner/','/mitmachen/','/kontakt/','/satzung/','/impressum/','/datenschutz/','/404.html'];
   const errors = [];
   page.on('pageerror',error=>errors.push(error.message));
@@ -62,7 +62,7 @@ test('Öffentliche Inhalte und Navigation funktionieren ohne JavaScript',async (
   await expect(page.locator('h1')).toHaveText('Interkultureller Leseclub');
   await context.close();
 });
-for (const path of ['/','/veranstaltungen/','/veranstaltungen/2027/iftar-abend/','/projekte/coding-kurse/','/satzung/','/kontakt/']) {
+for (const path of ['/','/veranstaltungen/','/iftar-anmeldung-2027/','/projekte/coding-kurse/','/satzung/','/kontakt/']) {
   test('axe '+path,async ({page})=>{
     await page.goto(path);
     const result = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
