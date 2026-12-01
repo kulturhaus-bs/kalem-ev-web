@@ -33,8 +33,14 @@
       "Mitmachen"
     ],
     [
+      "/spenden/",
+      "Spenden"
+    ],
+    [
       "/kontakt/",
       "Kontakt"
     ]
-  ]
+  ],
+  "whatsapp": "https://whatsapp.com/channel/0029VbACQQT05MUhsqski038",
+  "membershipEndpoint": ""
 }

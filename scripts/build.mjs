@@ -15,10 +15,10 @@ const events = allEvents.filter(event => !event.directLink);
 const now = berlinClock(process.env.KALEM_BUILD_DATE ? new Date(process.env.KALEM_BUILD_DATE) : undefined);
 const year = now.slice(0,4);
 const {upcoming,past,notice} = sortEvents(events,now);
-const cover = 'images/blog/coding-course/03.jpg';
+const donationSettings = await data('donations');
 const projectUrl = p => '/projekte/' + p.slug + '/';
 const buildingPhoto = 'images/vereinsgebaeude.png';
-const allImages = ['images/logo.png',buildingPhoto,cover,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
+const allImages = ['images/logo.png',buildingPhoto,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
   ...activities.map(a=>a.image),...allEvents.flatMap(event=>[event.image,...(event.gallery??[])])];
 await rm('dist',{recursive:true,force:true});
 await buildAssets(allImages);
@@ -75,14 +75,15 @@ const activityCard = a => '<article class="tile">'+image(a.image,a.imageAlt??'')
     ['Teilnahme',a.requirements],['Kosten',a.fee],['Ansprechperson',a.contactPerson],['Status',a.status]].map(([k,v])=>meta(k,v)).join('')+'</dl>'+
   (a.registrationUrl?link(a.registrationUrl,'Zur Anmeldung'):'')+(a.contactUrl?link(a.contactUrl,'Kontakt zum Angebot'):'')+'</article>';
 const org = {'@context':'https://schema.org','@type':'Organization','@id':site.domain+'/#verein',name:site.name,url:site.domain,
-  logo:site.domain+images.get('images/logo.png').variants.at(-1).url,email:site.email,telephone:site.phoneUrl,sameAs:[site.instagram]};
+  logo:site.domain+images.get('images/logo.png').variants.at(-1).url,email:site.email,telephone:site.phoneUrl,sameAs:[site.instagram,site.whatsapp]};
 const featured = [...upcoming.filter(a=>a.featured),...upcoming.filter(a=>!a.featured)].slice(0,3).sort((a,b)=>upcoming.indexOf(a)-upcoming.indexOf(b));
 const recent = [...past.filter(event=>event.report).slice(0,2).map(eventCard),...projects.slice(0,3).map(projectCard)].slice(0,3);
 page('/','KALEM e.V. – Kulturverein in Gifhorn','KALEM e.V. fördert Bildung, Integration und kulturellen Austausch in Gifhorn. Entdecken Sie unsere Aktivitäten, Projekte und Veranstaltungen.',
   '<section class="hero"><div class="shell hero-grid"><div><p class="eyebrow">Kulturverein in Gifhorn</p><h1>Kultur Miteinander<br>Erleben.</h1>'+
   '<p>Wir verbinden Menschen, fördern Bildung und schaffen Räume für Begegnung und kulturellen Austausch.</p><div class="actions">'+
-  button('/veranstaltungen/','Veranstaltungen entdecken')+link('/ueber-uns/','Unseren Verein kennenlernen')+'</div></div><figure>'+
-  image(cover,'Teilnehmende sitzen bei einem Coding-Kurs vor Computern',{priority:true})+'</figure></div></section>'+
+  button('/veranstaltungen/','Veranstaltungen entdecken')+button('/mitgliedsantrag/','Mitglied werden')+link('/spenden/','Spenden')+'</div></div><figure>'+
+  image(buildingPhoto,'Straßenansicht des KALEM-Vereinsgebäudes in Gifhorn',{priority:true})+'</figure></div></section>'+
+  section('Unsere Vereinsarbeit unterstützen',donations(donationSettings)) +
   section('Gemeinsam in Gifhorn',prose('<p>Seit 2012 engagieren wir uns in Gifhorn für Bildung, Integration und den Austausch zwischen Kulturen.</p>'+
     '<p>Wir fördern Sprachkenntnisse, begleiten Menschen bei Fragen zu Schule, Beruf und Alltag und organisieren Angebote für Kinder, Jugendliche und Erwachsene.</p>'))+
   section('Kommende Veranstaltungen',list(featured,'Zurzeit sind keine kommenden Veranstaltungen veröffentlicht.')+'<p>'+link('/veranstaltungen/','Alle Veranstaltungen')+'</p>','tinted')+
@@ -172,7 +173,7 @@ for (const p of projects) {
 page('/partner/','Kooperationspartner','Die Kooperationspartner von KALEM e.V. in Gifhorn.',
   lead('Kooperationspartner')+body(sponsors(publicPartners))+section('Kooperation anfragen',prose('<p>Sie möchten eine Veranstaltung unterstützen oder eine gemeinsame Idee entwickeln?</p>'+button('/kontakt/','Kontakt aufnehmen')),'tinted'));
 page('/mitgliedsantrag/','Mitgliedsantrag','Mitgliedschaft bei KALEM e.V. schriftlich beantragen.',lead('Mitgliedsantrag')+body(prose(membership(site))));
-page('/spenden/','Spenden','KALEM e.V. in Gifhorn mit einer Spende unterstützen.',lead('Spenden')+body(prose(donations(await data('donations')))));
+page('/spenden/','Spenden','KALEM e.V. in Gifhorn mit einer Spende unterstützen.',lead('Spenden')+body(prose(donations(donationSettings))));
 page('/mitmachen/','Mitmachen','Mitglied werden, ehrenamtlich mitarbeiten oder mit KALEM e.V. zusammenarbeiten.',
   lead('Mitmachen','Gestalten Sie das Vereinsleben mit.')+body(prose('<h2>Mitglied werden</h2>'+
     '<p>Wer die Ziele des Vereins unterstützt, kann einen schriftlichen Antrag an den Vorstand richten. Über die Aufnahme entscheidet der Vorstand.</p>'+
@@ -181,7 +182,7 @@ page('/mitmachen/','Mitmachen','Mitglied werden, ehrenamtlich mitarbeiten oder m
     '<h2>Verein unterstützen</h2><p>Für Kooperationen oder Unterstützung bei einer Veranstaltung sprechen Sie uns gerne an.</p>'+button('/kontakt/','Kontakt aufnehmen')+' · '+link('/spenden/','Für KALEM e.V. spenden'))));
 page('/kontakt/','Kontakt','Adresse, Telefon, E-Mail und Anfahrt zu KALEM e.V. in Gifhorn.',
   lead('Kontakt','Wir freuen uns auf Ihre Nachricht.')+section('So erreichen Sie uns','<div class="actions"><figure>'+image(buildingPhoto,'Straßenansicht des Vereinsgebäudes von KALEM e.V. in Gifhorn',{sizes:'120px'})+'</figure><div>'+contact(site)+
-    '<p>'+link(site.instagram,'Instagram · @kalem.ev')+'</p>'+button(site.directions,'Route bei Google Maps planen')+'</div></div>'));
+    '<p>'+link(site.instagram,'Instagram · @kalem.ev')+' · '+link(site.whatsapp,'WhatsApp-Kanal von KALEM')+'</p>'+button(site.directions,'Route bei Google Maps planen')+'</div></div>'));
 for (const [path,title] of legal) {
   const key = path.slice(1,-1);
   let html = await read('src/content/'+key+'.html','utf8');
@@ -207,6 +208,6 @@ await Promise.all([
   writeFile('dist/.nojekyll',''),writeFile('dist/CNAME',new URL(site.domain).hostname+'\n'),
   writeFile('dist/site.webmanifest',JSON.stringify({name:site.name,short_name:'KALEM',lang:site.lang,start_url:'/',
     display:'browser',background_color:'#F7F7F2',theme_color:'#183D36',icons:[192,512].map(size=>({src:'/android-chrome-'+size+'x'+size+'.png',sizes:size+'x'+size,type:'image/png'}))})),
-  copyFile('src/assets/site.css','dist/site.css'),copyFile('src/assets/site.mjs','dist/site.mjs')
+  copyFile('images/paypal-mark.jpg','dist/media/paypal-mark.jpg'),copyFile('src/assets/site.css','dist/site.css'),copyFile('src/assets/site.mjs','dist/site.mjs')
 ]);
 console.log(pages.length+' HTML-Seiten erzeugt.');
