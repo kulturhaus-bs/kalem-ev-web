@@ -43,6 +43,6 @@ export function layout(site,page,year) {
     '<main id="inhalt" tabindex="-1">'+(breadcrumb.length?'<nav class="shell crumbs" aria-label="Brotkrumennavigation"><ol>'+nav(breadcrumb)+'</ol></nav>':'')+content+'</main>'+
     '<footer class="site-footer"><div class="shell footer-grid"><div><a class="brand" href="/" aria-label="Startseite">'+image('images/logo.png','KALEM e.V.',{sizes:'180px'})+
     '</a><p>Bildung und kulturelle Begegnung in Gifhorn.</p></div><nav aria-label="Weitere Seiten"><ul>'+
-    nav([['/projekte/','Projekte'],['/partner/','Partner und Sponsoren'],['/veranstaltungen/archiv/','Veranstaltungsarchiv'],...legal])+
+    nav([['/projekte/','Projekte'],['/partner/','Kooperationspartner'],['/veranstaltungen/archiv/','Veranstaltungsarchiv'],...legal])+
     '</ul></nav><div>'+contact(site)+link(site.instagram,'Instagram · @kalem.ev')+'</div></div><div class="shell copyright">© '+year+' KALEM e.V.</div></footer></body></html>';
 }

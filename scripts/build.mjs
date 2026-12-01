@@ -7,6 +7,7 @@ import { layout, escape as e, link, image, contact, legal } from './layout.mjs';
 
 const data = async file => JSON.parse(await read('src/data/' + file + '.json','utf8'));
 const [site, about, activities, projects, partners] = await Promise.all(['site','about','activities','projects','partners'].map(data));
+const publicPartners = partners.filter(partner => !partner.eventOnly && partner.visible !== false);
 const eventFiles = (await readdir('src/data/events')).filter(file => file.endsWith('.json')).sort();
 const allEvents = await Promise.all(eventFiles.map(file => data('events/' + file.slice(0,-5))));
 validateEvents(allEvents,checkAsset);
@@ -87,7 +88,7 @@ page('/','KALEM e.V. – Kulturverein in Gifhorn','KALEM e.V. fördert Bildung, 
   section('Kommende Veranstaltungen',list(featured,'Zurzeit sind keine kommenden Veranstaltungen veröffentlicht.')+'<p>'+link('/veranstaltungen/','Alle Veranstaltungen')+'</p>','tinted')+
   section('Aus dem Vereinsleben',grid(recent)+'<p>'+link('/blog-galerie/','Berichte und Fotoalben')+'</p>')+
   section('Unsere Aktivitäten',grid(activities.slice(0,3).map(activityCard))+'<p>'+link('/aktivitaeten/','Alle Aktivitäten')+'</p>')+
-  (partners.some(p=>p.category==='Kooperationspartner'&&p.visible!==false)?section('Kooperationspartner',sponsors(partners.filter(p=>p.category==='Kooperationspartner'))):'')+
+  (publicPartners.length?section('Kooperationspartner',sponsors(publicPartners)):'')+
   section('Mitmachen',prose('<p>Sie möchten Mitglied werden, bei einem Projekt helfen oder eine Veranstaltung mitorganisieren?</p>'+button('/mitmachen/','Möglichkeiten kennenlernen')),'tinted'),
   {schema:[org,{'@context':'https://schema.org','@type':'WebSite',url:site.domain,name:site.name,inLanguage:site.lang}]});
 page('/ueber-uns/','Über uns','Wie KALEM e.V. in Gifhorn entstand und wofür der Verein sich einsetzt.',
@@ -168,14 +169,8 @@ for (const p of projects) {
     (partners.some(item=>item.projects?.includes(p.slug)&&item.visible!==false)?section('Projektpartner',sponsors(partners.filter(item=>item.projects?.includes(p.slug)))):''),
     {crumbs:[['/projekte/','Projekte']],image:p.images[0]});
 }
-page('/partner/','Partner und Sponsoren','Organisationen, die Veranstaltungen oder Projekte von KALEM e.V. unterstützen.',
-  lead('Partner und Sponsoren')+['Kooperationspartner','Veranstaltungspartner','Sponsor','Förderer'].map(category=>{
-    const group = partners.filter(p=>p.category===category&&p.visible!==false);
-    if (!group.length) return '';
-    const associated = events.filter(event=>group.some(p=>p.events?.includes(event.id)));
-    return section(category==='Sponsor'?'Sponsoren':category,sponsors(group)+(associated.length?'<p>Unterstützte Veranstaltungen: '+
-      associated.map(event=>link(eventUrl(event),event.title+' '+event.startDate.slice(0,4))).join(', ')+'</p>':''));
-  }).join('')+section('Kooperation anfragen',prose('<p>Sie möchten eine Veranstaltung unterstützen oder eine gemeinsame Idee entwickeln?</p>'+button('/kontakt/','Kontakt aufnehmen')),'tinted'));
+page('/partner/','Kooperationspartner','Die Kooperationspartner von KALEM e.V. in Gifhorn.',
+  lead('Kooperationspartner')+body(sponsors(publicPartners))+section('Kooperation anfragen',prose('<p>Sie möchten eine Veranstaltung unterstützen oder eine gemeinsame Idee entwickeln?</p>'+button('/kontakt/','Kontakt aufnehmen')),'tinted'));
 page('/mitgliedsantrag/','Mitgliedsantrag','Mitgliedschaft bei KALEM e.V. schriftlich beantragen.',lead('Mitgliedsantrag')+body(prose(membership(site))));
 page('/spenden/','Spenden','KALEM e.V. in Gifhorn mit einer Spende unterstützen.',lead('Spenden')+body(prose(donations(await data('donations')))));
 page('/mitmachen/','Mitmachen','Mitglied werden, ehrenamtlich mitarbeiten oder mit KALEM e.V. zusammenarbeiten.',
