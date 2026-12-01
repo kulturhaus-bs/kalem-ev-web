@@ -11931,3 +11931,70 @@ button:focus-visible {
     height: 1100px;
   }
 }
+
+.content-page {
+  padding-top: 3rem;
+}
+
+.about-logo {
+  display: block;
+  width: min(100%, 260px);
+  height: auto;
+  margin: 2rem auto 0;
+}
+
+.home-sections {
+  background-color: #fff;
+}
+
+.home-sections-intro {
+  max-width: 720px;
+  margin: 0 auto 2rem;
+  color: var(--kalem-muted);
+}
+
+.home-section-card {
+  display: block;
+  height: 100%;
+  padding: 1.75rem;
+  border: 1px solid rgba(23, 75, 67, 0.1);
+  border-radius: 16px;
+  color: var(--kalem-ink);
+  background: #fff;
+  box-shadow: 0 10px 26px rgba(31, 56, 49, 0.08);
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.home-section-card:hover {
+  color: var(--kalem-ink);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px rgba(31, 56, 49, 0.14);
+}
+
+.home-section-card > i {
+  margin-bottom: 1rem;
+  color: var(--kalem-green);
+  font-size: 1.75rem;
+}
+
+.home-section-card h2 {
+  color: var(--kalem-green);
+  font-size: 1.25rem;
+}
+
+.home-section-card p {
+  margin-bottom: 0;
+  color: var(--kalem-muted);
+}
+
+#activity .timeline-heading .subheading {
+  color: var(--kalem-green);
+  font-size: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-section-card {
+    transition: none;
+  }
+}

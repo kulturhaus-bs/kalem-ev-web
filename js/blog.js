@@ -6,6 +6,10 @@ let currentBlogDate;
 let currentBlogImages;
 let currentImageIndex;
 
+function getBlogImageUrl(imagePath) {
+    return imagePath.startsWith('/') ? imagePath : `/${imagePath}`;
+}
+
 function renderBlogCards(blogData) {
     const portfolioItems = document.getElementById("portfolio-items");
     const moreCard = portfolioItems.querySelector(".portfolio-more").closest(".col-lg-4");
@@ -72,7 +76,7 @@ function createPortfolioCard(blogName, blog, fromAllProjectsModal = false) {
 
     const image = document.createElement("img");
     image.className = "img-fluid";
-    image.src = blog.images[0];
+    image.src = getBlogImageUrl(blog.images[0]);
     image.alt = blog.title;
     link.append(hover, image);
 
@@ -154,9 +158,9 @@ function showNextBlogImage() {
 }
 
 function showImage() {
-    document.getElementById("blog-modal-image").src = currentBlogImages[currentImageIndex];
+    document.getElementById("blog-modal-image").src = getBlogImageUrl(currentBlogImages[currentImageIndex]);
     document.getElementById("blog-modal-image").alt = currentBlogTitle;
-    document.getElementById("all-project-image").src = currentBlogImages[currentImageIndex];
+    document.getElementById("all-project-image").src = getBlogImageUrl(currentBlogImages[currentImageIndex]);
     document.getElementById("all-project-image").alt = currentBlogTitle;
     document.getElementById("image-number").textContent = (currentImageIndex + 1) + " / " + currentBlogImages.length;
     document.getElementById("all-project-image-number").textContent = (currentImageIndex + 1) + " / " + currentBlogImages.length;
