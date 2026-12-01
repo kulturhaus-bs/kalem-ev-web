@@ -1,0 +1,40 @@
+{
+  "name": "KALEM e.V.",
+  "tagline": "Kultur Miteinander Erleben",
+  "domain": "https://kalem-ev.de",
+  "lang": "de",
+  "timezone": "Europe/Berlin",
+  "street": "Im Heidland 11B",
+  "city": "38518 Gifhorn",
+  "phone": "0170 462 25 60",
+  "phoneUrl": "+491704622560",
+  "email": "e.V.Kalem@gmail.com",
+  "instagram": "https://www.instagram.com/kalem.ev/",
+  "directions": "https://www.google.com/maps/search/?api=1&query=Im%20Heidland%2011B%2C%2038518%20Gifhorn",
+  "navigation": [
+    [
+      "/ueber-uns/",
+      "Über uns"
+    ],
+    [
+      "/aktivitaeten/",
+      "Aktivitäten"
+    ],
+    [
+      "/veranstaltungen/",
+      "Veranstaltungen"
+    ],
+    [
+      "/blog-galerie/",
+      "Vereinsleben"
+    ],
+    [
+      "/mitmachen/",
+      "Mitmachen"
+    ],
+    [
+      "/kontakt/",
+      "Kontakt"
+    ]
+  ]
+}

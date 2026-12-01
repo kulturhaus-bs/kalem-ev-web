@@ -1,0 +1,216 @@
+import { readFile as read, writeFile, readdir, mkdir, rm, copyFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { berlinClock, calendar, eventUrl, sortEvents, classify, registrationOpen, validateEvents } from './events.mjs';
+import { buildAssets, checkAsset, images, copyFlyer } from './assets.mjs';
+import { layout, escape as e, link, image, contact, legal } from './layout.mjs';
+
+const data = async file => JSON.parse(await read('src/data/' + file + '.json','utf8'));
+const [site, about, activities, projects, partners] = await Promise.all(['site','about','activities','projects','partners'].map(data));
+const eventFiles = (await readdir('src/data/events')).filter(file => file.endsWith('.json')).sort();
+const events = await Promise.all(eventFiles.map(file => data('events/' + file.slice(0,-5))));
+validateEvents(events,checkAsset);
+const now = berlinClock(process.env.KALEM_BUILD_DATE ? new Date(process.env.KALEM_BUILD_DATE) : undefined);
+const year = now.slice(0,4);
+const {upcoming,past,notice} = sortEvents(events,now);
+const cover = 'images/blog/coding-course/03.jpg';
+const projectUrl = p => '/projekte/' + p.slug + '/';
+const allImages = ['images/logo.png',cover,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
+  ...activities.map(a=>a.image),...events.flatMap(event=>[event.image,...(event.gallery??[])])];
+await rm('dist',{recursive:true,force:true});
+await buildAssets(allImages);
+
+const date = value => new Intl.DateTimeFormat('de-DE',{dateStyle:'long',timeZone:'UTC'}).format(new Date(value));
+const description = value => value.length > 155 ? value.slice(0,152).replace(/\s+\S*$/,'')+'…' : value;
+const paragraphs = items => items.map(item=>'<p>'+e(item)+'</p>').join('');
+const meta = (label,value) => value ? '<div><dt>'+e(label)+'</dt><dd>'+e(value)+'</dd></div>' : '';
+const section = (title,content,style='') => '<section class="section '+style+'"><div class="shell"><h2>'+e(title)+'</h2>'+content+'</div></section>';
+const lead = (title,intro='') => '<div class="page-lead"><div class="shell"><h1>'+e(title)+'</h1>'+(intro?'<p>'+e(intro)+'</p>':'')+'</div></div>';
+const body = content => '<div class="shell section">'+content+'</div>';
+const prose = content => '<div class="prose">'+content+'</div>';
+const grid = items => '<div class="grid">'+items.join('')+'</div>';
+const button = (url,text) => link(url,text,'button');
+const pages = [];
+function page(path,title,description,content,options={}) {
+  pages.push({path,title,description,content,...options});
+}
+const eventState = event => event.status === 'abgesagt' ? 'Abgesagt' : event.status === 'verschoben' ? 'Verschoben' : '';
+const eventDates = event => date(event.startDate)+(event.startTime?' · '+event.startTime+' Uhr':'')+
+  (event.endDate && event.endDate !== event.startDate?' bis '+date(event.endDate):'')+(event.endTime?' · Ende '+event.endTime+' Uhr':'');
+const filterAttributes = (year,category) => ' data-item data-year="'+e(year)+'" data-category="'+e(category)+'"';
+function eventCard(event) {
+  return '<article class="event-row"'+filterAttributes(event.startDate.slice(0,4),event.category)+'>'+
+    image(event.image,event.imageAlt??'')+'<div><p class="eyebrow"><time datetime="'+event.startDate+'">'+date(event.startDate)+'</time> · '+e(event.category)+'</p>'+
+    '<h3>'+link(eventUrl(event),event.title)+'</h3>'+paragraphs([eventState(event),event.venue,event.description].filter(Boolean))+'</div>'+
+    (registrationOpen(event,now)?button(eventUrl(event)+'#anmeldung','Zur Anmeldung'):'')+'</article>';
+}
+function filters(items) {
+  const values = key => [...new Set(items.map(item=>item[key]))].sort();
+  const select = (name,label,list) => '<label>'+label+'<select name="'+name+'"><option value="">Alle</option>'+
+    list.map(text=>'<option>'+e(text)+'</option>').join('')+'</select></label>';
+  return items.length ? '<form class="filters" hidden><label>Suche<input name="query" type="search"></label>'+
+    select('year','Jahr',values('year').reverse())+select('category','Kategorie',values('category'))+
+    '<button type="reset">Filter zurücksetzen</button><output aria-live="polite"></output></form>'+
+    '<p class="no-results" hidden>Zu diesen Filtern gibt es keine Ergebnisse.</p>' : '';
+}
+const filterEvent = event => ({year:event.startDate.slice(0,4),category:event.category});
+const list = (items,empty) => items.length ? items.map(eventCard).join('') : '<p>'+e(empty)+'</p>';
+const gallery = (files, title, alt=[], captions=[]) => files?.length ? '<div class="photo-grid" data-gallery>'+files.map((file,i)=>{
+  const label = alt[i] ?? (title+' – Foto '+(i+1));
+  return '<figure><a href="'+images.get(file).variants.at(-1).url+'" data-photo'+(captions[i]?' data-caption="'+e(captions[i])+'"':'')+'>'+image(file,label,{sizes:'(max-width: 700px) 48vw, 240px'})+'</a>'+(captions[i]?'<figcaption>'+e(captions[i])+'</figcaption>':'')+'</figure>';
+}).join('')+'</div>' : '';
+const sponsors = items => grid(items.filter(p=>p.visible !== false).sort((a,b)=>(a.order??0)-(b.order??0)).map(p=>
+  '<article class="partner">'+(p.logo?image(p.logo,'Logo von '+p.name,{sizes:'170px'}):'')+
+  '<p><strong>'+(p.website?link(p.website,p.name):e(p.name))+'</strong></p>'+paragraphs([p.description].filter(Boolean))+'</article>'));
+const projectCard = p => '<article class="story"'+filterAttributes(p.year,p.category)+'><a href="'+projectUrl(p)+'" tabindex="-1" aria-hidden="true">'+
+  image(p.images[0],'',{sizes:'(max-width: 700px) 100vw, 33vw'})+'</a><p class="eyebrow">'+e(p.category)+'</p><h3>'+
+  link(projectUrl(p),p.title)+'</h3><p>'+e(p.period)+'</p></article>';
+const activityCard = a => '<article class="tile">'+image(a.image,a.imageAlt??'')+'<h3>'+e(a.title)+'</h3><p>'+e(a.description)+'</p>'+
+  '<dl class="facts">'+[['Kategorie',a.category===a.title?'':a.category],['Zielgruppe',a.audience],['Ort',a.venue],['Termine',a.schedule],
+    ['Teilnahme',a.requirements],['Kosten',a.fee],['Ansprechperson',a.contactPerson],['Status',a.status]].map(([k,v])=>meta(k,v)).join('')+'</dl>'+
+  (a.registrationUrl?link(a.registrationUrl,'Zur Anmeldung'):'')+(a.contactUrl?link(a.contactUrl,'Kontakt zum Angebot'):'')+'</article>';
+const org = {'@context':'https://schema.org','@type':'Organization','@id':site.domain+'/#verein',name:site.name,url:site.domain,
+  logo:site.domain+images.get('images/logo.png').variants.at(-1).url,email:site.email,telephone:site.phoneUrl,sameAs:[site.instagram]};
+const featured = [...upcoming.filter(a=>a.featured),...upcoming.filter(a=>!a.featured)].slice(0,3).sort((a,b)=>upcoming.indexOf(a)-upcoming.indexOf(b));
+const recent = [...past.filter(event=>event.report).slice(0,2).map(eventCard),...projects.slice(0,3).map(projectCard)].slice(0,3);
+page('/','KALEM e.V. – Kulturverein in Gifhorn','KALEM e.V. fördert Bildung, Integration und kulturellen Austausch in Gifhorn. Entdecken Sie unsere Aktivitäten, Projekte und Veranstaltungen.',
+  '<section class="hero"><div class="shell hero-grid"><div><p class="eyebrow">Kulturverein in Gifhorn</p><h1>Kultur Miteinander<br>Erleben.</h1>'+
+  '<p>Wir verbinden Menschen, fördern Bildung und schaffen Räume für Begegnung und kulturellen Austausch.</p><div class="actions">'+
+  button('/veranstaltungen/','Veranstaltungen entdecken')+link('/ueber-uns/','Unseren Verein kennenlernen')+'</div></div><figure>'+
+  image(cover,'Teilnehmende sitzen bei einem Coding-Kurs vor Computern',{priority:true})+'</figure></div></section>'+
+  section('Gemeinsam in Gifhorn',prose('<p>Seit 2012 engagieren wir uns in Gifhorn für Bildung, Integration und den Austausch zwischen Kulturen.</p>'+
+    '<p>Wir fördern Sprachkenntnisse, begleiten Menschen bei Fragen zu Schule, Beruf und Alltag und organisieren Angebote für Kinder, Jugendliche und Erwachsene.</p>'))+
+  section('Kommende Veranstaltungen',list(featured,'Zurzeit sind keine kommenden Veranstaltungen veröffentlicht.')+'<p>'+link('/veranstaltungen/','Alle Veranstaltungen')+'</p>','tinted')+
+  section('Aus dem Vereinsleben',grid(recent)+'<p>'+link('/blog-galerie/','Berichte und Fotoalben')+'</p>')+
+  section('Unsere Aktivitäten',grid(activities.slice(0,3).map(activityCard))+'<p>'+link('/aktivitaeten/','Alle Aktivitäten')+'</p>')+
+  (partners.some(p=>p.category==='Kooperationspartner'&&p.visible!==false)?section('Kooperationspartner',sponsors(partners.filter(p=>p.category==='Kooperationspartner'))):'')+
+  section('Mitmachen',prose('<p>Sie möchten Mitglied werden, bei einem Projekt helfen oder eine Veranstaltung mitorganisieren?</p>'+button('/mitmachen/','Möglichkeiten kennenlernen')),'tinted'),
+  {schema:[org,{'@context':'https://schema.org','@type':'WebSite',url:site.domain,name:site.name,inLanguage:site.lang}]});
+page('/ueber-uns/','Über uns','Wie KALEM e.V. in Gifhorn entstand und wofür der Verein sich einsetzt.',
+  lead('Über uns','Kultur Miteinander Erleben')+body(prose('<h2 id="about">Wer wir sind</h2>'+paragraphs(about[0])+
+    '<h2 id="warum">Warum „Kalem“?</h2>'+paragraphs(about[1])+'<h2>Meilensteine</h2><ol class="timeline">'+
+    '<li><strong>2012</strong> Vereinsgründung in Gifhorn</li><li><strong>2023</strong> Unter anderem starten dokumentierte Angebote zur Sprachförderung, zum Programmieren und zur kreativen Bildung.</li>'+
+    '<li><strong>2025</strong> Satzungsfassung vom 9. Februar 2025</li></ol><h2>Wie der Verein organisiert ist</h2>'+
+    '<p>Die Organe des Vereins sind der Vorstand und die Mitgliederversammlung. Die Satzung regelt ihre Aufgaben und die Voraussetzungen für eine Mitgliedschaft.</p>'+
+    '<p>'+link('/satzung/','Vereinssatzung lesen')+' · '+link('/mitmachen/','Mitglied werden')+'</p>')));
+page('/aktivitaeten/','Aktivitäten','Bildungsangebote, kulturelle Begegnung und Beratung bei KALEM e.V.',
+  lead('Aktivitäten','Unser Verein organisiert Kurse, Besuche, Ausstellungen, kulturelle Dialoge, Ethikkurse, Programmierkurse und E-Sport-Turniere.')+
+  section('Angebote und Schwerpunkte',grid(activities.map(activityCard))+'<p>'+link('/kontakt/','Aktuelle Teilnahmebedingungen erfragen')+'</p>'));
+const archive = '/veranstaltungen/archiv/';
+const eventCrumbs = [['/veranstaltungen/','Veranstaltungen']];
+page('/veranstaltungen/','Veranstaltungen','Termine und Rückblicke zu Veranstaltungen von KALEM e.V. in Gifhorn.',
+  lead('Veranstaltungen','Termine und Rückblicke aus dem Vereinsleben.')+body('<div data-filter>'+filters(events.map(filterEvent))+
+    '<section><h2>Kommende Veranstaltungen</h2>'+list(upcoming,'Zurzeit sind keine kommenden Veranstaltungen veröffentlicht.')+'</section>'+
+    (notice.length?'<section><h2>Terminänderungen</h2>'+notice.map(eventCard).join('')+'</section>':'')+
+    '<section><h2>Vergangene Veranstaltungen</h2>'+list(past,'Zurzeit sind keine vergangenen Veranstaltungen veröffentlicht.')+'</section></div><p>'+
+    link(archive,'Zum Veranstaltungsarchiv')+'</p>'));
+page(archive,'Veranstaltungsarchiv','Vergangene Veranstaltungen von KALEM e.V. nach Jahr und Kategorie.',
+  lead('Veranstaltungsarchiv')+body('<div data-filter>'+filters(past.map(filterEvent))+list(past,'Zurzeit sind keine vergangenen Veranstaltungen veröffentlicht.')+'</div>'),
+  {crumbs:eventCrumbs});
+for (const event of events) {
+  const url = eventUrl(event);
+  const eventPartners = partners.filter(p=>p.events?.includes(event.id));
+  const open = registrationOpen(event,now);
+  const upcomingEvent = classify(event,now)==='upcoming';
+  const actions = (open?'<div id="anmeldung">'+button(event.registrationUrl,new URL(event.registrationUrl).hostname === 'docs.google.com' ? 'Bei Google Forms anmelden' : 'Jetzt anmelden')+
+    '<p>Beim Öffnen des externen Formulars werden Verbindungsdaten an den Anbieter übertragen. '+link('/datenschutz/','Datenschutzhinweise')+'</p></div>':
+    event.registrationUrl?'<p id="anmeldung">Die Anmeldung ist geschlossen.</p>':'');
+  if (event.calendar && upcomingEvent) {
+    await mkdir('dist'+url,{recursive:true});
+    await writeFile('dist'+url+'termin.ics',calendar(event,site.domain));
+  }
+  const flyer = await copyFlyer(event.flyer);
+  const content = lead(event.title,event.subtitle)+body(prose(
+    (eventState(event)?'<p class="notice">'+e(eventState(event))+'</p>':'')+image(event.image,event.imageAlt??'',{priority:true})+
+    '<dl class="facts">'+meta('Datum',eventDates(event))+meta('Ort',event.venue)+meta('Adresse',event.address)+
+    meta('Zielgruppe',event.audience)+meta('Teilnahmegebühr',event.fee)+meta('Veranstalter',event.organizer)+
+    meta('Teilnehmende',event.attendance)+meta('Anmeldeschluss',event.registrationDeadline?date(event.registrationDeadline)+(event.registrationDeadlineTime?' · '+event.registrationDeadlineTime+' Uhr':''):'')+
+    '</dl>'+(event.directions?'<p>'+link(event.directions,'Route planen')+'</p>':'')+paragraphs([event.description])+
+    (event.program?.length?'<h2>Programm</h2><ul>'+event.program.map(item=>'<li>'+e(item)+'</li>').join('')+'</ul>':'')+
+    (event.report?'<h2 id="bericht">Veranstaltungsbericht</h2>'+paragraphs(event.report.split(/\n\s*\n/)):'')+
+    (flyer?'<p>'+link(flyer,'Veranstaltungsflyer öffnen')+'</p>':'')+actions+
+    (event.calendar&&upcomingEvent?'<p>'+link(url+'termin.ics','Kalenderdatei herunterladen')+'</p>':'')+
+    (event.contact?'<h2>Kontakt</h2>'+contact(site):'')+
+    (event.gallery?.length?'<h2>Fotogalerie</h2>'+gallery(event.gallery,event.title,event.galleryAlt,event.galleryCaptions):'')+
+    (event.website?'<p>'+link(event.website,'Weitere Informationen')+'</p>':'')+
+    '<div class="actions"><button type="button" data-share hidden>Veranstaltung teilen</button><output data-share-status aria-live="polite"></output>'+
+    link('/veranstaltungen/','Zur Veranstaltungsübersicht')+'</div>'))+
+    ['Sponsor','Förderer','Veranstaltungspartner','Kooperationspartner'].map(category=>{
+      const group = eventPartners.filter(p=>p.category===category&&p.visible!==false);
+      return group.length?section({Sponsor:'Sponsoren',Förderer:'Förderer',Veranstaltungspartner:'Veranstaltungspartner',Kooperationspartner:'Kooperationspartner'}[category],sponsors(group),'tinted'):'';
+    }).join('');
+  const schema = event.venue && event.address && event.status!=='verschoben' ? [{ '@context':'https://schema.org','@type':'Event',
+    name:event.title,description:event.description,url:site.domain+url,startDate:event.startDate+(event.startTime?'T'+event.startTime+':00':''),
+    ...(event.endDate||event.endTime?{endDate:(event.endDate??event.startDate)+(event.endTime?'T'+event.endTime+':00':'')}:{}),
+    ...(event.image?{image:site.domain+images.get(event.image).variants.at(-1).url}:{}),
+    eventStatus:'https://schema.org/'+(event.status==='abgesagt'?'EventCancelled':'EventScheduled'),
+    location:{'@type':'Place',name:event.venue,address:event.address},
+    ...(event.organizer?{organizer:{'@type':'Organization',name:event.organizer}}:{}) }] : [];
+  page(url,event.seoTitle??event.title,description(event.seoDescription??event.description),content,{crumbs:eventCrumbs,schema,image:event.image});
+}
+const galleryItems = [...projects.filter(p=>p.images.length),...past.filter(event=>event.gallery?.length||event.report).map(event=>({year:event.startDate.slice(0,4),category:event.category}))];
+page('/blog-galerie/','Vereinsleben und Galerie','Berichte und Fotoalben von Projekten und Veranstaltungen des KALEM e.V.',
+  lead('Vereinsleben und Galerie','Einblicke in unsere Veranstaltungen, Kurse und Projekte.')+body('<div data-filter>'+filters(galleryItems)+
+    '<h2>Projekte und Fotoalben</h2>'+grid(projects.filter(p=>p.images.length).map(projectCard))+
+    (galleryItems.length>projects.filter(p=>p.images.length).length?'<h2>Veranstaltungsberichte</h2>'+past.filter(event=>event.gallery?.length||event.report).map(eventCard).join(''):'')+'</div>'));
+page('/projekte/','Projekte','Dokumentierte Bildungs-, Kultur- und Begegnungsprojekte von KALEM e.V.',
+  lead('Projekte','Angebote und Erfahrungen aus der Vereinsarbeit.')+body('<div data-filter>'+filters(projects)+grid(projects.map(projectCard))+'</div>'));
+for (const p of projects) {
+  page(projectUrl(p),p.title,description(p.description),lead(p.title,p.category)+body(prose(
+    '<dl class="facts">'+meta('Zeitraum',p.period)+meta('Status',p.status)+meta('Zielgruppe',p.audience)+meta('Zielsetzung',p.goal)+
+    meta('Ergebnisse',p.results)+meta('Förderer',p.funding)+'</dl>'+paragraphs([p.description])+
+    (p.links?.length?'<ul>'+p.links.map(item=>'<li>'+link(item.url,item.label)+'</li>').join('')+'</ul>':'')+
+    (p.images.length?'<h2>Fotoalbum</h2>'+gallery(p.images,p.title,p.galleryAlt,p.galleryCaptions):'')))+
+    (partners.some(item=>item.projects?.includes(p.slug)&&item.visible!==false)?section('Projektpartner',sponsors(partners.filter(item=>item.projects?.includes(p.slug)))):''),
+    {crumbs:[['/projekte/','Projekte']],image:p.images[0]});
+}
+page('/partner/','Partner und Sponsoren','Organisationen, die Veranstaltungen oder Projekte von KALEM e.V. unterstützen.',
+  lead('Partner und Sponsoren')+['Kooperationspartner','Veranstaltungspartner','Sponsor','Förderer'].map(category=>{
+    const group = partners.filter(p=>p.category===category&&p.visible!==false);
+    if (!group.length) return '';
+    const associated = events.filter(event=>group.some(p=>p.events?.includes(event.id)));
+    return section(category==='Sponsor'?'Sponsoren':category,sponsors(group)+(associated.length?'<p>Unterstützte Veranstaltungen: '+
+      associated.map(event=>link(eventUrl(event),event.title+' '+event.startDate.slice(0,4))).join(', ')+'</p>':''));
+  }).join('')+section('Kooperation anfragen',prose('<p>Sie möchten eine Veranstaltung unterstützen oder eine gemeinsame Idee entwickeln?</p>'+button('/kontakt/','Kontakt aufnehmen')),'tinted'));
+page('/mitmachen/','Mitmachen','Mitglied werden, ehrenamtlich mitarbeiten oder mit KALEM e.V. zusammenarbeiten.',
+  lead('Mitmachen','Gestalten Sie das Vereinsleben mit.')+body(prose('<h2>Mitglied werden</h2>'+
+    '<p>Wer die Ziele des Vereins unterstützt, kann einen schriftlichen Antrag an den Vorstand richten. Über die Aufnahme entscheidet der Vorstand.</p>'+
+    '<p>'+link('/satzung/#abschnitt-5','Regelungen zur Mitgliedschaft')+' · '+link('mailto:'+site.email,'Mitgliedsantrag erfragen')+'</p>'+
+    '<h2>Ehrenamtlich engagieren</h2><p>Sie können sich bei Veranstaltungen, Bildungsangeboten und Projekten einbringen. Schreiben Sie uns, welche Aufgaben Sie interessieren.</p>'+
+    '<h2>Verein unterstützen</h2><p>Für Kooperationen oder Unterstützung bei einer Veranstaltung sprechen Sie uns gerne an.</p>'+button('/kontakt/','Kontakt aufnehmen'))));
+page('/kontakt/','Kontakt','Adresse, Telefon, E-Mail und Anfahrt zu KALEM e.V. in Gifhorn.',
+  lead('Kontakt','Wir freuen uns auf Ihre Nachricht.')+section('So erreichen Sie uns',contact(site)+
+    '<p>'+link(site.instagram,'Instagram · @kalem.ev')+'</p>'+button(site.directions,'Route bei Google Maps planen')));
+for (const [path,title] of legal) {
+  const key = path.slice(1,-1);
+  let html = await read('src/content/'+key+'.html','utf8');
+  if (key==='satzung') {
+    const toc = [...html.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)];
+    html = '<nav aria-label="Inhaltsverzeichnis"><ol>'+toc.map(([,id,label])=>'<li>'+link('#'+id,label)+'</li>').join('')+'</ol></nav>'+html;
+  }
+  page(path,title,title+' von KALEM e.V. in Gifhorn.',lead(title)+body(prose(html)));
+}
+page('/404.html','Seite nicht gefunden','Die angeforderte Seite ist nicht verfügbar.',lead('Seite nicht gefunden')+
+  body('<p>'+link('/','Zur Startseite')+' · '+link('/veranstaltungen/','Zu den Veranstaltungen')+' · '+link('/kontakt/','Kontakt')+'</p>'),{noindex:true});
+const iftar = events.find(event=>event.id==='iftar-2027');
+if (iftar) {
+  const target = eventUrl(iftar);
+  page('/iftar-anmeldung-2027/','Iftar-Anmeldung 2027','Weiter zur Veranstaltung Sharing Ramadan.',lead('Iftar-Anmeldung 2027')+
+    body(button(target+'#anmeldung','Zu Sharing Ramadan')),{noindex:true,canonical:target});
+}
+const home = pages.find(page=>page.path==='/');
+home.content += '<div class="legacy-links"><a id="satzungModal" href="/satzung/">Satzung</a><a id="datenschutzModal" href="/datenschutz/">Datenschutz</a><a id="impressumModal" href="/impressum/">Impressum</a></div>';
+for (const item of pages) {
+  const file = 'dist' + item.path + (item.path.endsWith('/')?'index.html':'');
+  await mkdir(dirname(file),{recursive:true});
+  await writeFile(file,layout(site,item,year));
+}
+await Promise.all([
+  writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
+    pages.filter(page=>!page.noindex).map(page=>'<url><loc>'+site.domain+page.path+'</loc></url>').join('')+'</urlset>\n'),
+  writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+site.domain+'/sitemap.xml\n'),
+  writeFile('dist/.nojekyll',''),writeFile('dist/CNAME',new URL(site.domain).hostname+'\n'),
+  writeFile('dist/site.webmanifest',JSON.stringify({name:site.name,short_name:'KALEM',lang:site.lang,start_url:'/',
+    display:'browser',background_color:'#F7F7F2',theme_color:'#183D36',icons:[192,512].map(size=>({src:'/android-chrome-'+size+'x'+size+'.png',sizes:size+'x'+size,type:'image/png'}))})),
+  copyFile('src/assets/site.css','dist/site.css'),copyFile('src/assets/site.mjs','dist/site.mjs')
+]);
+console.log(pages.length+' HTML-Seiten erzeugt.');

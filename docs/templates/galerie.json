@@ -1,0 +1,11 @@
+{
+  "gallery": [
+    "images/pfad-zum-foto.jpg"
+  ],
+  "galleryAlt": [
+    "Beschreibung des Bildinhalts"
+  ],
+  "galleryCaptions": [
+    "Optionale Bildunterschrift"
+  ]
+}

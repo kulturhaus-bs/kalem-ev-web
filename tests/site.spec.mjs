@@ -1,0 +1,71 @@
+import { test,expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('Navigation bei sieben Bildschirmbreiten und ohne horizontales Scrollen',async ({page})=>{
+  const paths = ['/','/ueber-uns/','/aktivitaeten/','/veranstaltungen/','/veranstaltungen/archiv/','/veranstaltungen/2027/iftar-abend/',
+    '/blog-galerie/','/projekte/','/projekte/coding-kurse/','/partner/','/mitmachen/','/kontakt/','/satzung/','/impressum/','/datenschutz/','/404.html'];
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  for (const width of [320,375,390,768,1024,1440,1920]) {
+    await page.setViewportSize({width,height:900});
+    for (const path of paths) {
+      await page.goto(path);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),width+' '+path).toBe(true);
+    }
+  }
+  expect(errors).toEqual([]);
+  await page.setViewportSize({width:320,height:780});
+  await page.goto('/');
+  const menu = page.getByRole('button',{name:'Menü'});
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await expect(menu).toHaveAttribute('aria-expanded','true');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveAttribute('aria-expanded','false');
+  await menu.click();
+  await page.locator('h1').click();
+  await expect(menu).toHaveAttribute('aria-expanded','false');
+});
+test('Veranstaltungssuche, Jahresfilter, Kategorie und Zurücksetzen',async ({page})=>{
+  await page.goto('/veranstaltungen/');
+  await page.getByLabel('Suche').fill('Pädagogische');
+  await expect(page.getByText('1 Ergebnis',{exact:true})).toBeVisible();
+  await page.getByLabel('Kategorie').selectOption({label:'Kultur und Begegnung'});
+  await expect(page.getByText('Zu diesen Filtern gibt es keine Ergebnisse.')).toBeVisible();
+  await page.getByRole('button',{name:'Filter zurücksetzen'}).click();
+  await page.getByLabel('Jahr').selectOption('2023');
+  await expect(page.getByText('2 Ergebnisse',{exact:true})).toBeVisible();
+  await page.goto('/veranstaltungen/archiv/');
+  await expect(page.getByRole('link',{name:'Interkultureller Leseclub',exact:true})).toBeVisible();
+});
+test('Fotoansicht per Tastatur, Escape und Fokuswiederherstellung',async ({page})=>{
+  await page.goto('/projekte/coding-kurse/');
+  const photo = page.locator('[data-photo]').first();
+  await photo.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog',{name:'Fotoansicht'});
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('figcaption')).toContainText('1 von 7');
+  await page.keyboard.press('ArrowRight');
+  await expect(dialog.locator('figcaption')).toContainText('2 von 7');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(photo).toBeFocused();
+});
+test('Öffentliche Inhalte und Navigation funktionieren ohne JavaScript',async ({browser})=>{
+  const context = await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:800}});
+  const page = await context.newPage();
+  await page.goto('http://127.0.0.1:8080/');
+  await page.getByRole('navigation',{name:'Hauptnavigation'}).getByRole('link',{name:'Veranstaltungen'}).click();
+  await page.getByRole('link',{name:'Interkultureller Leseclub',exact:true}).click();
+  await expect(page.locator('h1')).toHaveText('Interkultureller Leseclub');
+  await context.close();
+});
+for (const path of ['/','/veranstaltungen/','/veranstaltungen/2027/iftar-abend/','/projekte/coding-kurse/','/satzung/','/kontakt/']) {
+  test('axe '+path,async ({page})=>{
+    await page.goto(path);
+    const result = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+    expect(result.violations.map(({id,nodes})=>[id,nodes.map(node=>node.target)])).toEqual([]);
+  });
+}
