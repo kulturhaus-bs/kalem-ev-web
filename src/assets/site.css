@@ -100,7 +100,9 @@ dialog .actions { justify-content: space-between; margin-block: .5rem; }
 .site-footer { padding-block: 2rem 1.2rem; background: var(--green); color: var(--white); }
 .site-footer a { color: var(--white); }
 .site-footer nav a { display: inline-flex; min-height: 2rem; align-items: center; }
-.site-footer .brand { background: var(--white); border-radius: var(--radius); }
+.site-footer .brand { background: transparent; }
+.site-footer { background: var(--mint); color: var(--green); }
+.site-footer a { color: var(--green); }
 .site-footer .copyright { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #60877a; font-size: var(--small); }
 @media (min-width: 42rem) {
   .grid, .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
