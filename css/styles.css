@@ -11872,10 +11872,20 @@ button:focus-visible {
   background-color: #fff;
 }
 
+.iftar-page .iftar-sponsor-link {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
 .iftar-page .iftar-sponsor-logos img {
   display: block;
   width: 100%;
-  height: 110px;
+  max-width: 180px;
+  height: 80px;
   object-fit: contain;
 }
 
@@ -11884,6 +11894,11 @@ button:focus-visible {
   color: var(--kalem-ink);
   font-weight: 700;
   text-align: center;
+}
+
+.iftar-page .iftar-sponsor-link:hover figcaption {
+  color: var(--kalem-green);
+  text-decoration: underline;
 }
 
 .iftar-page .iftar-form-heading {
