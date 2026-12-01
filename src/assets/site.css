@@ -136,3 +136,10 @@ dialog .actions { justify-content: space-between; margin-block: .5rem; }
   .js .menu { display: inline-flex; }
   .js #navigation:not([data-open]) { display: none; }
 }
+
+.membership fieldset { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.75rem; border:var(--border); margin:1rem 0; padding:1rem; }
+.membership fieldset label { display:grid; }
+.membership input { min-width:0; padding:.4rem; }
+.signature { border-top:1px solid currentColor; margin:4rem 0 1rem; }
+@media print { .membership button { display:none; } .membership input { color:black; background:white; } }
+@media print { .original-form { display:none; } }
