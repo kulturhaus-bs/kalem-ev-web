@@ -23,8 +23,8 @@ In PowerShell im geklonten Repository arbeiten. Die Supabase CLI fragt die nöti
 npm ci
 npx supabase login
 npx supabase link --project-ref icvuybjcwixvemlyuvpt
-npx supabase db push --dry-run
-npx supabase db push
+npx.cmd supabase db push --remote --dry-run
+npx.cmd supabase db push --remote
 npx supabase functions deploy manage-users
 npx supabase functions deploy upload-event-media
 ```
