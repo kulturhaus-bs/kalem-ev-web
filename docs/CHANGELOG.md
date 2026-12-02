@@ -1,5 +1,7 @@
 # Änderungen
 
+- 2. Dezember 2026: Supabase-Veranstaltungsportal mit rollenbasiertem Zugriff, geschützten Medien, Papierkorb, öffentlicher Detailansicht und wiederholbarem Altbestandsimport ergänzt. Die Umschaltung auf den Datenbankbestand erfolgt nach dem Import über die Repository-Variable `KALEM_CMS_PRIMARY`.
+
 - 2. Dezember 2026: Sprachwahl auf jeder Seite, englische und türkische Seitenadressen, lokalisierte Suche und Galerie. Die Entwicklerhandbücher auf Deutsch, Englisch und Türkisch beschreiben Inhaltspflege, Übersetzung, Formularbetrieb, Tests und Veröffentlichung.
 
 - Sechs separat gepflegte HTML-Seiten in statische Vorlagen und zentrale Daten überführt. Die bisherigen Haupt-URLs bleiben erreichbar. Der alte Iftar-Pfad führt zur neuen Detailseite.

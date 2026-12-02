@@ -1,0 +1,109 @@
+import {db,el,result,past,renderEvent} from './shared.mjs';
+const main=document.querySelector('main'),nav=document.querySelector('#admin-nav'),notice=document.querySelector('#notice');
+let profile,events=[],version=0;
+const notify=text=>notice.textContent=text;
+const run=fn=>async(...args)=>{try{notify('');await fn(...args);}catch(e){notify(e.message||'Aktion fehlgeschlagen');}};
+function button(label,fn){const b=el('button',label,{type:'button'});b.onclick=run(fn);return b;}
+function view(title){main.replaceChildren(el('h1',title));notify('');}
+function input(parent,label,name,type='text',value='',options=[]){
+ const wrapper=el('label',label),field=el(type==='select'?'select':type==='textarea'?'textarea':'input');
+ field.name=name;if(field.tagName==='INPUT')field.type=type;
+ for(const [key,text] of options)field.add(new Option(text,key));
+ field.value=value??'';wrapper.append(field);parent.append(wrapper);return field;
+}
+function form(fn){const f=el('form');f.onsubmit=run(async e=>{e.preventDefault();if(!f.reportValidity())return;const submit=f.querySelector('[type=submit]');if(submit)submit.disabled=true;try{await fn(new FormData(f));}finally{if(submit)submit.disabled=false;}});return f;}
+const submit=(f,name)=>f.append(el('button',name,{type:'submit'}));
+const statuses=[['draft','Entwurf'],['published','Veröffentlicht'],['archived','Archiviert']];
+function login(){
+ profile=null;events=[];nav.replaceChildren();view('Anmelden');
+ const f=form(async data=>{await result(db.auth.signInWithPassword({email:data.get('email'),password:data.get('password')}));await enter();});
+ const email=input(f,'E-Mail-Adresse','email','email');email.required=true;email.autocomplete='username';
+ const password=input(f,'Passwort','password','password');password.required=true;password.autocomplete='current-password';
+ submit(f,'Anmelden');main.append(f,button('Passwort vergessen',async()=>{if(!email.value||!email.reportValidity())return;await result(db.auth.resetPasswordForEmail(email.value,{redirectTo:location.origin+'/admin/'}));notify('Bitte prüfe dein Postfach.');}));
+}
+function settings(){view('Passwort ändern');const f=form(async d=>{await result(db.auth.updateUser({password:d.get('password')}));notify('Passwort geändert.');});
+ const p=input(f,'Neues Passwort','password','password');p.minLength=12;p.required=true;p.autocomplete='new-password';submit(f,'Passwort speichern');main.append(f);}
+async function refresh(){events=await result(db.from('events').select('*').order('start_date',{ascending:false}));}
+async function overview(){view('Übersicht');await refresh();const active=events.filter(r=>!r.deleted_at);const list=el('dl',null,{class:'stats'});
+ for(const [n,v] of [['Alle Veranstaltungen',active.length],['Anstehend',active.filter(r=>!past(r)).length],['Vergangen',active.filter(r=>past(r)).length],['Entwürfe',active.filter(r=>r.status==='draft').length]]){const box=el('div');box.append(el('dt',n),el('dd',v));list.append(box);}main.append(list);}
+const fields=[['Titel','title'],['Kurzbeschreibung','summary','textarea'],['Ausführliche Beschreibung','description','textarea'],['Startdatum','start_date','date'],['Enddatum','end_date','date'],['Startzeit','start_time','time'],['Endzeit','end_time','time'],['Veranstaltungsort','venue'],['Adresse','address'],['Kategorie','category'],['Anmeldelink','registration_url','url'],['Anmeldefrist','deadline','date'],['Anmeldeschluss (Uhrzeit)','deadline_time','time'],['Eintrittspreis','price'],['Ansprechpartner','contact'],['Sponsoren','sponsors']];
+function edit(row={}){
+ view(row.id?'Veranstaltung bearbeiten':'Veranstaltung erstellen');
+ const values=()=>{const data=Object.fromEntries(new FormData(f));for(const [,key,type] of fields)if(['time','date'].includes(type)&&!data[key])data[key]=null;return data;};
+ const f=form(async()=>{const data=values();
+  const query=row.id?db.from('events').update(data).eq('id',row.id).eq('updated_at',row.updated_at):db.from('events').insert(data);
+  const updated=await result(query.select().maybeSingle());if(!updated)throw Error('Der Eintrag wurde inzwischen geändert. Bitte neu öffnen.');
+  edit(updated);notify('Veranstaltung gespeichert.');
+ });
+ for(const [label,key,type] of fields){const field=input(f,label,key,type,row[key]);field.required=['title','start_date'].includes(key);}
+ input(f,'Status','status','select',row.status||'draft',statuses);submit(f,'Speichern');
+ const preview=el('section');main.append(f,button('Vorschau',async()=>{if(!f.reportValidity())return;preview.replaceChildren();const media=row.id?await result(db.from('event_media').select('*').eq('event_id',row.id)):[];await renderEvent(preview,values(),media);preview.scrollIntoView();}),preview);
+ if(row.id)main.append(button('Medien bearbeiten',()=>mediaView(row)));
+}
+async function listing(){view('Veranstaltungen');await refresh();
+ const controls=el('div'),q=input(controls,'Suche','q'),status=input(controls,'Status','filter','select','',[['','Alle'],...statuses]),order=input(controls,'Sortierung','sort','select','date',[['date','Datum'],['title','Titel']]),mode=input(controls,'Ansicht','layout','select','table',[['table','Tabelle'],['cards','Karten']]),out=el('div');
+ const draw=()=>{out.replaceChildren();const table=el('table');if(mode.value==='table')out.append(table);
+ for(const r of events.filter(r=>r.title.toLowerCase().includes(q.value.toLowerCase())&&(!status.value||r.status===status.value)).sort((a,b)=>order.value==='title'?a.title.localeCompare(b.title,'de'):b.start_date.localeCompare(a.start_date))){
+  const entry=el(mode.value==='table'?'tr':'article');const cell=()=>el(mode.value==='table'?'td':'div');
+  for(const s of [r.title,r.start_date,r.deleted_at?'Papierkorb':statuses.find(v=>v[0]===r.status)[1]]){const c=cell();c.textContent=s;entry.append(c);}
+  const actions=cell();if(!r.deleted_at)actions.append(button('Bearbeiten',()=>edit(r)));
+  if(profile.role==='admin')actions.append(button(r.deleted_at?'Wiederherstellen':'In Papierkorb',async()=>{if(!confirm(r.title+' – Aktion bestätigen?'))return;await result(db.rpc('event_trash',{target:r.id,restore:Boolean(r.deleted_at)}));await listing();}));
+  if(profile.role==='admin'&&r.deleted_at)actions.append(button('Endgültig löschen',async()=>{
+   if(prompt('Zum endgültigen Löschen den Veranstaltungstitel eingeben:')!==r.title)return;
+   const paths=await result(db.rpc('purge_event',{target:r.id}));
+   if(paths.length)await result(db.storage.from('event-media').remove(paths));await listing();
+  }));
+  entry.append(actions);(mode.value==='table'?table:out).append(entry);
+ }};
+ controls.oninput=draw;main.append(controls,out);draw();
+}
+async function compress(file){
+ if(file.size>8*1024*1024)throw Error('Maximal 8 MB pro Datei.');
+ if(file.type==='application/pdf'){if(await file.slice(0,5).text()!=='%PDF-')throw Error('Ungültige PDF-Datei');return file;}
+ if(!['image/webp','image/jpeg','image/png'].includes(file.type))throw Error('Bitte JPEG, PNG, WebP oder PDF wählen.');
+ const image=await createImageBitmap(file);try{const scale=Math.min(1,1800/Math.max(image.width,image.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.84));if(!blob||blob.type!=='image/webp')throw Error('WebP-Konvertierung fehlgeschlagen');return blob;}finally{image.close();}
+}
+async function mediaView(row){
+ view('Medienbibliothek');if(!row){await refresh();for(const r of events.filter(e=>!e.deleted_at))main.append(button(r.title,()=>mediaView(r)));return;}
+ main.append(el('h2',row.title));const items=await result(db.from('event_media').select('*').eq('event_id',row.id).order('position'));
+ const kind=input(main,'Neue Dateien verwenden als','kind','select','gallery',[['gallery','Galerie'],['cover','Titelbild'],['documents','Flyer (PDF)']]);
+ const picker=input(main,'Dateien auswählen oder hier ablegen','files','file');picker.multiple=true;picker.accept='image/png,image/jpeg,image/webp,application/pdf';
+ const progress=el('progress');main.append(progress);
+ async function upload(files){
+  files=Array.from(files);if(kind.value==='cover'&&files.length!==1)throw Error('Bitte genau ein Titelbild wählen.');
+  progress.max=files.length;progress.value=0;
+  let position=Math.max(0,...items.map(m=>m.position));
+  for(const file of files){const blob=await compress(file),pdf=blob.type==='application/pdf';
+   if((kind.value==='documents')!==pdf)throw Error('Dateityp und Verwendung passen nicht zusammen.');
+   const data=new FormData();data.set('file',blob,pdf?'flyer.pdf':'bild.webp');data.set('id',row.id);data.set('kind',kind.value);data.set('position',String(++position));
+   await result(db.functions.invoke('upload-event-media',{body:data}));
+   progress.value++;
+  }
+  await mediaView(row);
+ }
+ picker.onchange=run(()=>upload(picker.files));picker.ondragover=e=>e.preventDefault();picker.ondrop=run(async e=>{e.preventDefault();await upload(e.dataTransfer.files);});
+ for(const m of items){const box=el('article');main.append(box);
+  const signed=await result(db.storage.from('event-media').createSignedUrl(m.path,60));
+  box.append(m.kind==='documents'?el('a','PDF öffnen',{href:signed.signedUrl}):el('img',null,{src:signed.signedUrl,alt:m.alt,width:'160'}));
+  const alt=input(box,'Alternativtext / Beschriftung','alt','text',m.alt),pos=input(box,'Reihenfolge','position','number',m.position);
+  box.append(button('Medienangaben speichern',async()=>{await result(db.from('event_media').update({alt:alt.value,position:Number(pos.value)}).eq('id',m.id));await mediaView(row);}),button('Entfernen',async()=>{if(!confirm('Datei entfernen?'))return;await result(db.from('event_media').delete().eq('id',m.id));await result(db.storage.from('event-media').remove([m.path]));await mediaView(row);}));
+ }
+}
+async function users(){view('Benutzerverwaltung');const invoke=body=>result(db.functions.invoke('manage-users',{body}));
+ const roles=[['editor','Redakteur'],['admin','Administrator']];
+ const invite=form(async data=>{await invoke({action:'invite',...Object.fromEntries(data)});await users();notify('Einladung versendet.');});
+ input(invite,'E-Mail','email','email').required=true;input(invite,'Rolle','role','select','editor',roles);submit(invite,'Einladen');main.append(invite);
+ for(const u of await result(db.from('profiles').select('*').order('email'))){const box=el('article');box.append(el('h2',u.email));main.append(box);
+ const role=input(box,'Rolle','role','select',u.role,roles),active=input(box,'Zugang','active','select',String(u.active),[['true','Aktiv'],['false','Deaktiviert']]);
+ box.append(button('Änderung speichern',async()=>{await invoke({action:'update',id:u.id,role:role.value,active:active.value==='true'});await users();}),button('Passwort-Reset senden',async()=>{await invoke({action:'reset',id:u.id});notify('Versand angefordert.');}));}}
+async function history(){view('Änderungsverlauf');for(const r of await result(db.from('audit_logs').select('*').order('at',{ascending:false}).limit(150))) main.append(el('p',[new Date(r.at).toLocaleString('de'),r.actor||'System',r.action,r.entity,r.record_id].join(' · ')));}
+async function enter(recovery=false){const seq=++version;const {user}=await result(db.auth.getUser());
+ const p=await result(db.from('profiles').select('*').eq('id',user.id).maybeSingle());if(seq!==version)return;
+ if(!p?.active){await db.auth.signOut({scope:'local'});login();notify('Kein aktiver Verwaltungszugang.');return;}
+ profile=p;nav.replaceChildren();
+ for(const [name,fn] of [['Übersicht',overview],['Veranstaltungen',listing],['Veranstaltung erstellen',()=>edit()],['Medienbibliothek',()=>mediaView()],...(p.role==='admin'?[['Benutzerverwaltung',users],['Änderungsverlauf',history]]:[]),['Einstellungen',settings],['Abmelden',async()=>{await result(db.auth.signOut());login();}]])nav.append(button(name,fn));
+ if(recovery)settings();else await overview();
+}
+const fromMail=/type=(recovery|invite)/.test(location.hash);
+db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){version++;login();}});
+run(async()=>{const {session}=await result(db.auth.getSession());if(session)await enter(fromMail);else login();})();

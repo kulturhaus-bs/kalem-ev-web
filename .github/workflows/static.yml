@@ -30,6 +30,10 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - if: vars.KALEM_CMS_PRIMARY == 'true'
+        run: npm run build
+        env:
+          KALEM_CMS_PRIMARY: 'true'
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:

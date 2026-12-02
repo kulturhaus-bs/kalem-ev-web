@@ -1,5 +1,9 @@
 # KALEM e.V. – Developer handbook
 
+## Supabase event management
+
+Open `/admin/` to manage events and images. Disable public sign-up, apply the migrations in order, deploy both Edge Functions and create the first administrator in Supabase. Run `node scripts/import-events.mjs` for a dry run before importing. Activate `KALEM_CMS_PRIMARY` after verifying the imported records. The [deployment handbook](docs/SUPABASE.md) includes the exact commands, permissions, backup and recovery steps.
+
 [Deutsch](README.md) · [English](README.en.md) · [Türkçe](README.tr.md)
 
 ## 1. From your first clone to a local preview

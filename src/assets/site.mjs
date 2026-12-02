@@ -1,4 +1,6 @@
 const menu = document.querySelector('.menu');
+if (/^\/(?:en\/|tr\/)?veranstaltungen\/(?:archiv\/)?$/.test(location.pathname)||document.querySelector('[data-legacy-detail],[data-home-events]')) import('/public-events.mjs');
+if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 const nav = document.getElementById('navigation');
 const wide = matchMedia('(min-width: 55rem)');
 function toggleMenu(open, restore = false) {
@@ -22,8 +24,8 @@ const normalize = text => text.toLocaleLowerCase(lang).normalize('NFD').replace(
 for (const root of document.querySelectorAll('[data-filter]')) {
   const form = root.querySelector('form');
   if (!form) continue;
-  const items = [...root.querySelectorAll('[data-item]')];
   const apply = () => {
+    const items = root.querySelectorAll('[data-item]');
     const { query, year, category } = Object.fromEntries(new FormData(form));
     let found = 0;
     for (const item of items) {
