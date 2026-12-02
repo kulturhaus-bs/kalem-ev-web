@@ -1,5 +1,6 @@
 import { membership, donations } from './membership.mjs';
 import { buildPortal } from './portal-build.mjs';
+import { fallbackPhoto, photoFiles } from '../src/portal/event-photos.mjs';
 import { languages, localize, localizedPath, missing } from './languages.mjs';
 import { readFile as read, writeFile, readdir, mkdir, rm, copyFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -21,7 +22,7 @@ const {upcoming,past,notice} = sortEvents(events,now);
 const donationSettings = await data('donations');
 const projectUrl = p => '/projekte/' + p.slug + '/';
 const buildingPhoto = 'images/vereinsgebaeude.webp';
-const allImages = ['images/logo.png',buildingPhoto,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
+const allImages = ['images/logo.png',buildingPhoto,...photoFiles,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
   ...activities.map(a=>a.image),...allEvents.flatMap(event=>[event.image,...(event.gallery??[])])];
 await rm('dist',{recursive:true,force:true});
 await buildAssets(allImages);
@@ -48,7 +49,7 @@ const eventDates = event => date(event.startDate)+(event.startTime?' · '+event.
 const filterAttributes = (year,category) => ' data-item data-year="'+e(year)+'" data-category="'+e(category)+'"';
 function eventCard(event) {
   return '<article class="event-row" data-legacy="'+e(event.id)+'" data-date="'+e(event.startDate)+'"'+filterAttributes(event.startDate.slice(0,4),event.category)+'>'+
-    image(event.image,event.imageAlt??'')+'<div><p class="eyebrow"><time datetime="'+event.startDate+'">'+date(event.startDate)+'</time> · '+e(event.category)+'</p>'+
+    image(event.image||event.gallery?.[0]||fallbackPhoto(event.category),event.image?event.imageAlt??'':'',{sizes:'(max-width: 700px) 100vw, 33vw'})+'<div><p class="eyebrow"><time datetime="'+event.startDate+'">'+date(event.startDate)+'</time> · '+e(event.category)+'</p>'+
     '<h3>'+link(eventUrl(event),event.title)+'</h3>'+paragraphs([eventState(event),event.venue,event.description].filter(Boolean))+'</div>'+
     (registrationOpen(event,now)?button(eventUrl(event)+'#anmeldung','Zur Anmeldung'):'')+'</article>';
 }
