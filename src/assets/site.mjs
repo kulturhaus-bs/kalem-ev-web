@@ -16,7 +16,9 @@ document.addEventListener('click', event => {
   if (!event.target.closest('.header-inner')) toggleMenu(false);
 });
 
-const normalize = text => text.toLocaleLowerCase('de').normalize('NFD').replace(/\p{Diacritic}/gu,'');
+const lang = document.documentElement.lang;
+const ui = (de,en,tr) => ({de,en,tr})[lang] ?? de;
+const normalize = text => text.toLocaleLowerCase(lang).normalize('NFD').replace(/\p{Diacritic}/gu,'');
 for (const root of document.querySelectorAll('[data-filter]')) {
   const form = root.querySelector('form');
   if (!form) continue;
@@ -29,7 +31,7 @@ for (const root of document.querySelectorAll('[data-filter]')) {
         normalize(item.textContent).includes(normalize(query.trim())));
       found += Number(!item.hidden);
     }
-    form.querySelector('output').textContent = found + (found === 1 ? ' Ergebnis' : ' Ergebnisse');
+    form.querySelector('output').textContent = found + (found === 1 ? ui(' Ergebnis',' result',' sonuç') : ui(' Ergebnisse',' results',' sonuç'));
     root.querySelector('.no-results').hidden = found > 0;
   };
   form.addEventListener('input', apply);
@@ -42,7 +44,7 @@ for (const root of document.querySelectorAll('[data-filter]')) {
 const galleries = document.querySelectorAll('[data-gallery]');
 if (galleries.length && typeof HTMLDialogElement !== 'undefined') {
   const dialog = document.createElement('dialog');
-  dialog.setAttribute('aria-label','Fotoansicht');
+  dialog.setAttribute('aria-label',ui('Fotoansicht','Photo viewer','Fotoğraf görüntüleyici'));
   const controls = document.createElement('div');
   controls.className = 'actions';
   const picture = document.createElement('img');
@@ -64,11 +66,11 @@ if (galleries.length && typeof HTMLDialogElement !== 'undefined') {
     const photo = photos[index];
     picture.src = photo.href;
     picture.alt = photo.querySelector('img').alt;
-    caption.textContent = (photo.dataset.caption || picture.alt) + ' (' + (index + 1) + ' von ' + photos.length + ')';
+    caption.textContent = (photo.dataset.caption || picture.alt) + ' (' + (index + 1) + ui(' von ',' of ',' / ') + photos.length + ')';
   }
-  const previous = button('Vorheriges Foto', () => show(-1));
-  const next = button('Nächstes Foto', () => show(1));
-  const close = button('Schließen', () => dialog.close());
+  const previous = button(ui('Vorheriges Foto','Previous photo','Önceki fotoğraf'), () => show(-1));
+  const next = button(ui('Nächstes Foto','Next photo','Sonraki fotoğraf'), () => show(1));
+  const close = button(ui('Schließen','Close','Kapat'), () => dialog.close());
   dialog.append(controls,figure);
   document.body.append(dialog);
   dialog.addEventListener('keydown', event => {
@@ -103,10 +105,10 @@ if (share && (navigator.share || navigator.clipboard)) {
       if (navigator.share) await navigator.share({ title: document.title, url });
       else {
         await navigator.clipboard.writeText(url);
-        output.textContent = 'Link kopiert.';
+        output.textContent = ui('Link kopiert.','Link copied.','Bağlantı kopyalandı.');
       }
     } catch (error) {
-      if (error.name !== 'AbortError') output.textContent = 'Link zum Kopieren: ' + url;
+      if (error.name !== 'AbortError') output.textContent = ui('Link zum Kopieren: ','Link to copy: ','Kopyalanacak bağlantı: ') + url;
     }
   });
 }

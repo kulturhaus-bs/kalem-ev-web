@@ -1,6 +1,19 @@
 import { test,expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('Sprachwechsel behält die Seite und die Veranstaltungsfilter funktionieren',async ({page})=>{
+  await page.goto('/veranstaltungen/');
+  for (const [lang,name,heading] of [['en','English','Events'],['tr','Türkçe','Etkinlikler'],['de','Deutsch','Veranstaltungen']]) {
+    await page.locator('.language-picker').getByRole('link',{name}).click();
+    await expect(page.locator('html')).toHaveAttribute('lang',lang);
+    await expect(page.getByRole('heading',{level:1})).toHaveText(heading);
+    const select=page.locator('select[name="category"]');
+    await select.selectOption({index:1});
+    expect(await page.locator('[data-item]:visible').count()).toBeGreaterThan(0);
+    expect(await page.locator('[data-item][hidden]').count()).toBeGreaterThan(0);
+  }
+});
+
 test('Navigation bei sieben Bildschirmbreiten und ohne horizontales Scrollen',async ({page})=>{
   const paths = ['/','/ueber-uns/','/aktivitaeten/','/veranstaltungen/','/veranstaltungen/archiv/','/iftar-anmeldung-2027/',
     '/blog-galerie/','/projekte/','/projekte/coding-kurse/','/partner/','/mitmachen/','/kontakt/','/satzung/','/impressum/','/datenschutz/','/404.html'];
