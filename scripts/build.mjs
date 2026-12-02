@@ -18,7 +18,7 @@ const year = now.slice(0,4);
 const {upcoming,past,notice} = sortEvents(events,now);
 const donationSettings = await data('donations');
 const projectUrl = p => '/projekte/' + p.slug + '/';
-const buildingPhoto = 'images/vereinsgebaeude.png';
+const buildingPhoto = 'images/vereinsgebaeude.webp';
 const allImages = ['images/logo.png',buildingPhoto,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
   ...activities.map(a=>a.image),...allEvents.flatMap(event=>[event.image,...(event.gallery??[])])];
 await rm('dist',{recursive:true,force:true});
