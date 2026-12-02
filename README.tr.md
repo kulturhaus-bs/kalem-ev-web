@@ -1,5 +1,9 @@
 # KALEM e.V. – Geliştirici el kitabı
 
+## Supabase etkinlik yönetimi
+
+Etkinlikleri ve görselleri yönetmek için `/admin/` adresini aç. Genel kaydı kapat, veritabanı geçişlerini sırayla uygula, iki Edge Function dağıt ve ilk yöneticiyi Supabase içinde oluştur. Aktarımdan önce `node scripts/import-events.mjs` ile deneme yap. Kayıtları doğruladıktan sonra `KALEM_CMS_PRIMARY` ayarını aç. Komutlar, izinler, yedekleme ve geri yükleme adımları [kurulum kılavuzunda](docs/SUPABASE.md) yer alır.
+
 [Deutsch](README.md) · [English](README.en.md) · [Türkçe](README.tr.md)
 
 ## 1. İlk klonlamadan yerel önizlemeye

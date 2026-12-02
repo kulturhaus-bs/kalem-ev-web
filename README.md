@@ -1,5 +1,9 @@
 # KALEM e.V. – Entwicklerhandbuch
 
+## Veranstaltungsportal mit Supabase
+
+Die Verwaltung liegt unter `/admin/`. Im [Einrichtungshandbuch](docs/SUPABASE.md) findest du den kostenlosen Projektstart, Rechte, Einladungen, den Import des Altbestands, GitHub Pages sowie Sicherung und Wiederherstellung. Prüfe neue Backend-Änderungen mit `npm test` und den Anmeldeablauf mit `npm run test:browser`.
+
 [Deutsch](README.md) · [English](README.en.md) · [Türkçe](README.tr.md)
 
 ## 1. Vom ersten Klonen zur Vorschau

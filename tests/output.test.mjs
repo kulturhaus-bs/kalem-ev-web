@@ -15,8 +15,10 @@ test('Produktionsseiten, interne Links, Assets, Sprungmarken und Metadaten',()=>
   for (const [route,$] of targets) {
     const lang = route.match(/^\/(en|tr)\//)?.[1] ?? 'de';
     assert.equal($('html').attr('lang'),lang,route);
-    assert.equal($('.language-picker a').length,3,route);
-    assert.equal($('.language-picker [aria-current]').attr('href'),route);
+    if(route!=='/admin/'){
+      assert.equal($('.language-picker a').length,3,route);
+      assert.equal($('.language-picker [aria-current]').attr('href'),route);
+    }
     assert.equal($('main h1').length,1,route);
     assert.equal($('title').length,1,route);
     assert.ok($('meta[name="description"]').attr('content'),route);

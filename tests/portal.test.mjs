@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PGlite} from '@electric-sql/pglite';
+import {readFile,readdir} from 'node:fs/promises';
+test('PostgreSQL erzwingt Rollen, Entwurfsschutz, Uploadpfade und stabile Veranstaltungsslugs',async()=>{
+ const pg=new PGlite(),admin='10000000-0000-4000-8000-000000000001',editor='20000000-0000-4000-8000-000000000002';
+ const run=sql=>pg.exec(sql);
+ const identity=async(role,id='')=>{await run('reset role');await pg.query("select set_config('app.uid',$1,false)",[id]);await run('set role '+role);};
+ try{
+ await run(`create role anon;create role authenticated;create schema auth;create schema storage;
+ create table auth.users(id uuid primary key,email text);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('app.uid',true),'')::uuid$$;
+ create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+ create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);
+ alter table storage.objects enable row level security; grant usage on schema auth,storage to anon,authenticated;
+ grant select,insert,delete on storage.objects to anon,authenticated;
+ insert into auth.users values ('${admin}'),('${editor}');`);
+ for(const f of (await readdir('supabase/migrations')).sort())await run(await readFile('supabase/migrations/'+f,'utf8'));
+ await run(`insert into public.profiles(id,email,role) values('${admin}','admin@example.test','admin'),('${editor}','editor@example.test','editor')`);
+ await identity('authenticated',editor);const insert="insert into events(title,start_date) values ('Küche & Öl','2027-01-01') returning id,slug";
+ const {id,slug}=(await pg.query(insert)).rows[0];assert.equal(slug,'kueche-oel');assert.notEqual((await pg.query(insert)).rows[0].slug,slug);
+ await assert.rejects(run("update profiles set role='admin'"));await assert.rejects(run("delete from events"));
+ const path='events/'+id+'/gallery/'+admin+'.webp';
+ await assert.rejects(pg.query("insert into storage.objects(bucket_id,name) values('event-media',$1)",[path]));
+ await run('reset role');await pg.query("insert into storage.objects(bucket_id,name) values('event-media',$1)",[path]);await identity('authenticated',editor);
+ await pg.query("select attach_event_media($1,'gallery',$2,0)",[id,path]);
+ await assert.rejects(run("insert into storage.objects(bucket_id,name) values ('event-media','bad.exe')"));
+ await identity('anon');assert.equal((await pg.query('select * from events')).rows.length,0);
+ assert.equal((await pg.query('select * from storage.objects')).rows.length,0);
+ await assert.rejects(run(insert));await assert.rejects(pg.query("insert into storage.objects(bucket_id,name) values('event-media',$1)",[path]));
+ await identity('authenticated',editor);await pg.query("update events set title='Neu',status='published' where id=$1",[id]);
+ await assert.rejects(pg.query('select event_trash($1)',[id]));
+ await assert.rejects(pg.query('select purge_event($1)',[id]));
+ await identity('anon');assert.equal((await pg.query('select slug from events')).rows[0].slug,slug);assert.equal((await pg.query('select * from storage.objects')).rows.length,1);
+ await identity('authenticated',admin);await pg.query('select event_trash($1)',[id]);await identity('anon');assert.equal((await pg.query('select * from events')).rows.length,0);
+ await identity('authenticated',admin);await pg.query('select event_trash($1,true)',[id]);assert.ok((await pg.query('select * from audit_logs')).rows.length);
+ await run("reset role;update profiles set active=false where role='editor'");await identity('authenticated',editor);await assert.rejects(run(insert));
+ }finally{await pg.close();}
+});

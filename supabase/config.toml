@@ -1,0 +1,9 @@
+project_id = "kalem"
+[auth]
+site_url = "https://kalem-ev.de"
+additional_redirect_urls = ["https://kalem-ev.de/admin/"]
+enable_signup = false
+[functions.manage-users]
+verify_jwt = false
+[functions.upload-event-media]
+verify_jwt = false

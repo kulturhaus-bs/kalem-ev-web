@@ -1,4 +1,5 @@
 import { membership, donations } from './membership.mjs';
+import { buildPortal } from './portal-build.mjs';
 import { languages, localize, localizedPath, missing } from './languages.mjs';
 import { readFile as read, writeFile, readdir, mkdir, rm, copyFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -12,7 +13,8 @@ const publicPartners = partners.filter(partner => !partner.eventOnly && partner.
 const eventFiles = (await readdir('src/data/events')).filter(file => file.endsWith('.json')).sort();
 const allEvents = await Promise.all(eventFiles.map(file => data('events/' + file.slice(0,-5))));
 validateEvents(allEvents,checkAsset);
-const events = allEvents.filter(event => !event.directLink);
+const cmsPrimary = process.env.KALEM_CMS_PRIMARY === 'true';
+const events = cmsPrimary ? [] : allEvents.filter(event => !event.directLink);
 const now = berlinClock(process.env.KALEM_BUILD_DATE ? new Date(process.env.KALEM_BUILD_DATE) : undefined);
 const year = now.slice(0,4);
 const {upcoming,past,notice} = sortEvents(events,now);
@@ -45,7 +47,7 @@ const eventDates = event => date(event.startDate)+(event.startTime?' · '+event.
   (event.endDate && event.endDate !== event.startDate?' bis '+date(event.endDate):'')+(event.endTime?' · Ende '+event.endTime+' Uhr':'');
 const filterAttributes = (year,category) => ' data-item data-year="'+e(year)+'" data-category="'+e(category)+'"';
 function eventCard(event) {
-  return '<article class="event-row"'+filterAttributes(event.startDate.slice(0,4),event.category)+'>'+
+  return '<article class="event-row" data-legacy="'+e(event.id)+'" data-date="'+e(event.startDate)+'"'+filterAttributes(event.startDate.slice(0,4),event.category)+'>'+
     image(event.image,event.imageAlt??'')+'<div><p class="eyebrow"><time datetime="'+event.startDate+'">'+date(event.startDate)+'</time> · '+e(event.category)+'</p>'+
     '<h3>'+link(eventUrl(event),event.title)+'</h3>'+paragraphs([eventState(event),event.venue,event.description].filter(Boolean))+'</div>'+
     (registrationOpen(event,now)?button(eventUrl(event)+'#anmeldung','Zur Anmeldung'):'')+'</article>';
@@ -54,7 +56,7 @@ function filters(items) {
   const values = key => [...new Set(items.map(item=>item[key]))].sort();
   const select = (name,label,list) => '<label>'+label+'<select name="'+name+'"><option value="">Alle</option>'+
     list.map(text=>'<option>'+e(text)+'</option>').join('')+'</select></label>';
-  return items.length ? '<form class="filters" hidden><label>Suche<input name="query" type="search"></label>'+
+  return items.length || cmsPrimary ? '<form class="filters" hidden><label>Suche<input name="query" type="search"></label>'+
     select('year','Jahr',values('year').reverse())+select('category','Kategorie',values('category'))+
     '<button type="reset">Filter zurücksetzen</button><output aria-live="polite"></output></form>'+
     '<p class="no-results" hidden>Zu diesen Filtern gibt es keine Ergebnisse.</p>' : '';
@@ -87,7 +89,7 @@ page('/','KALEM e.V. – Kulturverein in Gifhorn','KALEM e.V. fördert Bildung, 
   section('Unsere Vereinsarbeit unterstützen',donations(donationSettings)) +
   section('Gemeinsam in Gifhorn',prose('<p>Seit 2012 engagieren wir uns in Gifhorn für Bildung, Integration und den Austausch zwischen Kulturen.</p>'+
     '<p>Wir fördern Sprachkenntnisse, begleiten Menschen bei Fragen zu Schule, Beruf und Alltag und organisieren Angebote für Kinder, Jugendliche und Erwachsene.</p>'))+
-  section('Kommende Veranstaltungen',list(featured,'Zurzeit sind keine kommenden Veranstaltungen veröffentlicht.')+'<p>'+link('/veranstaltungen/','Alle Veranstaltungen')+'</p>','tinted')+
+  section('Kommende Veranstaltungen','<div data-home-events>'+list(featured,'Zurzeit sind keine kommenden Veranstaltungen veröffentlicht.')+'</div><p>'+link('/veranstaltungen/','Alle Veranstaltungen')+'</p>','tinted')+
   section('Aus dem Vereinsleben',grid(recent)+'<p>'+link('/blog-galerie/','Berichte und Fotoalben')+'</p>')+
   section('Unsere Aktivitäten',grid(activities.slice(0,3).map(activityCard))+'<p>'+link('/aktivitaeten/','Alle Aktivitäten')+'</p>')+
   (publicPartners.length?section('Kooperationspartner',sponsors(publicPartners)):'')+
@@ -116,6 +118,10 @@ page(archive,'Veranstaltungsarchiv','Vergangene Veranstaltungen von KALEM e.V. n
   {crumbs:eventCrumbs});
 for (const event of allEvents) {
   const url = eventUrl(event);
+  if(cmsPrimary && !event.directLink){
+    page(url,'Veranstaltungen','Veranstaltungen',lead('Veranstaltungen')+'<div data-legacy-detail="'+e(event.id)+'"></div>',{noindex:true});
+    continue;
+  }
   const eventPartners = partners.filter(p=>p.events?.includes(event.id));
   const open = registrationOpen(event,now);
   const upcomingEvent = classify(event,now)==='upcoming';
@@ -217,7 +223,8 @@ await Promise.all([
   writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+site.domain+'/sitemap.xml\n'),
   writeFile('dist/.nojekyll',''),writeFile('dist/CNAME',new URL(site.domain).hostname+'\n'),
   writeFile('dist/site.webmanifest',JSON.stringify({name:site.name,short_name:'KALEM',lang:site.lang,start_url:'/',
-    display:'browser',background_color:'#F7F7F2',theme_color:'#183D36',icons:[192,512].map(size=>({src:'/android-chrome-'+size+'x'+size+'.png',sizes:size+'x'+size,type:'image/png'}))})),
+    display:'standalone',background_color:'#F7F7F2',theme_color:'#183D36',icons:[192,512].map(size=>({src:'/android-chrome-'+size+'x'+size+'.png',sizes:size+'x'+size,type:'image/png'}))})),
   copyFile('images/paypal-mark.jpg','dist/media/paypal-mark.jpg'),copyFile('src/assets/site.css','dist/site.css'),copyFile('src/assets/site.mjs','dist/site.mjs')
 ]);
 console.log(pages.length*locales.length+' HTML-Seiten erzeugt.');
+await buildPortal(images.get('images/logo.png').variants[0]);
