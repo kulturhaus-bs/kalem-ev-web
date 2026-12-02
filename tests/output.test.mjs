@@ -4,9 +4,10 @@ import { existsSync,readFileSync,readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { load } from 'cheerio';
 const domain = 'https://kalem-ev.de';
+const verificationFile = 'googlef89358da9d166450.html';
 const parse = path => load(readFileSync(path,'utf8'));
 const targets = new Map(readdirSync('dist',{recursive:true})
-  .filter(name=>name.endsWith('.html')).map(name=>{
+  .filter(name=>name.endsWith('.html') && name!==verificationFile).map(name=>{
     const route = ('/'+name.replaceAll('\\','/')).replace(/index\.html$/,'');
     return [route,parse(join('dist',name))];
   }));
@@ -55,6 +56,7 @@ test('Sitemap, robots.txt, CNAME, Satzung und öffentliche Dateien',()=>{
   for (const [route,$] of targets) assert.equal(urls.includes(domain+route),!$('meta[name="robots"]').attr('content').includes('noindex'),route);
   assert.match(readFileSync('dist/robots.txt','utf8'),/Sitemap: https:\/\/kalem-ev.de\/sitemap.xml/);
   assert.equal(readFileSync('dist/CNAME','utf8').trim(),'kalem-ev.de');
+  assert.equal(readFileSync('dist/'+verificationFile,'utf8').trimEnd(),'google-site-verification: '+verificationFile);
   assert.equal(targets.get('/satzung/')('main h2').length,15);
   for (const path of ['dist/docs','dist/src','dist/.github','dist/package.json']) assert.ok(!existsSync(path),path);
 });

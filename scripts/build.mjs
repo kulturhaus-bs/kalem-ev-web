@@ -26,6 +26,7 @@ const allImages = ['images/logo.png',buildingPhoto,...photoFiles,...projects.fla
   ...activities.map(a=>a.image),...allEvents.flatMap(event=>[event.image,...(event.gallery??[])])];
 await rm('dist',{recursive:true,force:true});
 await buildAssets(allImages);
+await copyFile('googlef89358da9d166450.html','dist/googlef89358da9d166450.html');
 await mkdir('dist/downloads',{recursive:true});
 await copyFile('src/downloads/mitgliedsantrag-kalem.docx','dist/downloads/mitgliedsantrag-kalem.docx');
 
