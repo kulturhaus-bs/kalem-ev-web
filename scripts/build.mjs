@@ -1,4 +1,5 @@
 import { membership, donations } from './membership.mjs';
+import { languages, localize, localizedPath, missing } from './languages.mjs';
 import { readFile as read, writeFile, readdir, mkdir, rm, copyFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { berlinClock, calendar, eventUrl, sortEvents, classify, registrationOpen, validateEvents } from './events.mjs';
@@ -17,7 +18,7 @@ const year = now.slice(0,4);
 const {upcoming,past,notice} = sortEvents(events,now);
 const donationSettings = await data('donations');
 const projectUrl = p => '/projekte/' + p.slug + '/';
-const buildingPhoto = 'images/vereinsgebaeude.png';
+const buildingPhoto = 'images/vereinsgebaeude.webp';
 const allImages = ['images/logo.png',buildingPhoto,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
   ...activities.map(a=>a.image),...allEvents.flatMap(event=>[event.image,...(event.gallery??[])])];
 await rm('dist',{recursive:true,force:true});
@@ -196,18 +197,27 @@ page('/404.html','Seite nicht gefunden','Die angeforderte Seite ist nicht verfü
   body('<p>'+link('/','Zur Startseite')+' · '+link('/veranstaltungen/','Zu den Veranstaltungen')+' · '+link('/kontakt/','Kontakt')+'</p>'),{noindex:true});
 const home = pages.find(page=>page.path==='/');
 home.content += '<div class="legacy-links"><a id="satzungModal" href="/satzung/">Satzung</a><a id="datenschutzModal" href="/datenschutz/">Datenschutz</a><a id="impressumModal" href="/impressum/">Impressum</a></div>';
+const paths = new Set(pages.map(page=>page.path));
+const locales = Object.keys(languages);
 for (const item of pages) {
-  const file = 'dist' + item.path + (item.path.endsWith('/')?'index.html':'');
+ const html = layout(site,item,year);
+ for (const lang of locales) {
+  const file = 'dist' + localizedPath(item.path,lang) + (item.path.endsWith('/')?'index.html':'');
   await mkdir(dirname(file),{recursive:true});
-  await writeFile(file,layout(site,item,year));
+  await writeFile(file,localize(html,item,lang,paths,site.domain));
+ }
+}
+if (missing.size) {
+  await writeFile('dist/missing-translations.json',JSON.stringify([...missing].sort(),null,2));
+  throw Error('Übersetzungen ergänzen: dist/missing-translations.json');
 }
 await Promise.all([
   writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
-    pages.filter(page=>!page.noindex).map(page=>'<url><loc>'+site.domain+page.path+'</loc></url>').join('')+'</urlset>\n'),
+    pages.filter(page=>!page.noindex).flatMap(page=>locales.map(lang=>'<url><loc>'+site.domain+localizedPath(page.path,lang)+'</loc></url>')).join('')+'</urlset>\n'),
   writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+site.domain+'/sitemap.xml\n'),
   writeFile('dist/.nojekyll',''),writeFile('dist/CNAME',new URL(site.domain).hostname+'\n'),
   writeFile('dist/site.webmanifest',JSON.stringify({name:site.name,short_name:'KALEM',lang:site.lang,start_url:'/',
     display:'browser',background_color:'#F7F7F2',theme_color:'#183D36',icons:[192,512].map(size=>({src:'/android-chrome-'+size+'x'+size+'.png',sizes:size+'x'+size,type:'image/png'}))})),
   copyFile('images/paypal-mark.jpg','dist/media/paypal-mark.jpg'),copyFile('src/assets/site.css','dist/site.css'),copyFile('src/assets/site.mjs','dist/site.mjs')
 ]);
-console.log(pages.length+' HTML-Seiten erzeugt.');
+console.log(pages.length*locales.length+' HTML-Seiten erzeugt.');

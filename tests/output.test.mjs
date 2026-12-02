@@ -13,7 +13,10 @@ const targets = new Map(readdirSync('dist',{recursive:true})
 test('Produktionsseiten, interne Links, Assets, Sprungmarken und Metadaten',()=>{
   assert.ok(targets.size >= 23);
   for (const [route,$] of targets) {
-    assert.equal($('html').attr('lang'),'de',route);
+    const lang = route.match(/^\/(en|tr)\//)?.[1] ?? 'de';
+    assert.equal($('html').attr('lang'),lang,route);
+    assert.equal($('.language-picker a').length,3,route);
+    assert.equal($('.language-picker [aria-current]').attr('href'),route);
     assert.equal($('main h1').length,1,route);
     assert.equal($('title').length,1,route);
     assert.ok($('meta[name="description"]').attr('content'),route);
@@ -62,7 +65,8 @@ test('Iftar-Einladung ist ausschließlich über den Direktlink erreichbar',()=>{
   assert.ok(!existsSync('dist/veranstaltungen/2027/iftar-abend'));
   assert.ok(!existsSync('dist'+path+'termin.ics'));
   for (const [route,$] of targets) {
-    if (route !== path) assert.ok(!$.html().includes(path),route);
+    if (route.replace(/^\/(en|tr)(?=\/)/,'') !== path) assert.ok(!$.html().includes(path),route);
+    else assert.match($('meta[name="robots"]').attr('content'),/noindex/);
   }
   assert.ok(!readFileSync('dist/sitemap.xml','utf8').includes(path));
 });

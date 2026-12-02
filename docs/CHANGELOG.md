@@ -1,5 +1,7 @@
 # Änderungen
 
+- 2. Dezember 2026: Sprachwahl auf jeder Seite, englische und türkische Seitenadressen, lokalisierte Suche und Galerie. Die Entwicklerhandbücher auf Deutsch, Englisch und Türkisch beschreiben Inhaltspflege, Übersetzung, Formularbetrieb, Tests und Veröffentlichung.
+
 - Sechs separat gepflegte HTML-Seiten in statische Vorlagen und zentrale Daten überführt. Die bisherigen Haupt-URLs bleiben erreichbar. Der alte Iftar-Pfad führt zur neuen Detailseite.
 - Startseite, Aktivitäten, Vereinsleben und Kontakt neu gestaltet. Veranstaltungsübersicht, Archiv, Projekte, Partner, Mitmachen, eigenständige Rechtsseiten und 404-Seite ergänzt.
 - Drei datierte Einträge aus dem bisherigen Iftar- und Projektbestand übernommen, darunter der Iftar 2027 mit Originalformular und drei zugeordneten Sponsoren.
