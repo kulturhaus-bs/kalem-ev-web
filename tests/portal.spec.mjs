@@ -49,6 +49,9 @@ test('Veranstaltungsbeschreibung steht oben und das bestehende Fotoalbum bleibt 
   await expect(page.getByText(archive.description)).toBeVisible();
   await expect(page.getByRole('heading',{name:'Programm',exact:true})).toBeVisible();
   await expect(page.locator('main article > :last-child')).toHaveAttribute('data-event-album','');
+  await expect(page.locator('[data-event-album] img').first()).toBeVisible();
+  await expect(page.getByRole('button',{name:'Fotoalbum',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('link',{name:/Fotoalbum|Weitere Veranstaltungsinfos/})).toHaveCount(0);
   await page.locator('[data-event-album] a[data-photo]').first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('button',{name:'Nächstes Foto'}).click();

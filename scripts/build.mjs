@@ -147,18 +147,18 @@ for (const event of allEvents) {
     '<dl class="facts">'+meta('Datum',eventDates(event))+meta('Ort',event.venue)+meta('Adresse',event.address)+
     meta('Zielgruppe',event.audience)+meta('Teilnahmegebühr',event.fee)+meta('Veranstalter',event.organizer)+
     meta('Teilnehmende',event.attendance)+meta('Anmeldeschluss',event.registrationDeadline?date(event.registrationDeadline)+(event.registrationDeadlineTime?' · '+event.registrationDeadlineTime+' Uhr':''):'')+
-    '</dl>'+(event.directions?'<p>'+link(event.directions,'Route planen')+'</p>':'')+
+    '</dl>'+(event.directions?'<p data-event-extra>'+link(event.directions,'Route planen')+'</p>':'')+
     (event.program?.length?'<section data-event-extra><h2>Programm</h2><ul>'+event.program.map(item=>'<li>'+e(item)+'</li>').join('')+'</ul></section>':'')+
     (event.report?'<section data-event-extra><h2 id="bericht">Veranstaltungsbericht</h2>'+paragraphs(event.report.split(/\n\s*\n/))+'</section>':'')+
-    (flyer?'<p>'+link(flyer,'Veranstaltungsflyer öffnen')+'</p>':'')+actions+
+    (flyer?'<p data-event-extra>'+link(flyer,'Veranstaltungsflyer öffnen')+'</p>':'')+actions+
     (event.calendar&&upcomingEvent?'<p>'+link(url+'termin.ics','Kalenderdatei herunterladen')+'</p>':'')+
-    (event.contact?'<h2>Kontakt</h2>'+contact(site):'')+
-    (event.website?'<p>'+link(event.website,'Weitere Informationen')+'</p>':'')+
+    (event.contact?'<section data-event-extra><h2>Kontakt</h2>'+contact(site)+'</section>':'')+
+    (event.website?'<p data-event-extra>'+link(event.website,'Weitere Informationen')+'</p>':'')+
     '<div class="actions"><button type="button" data-share hidden>Veranstaltung teilen</button><output data-share-status aria-live="polite"></output>'+
     link('/veranstaltungen/','Zur Veranstaltungsübersicht')+'</div>'))+
     ['Sponsor','Förderer','Veranstaltungspartner','Kooperationspartner'].map(category=>{
       const group = eventPartners.filter(p=>p.category===category&&p.visible!==false);
-      return group.length?section({Sponsor:'Sponsoren',Förderer:'Förderer',Veranstaltungspartner:'Veranstaltungspartner',Kooperationspartner:'Kooperationspartner'}[category],sponsors(group),'tinted'):'';
+      return group.length?'<div data-event-extra>'+section({Sponsor:'Sponsoren',Förderer:'Förderer',Veranstaltungspartner:'Veranstaltungspartner',Kooperationspartner:'Kooperationspartner'}[category],sponsors(group),'tinted')+'</div>':'';
     }).join('')+(album.length?body(prose('<section data-event-album><h2>Fotoalbum</h2>'+
       gallery(album.map(p=>p.file),event.title,album.map(p=>p.alt),album.map(p=>p.caption),'event',event.image)+'</section>')):'');
   const schema = !event.directLink && event.venue && event.address && event.status!=='verschoben' ? [{ '@context':'https://schema.org','@type':'Event',

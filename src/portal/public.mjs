@@ -49,7 +49,6 @@ async function load(){
   const actions=el('div',null,{class:'actions'});
   const legacyPath=LEGACY_EVENT_PATHS[event.legacy_id];
   const legacyUrl=legacyPath?scope+(lang==='de'?'':'/'+lang)+legacyPath:null;
-  if(legacyUrl&&!legacyId)actions.append(el('a',word('Weitere Veranstaltungsinfos','More event information','Diğer etkinlik bilgileri'),{href:legacyUrl}));
   if(event.status==='published'&&!past(event)){
    const file=calendar({
     id:event.id,slug:event.slug,title:event.title,description:event.description||event.summary||'',
