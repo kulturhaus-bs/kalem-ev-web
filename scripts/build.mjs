@@ -6,7 +6,7 @@ import { readFile as read, writeFile, readdir, mkdir, rm, copyFile } from 'node:
 import { dirname } from 'node:path';
 import { berlinClock, calendar, eventUrl, sortEvents, classify, registrationOpen, validateEvents } from './events.mjs';
 import { buildAssets, checkAsset, images, copyFlyer } from './assets.mjs';
-import { layout, escape as e, link, image, contact, legal } from './layout.mjs';
+import { layout, escape as e, link, image, contact, legal, donateLink } from './layout.mjs';
 
 const data = async file => JSON.parse(await read('src/data/' + file + '.json','utf8'));
 const [site, about, activities, projects, partners] = await Promise.all(['site','about','activities','projects','partners'].map(data));
@@ -89,8 +89,9 @@ const featured = [...upcoming.filter(a=>a.featured),...upcoming.filter(a=>!a.fea
 const recent = [...past.filter(event=>event.report).slice(0,2).map(eventCard),...projects.slice(0,3).map(projectCard)].slice(0,3);
 page('/','KALEM e.V. – Kulturverein in Gifhorn','KALEM e.V. fördert Bildung, Integration und kulturellen Austausch in Gifhorn. Entdecken Sie unsere Aktivitäten, Projekte und Veranstaltungen.',
   '<section class="hero"><div class="shell hero-grid"><div><p class="eyebrow">KALEM e.V. · Kulturverein in Gifhorn</p><h1>Kultur miteinander erleben.</h1>'+
-  '<p>Wir verbinden Menschen, fördern Bildung und schaffen Räume für Begegnung und kulturellen Austausch.</p><div class="actions">'+
-  button('/veranstaltungen/','Veranstaltungen entdecken')+button('/mitgliedsantrag/','Mitglied werden')+link('/spenden/','Spenden')+'</div></div><figure>'+
+  '<p>Wir verbinden Menschen, fördern Bildung und schaffen Räume für Begegnung und kulturellen Austausch.</p><div class="hero-actions">'+
+  link('/veranstaltungen/','Veranstaltungen entdecken','button hero-events')+
+  link('/mitgliedsantrag/','Mitglied werden','button button-outline')+donateLink()+'</div></div><figure>'+
   image(buildingPhoto,'Straßenansicht des KALEM-Vereinsgebäudes in Gifhorn',{priority:true,sizes:'240px'})+'<figcaption>Unser Vereinshaus in Gifhorn</figcaption></figure></div></section>'+
   section('Unsere Vereinsarbeit unterstützen',donations(donationSettings)) +
   section('Gemeinsam in Gifhorn',prose('<p>Seit 2012 engagieren wir uns in Gifhorn für Bildung, Integration und den Austausch zwischen Kulturen.</p>'+

@@ -52,6 +52,28 @@ test('Veranstaltungssuche, Jahresfilter, Kategorie und Zurücksetzen',async ({pa
   await page.goto('/veranstaltungen/archiv/');
   await expect(page.getByRole('link',{name:'Interkultureller Leseclub',exact:true})).toBeVisible();
 });
+test('Startseitenbuttons passen aufs Handy und Spenden bleibt im Kopf sichtbar',async ({page})=>{
+  await page.setViewportSize({width:320,height:780});
+  for (const prefix of ['', '/app']){
+    for (const locale of ['', '/en', '/tr']){
+      const base=prefix+locale;
+      await page.goto(base+'/');
+      const actions=page.locator('.hero-actions');
+      await expect(actions.locator('.button:visible')).toHaveCount(4);
+      expect(await actions.evaluate(el=>el.scrollWidth===el.clientWidth)).toBe(true);
+      await page.goto(base+'/kontakt/');
+      const donate=page.locator('.header-donate');
+      await expect(donate).toBeInViewport();
+      await expect(donate).toHaveAttribute('href',base+'/spenden/');
+      await expect(page.locator('#navigation')).toBeHidden();
+    }
+  }
+  await page.goto('/app/');
+  await expect(page.locator('#app-install')).toBeVisible();
+  await page.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));
+  await expect(page.locator('#app-install')).toBeHidden();
+  await expect(page.locator('.hero-actions .button-donate')).toBeVisible();
+});
 test('Fotoansicht per Tastatur, Escape und Fokuswiederherstellung',async ({page})=>{
   await page.goto('/projekte/coding-kurse/');
   const photo = page.locator('[data-photo]').first();

@@ -1,5 +1,4 @@
-const installBlock = document.querySelector('#app-install');
-const button = installBlock.querySelector('[data-install-app]');
+const button = document.querySelector('#app-install');
 const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)');
 const inAndroidApp = document.referrer.startsWith('android-app://de.kalemev.meinkalem');
 let promptEvent;
@@ -32,8 +31,8 @@ function isInstalled() {
 }
 
 function update() {
-  installBlock.hidden = Boolean(isInstalled());
-  if (installBlock.hidden && dialog?.open) dialog.close();
+  button.hidden = Boolean(isInstalled());
+  if (button.hidden && dialog?.open) dialog.close();
 }
 
 function showInstructions() {
@@ -89,6 +88,6 @@ button.addEventListener('click',async () => {
   }
 });
 update();
-if (!installBlock.hidden && location.hash === '#app-install') {
-  installBlock.scrollIntoView({block:'nearest'});
+if (!button.hidden && location.hash === '#app-install') {
+  button.scrollIntoView({block:'nearest'});
 }
