@@ -1,6 +1,9 @@
 const menu = document.querySelector('.menu');
-if (/^\/(?:en\/|tr\/)?veranstaltungen\/(?:archiv\/)?$/.test(location.pathname)||document.querySelector('[data-legacy-detail],[data-home-events]')) import('/public-events.mjs');
-if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+const scope = new URL('.', import.meta.url);
+const pathInSite = '/' + location.pathname.slice(scope.pathname.length);
+if (document.querySelector('#push-control')) import('./push.mjs');
+if (/^\/(?:en\/|tr\/)?veranstaltungen\/(?:archiv\/)?$/.test(pathInSite)||document.querySelector('[data-legacy-detail],[data-home-events]')) import('./public-events.mjs');
+if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js',scope)).catch(()=>{}));
 const nav = document.getElementById('navigation');
 const wide = matchMedia('(min-width: 55rem)');
 function toggleMenu(open, restore = false) {
@@ -116,7 +119,7 @@ if (share && (navigator.share || navigator.clipboard)) {
 }
 
 const legacy = { '#satzungModal':'/satzung/', '#datenschutzModal':'/datenschutz/', '#impressumModal':'/impressum/' };
-if (location.pathname === '/' && Object.hasOwn(legacy, location.hash)) location.replace(legacy[location.hash]);
+if (pathInSite === '/' && Object.hasOwn(legacy, location.hash)) location.replace(new URL(legacy[location.hash].slice(1),scope));
 
 for (const button of document.querySelectorAll('[data-print]')) {
   button.hidden = false;

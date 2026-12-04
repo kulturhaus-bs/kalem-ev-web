@@ -1,10 +1,10 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname,resolve,sep } from 'node:path';
-const root = resolve('dist');
-const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.webp':'image/webp',
+const root = resolve(process.argv[2] || 'dist');
+const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.webp':'image/webp',
   '.png':'image/png','.jpg':'image/jpeg','.ico':'image/x-icon','.xml':'application/xml','.ics':'text/calendar',
-  '.webmanifest':'application/manifest+json','.txt':'text/plain; charset=utf-8'};
+  '.webmanifest':'application/manifest+json','.json':'application/json','.txt':'text/plain; charset=utf-8'};
 createServer(async (req,res) => {
   try {
     const path = decodeURIComponent(new URL(req.url,'http://localhost').pathname);

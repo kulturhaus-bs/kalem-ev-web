@@ -1,43 +1,82 @@
 import {db,el,result,past,renderEvent} from './shared.mjs';
 import {fallbackPhoto} from './event-photos.mjs';
+import {calendar} from '../../scripts/events.mjs';
 const main=document.querySelector('main');
 const lang=document.documentElement.lang;
 const word=(de,en,tr)=>({de,en,tr})[lang]||de;
 const slug=new URLSearchParams(location.search).get('event');
 const legacyId=document.querySelector('[data-legacy-detail]')?.dataset.legacyDetail;
 const archive=location.pathname.endsWith('/archiv/');
-const base=(lang==='de'?'':'/'+lang)+'/veranstaltungen/';
+const scope=new URL('.',import.meta.url).pathname.replace(/\/$/,'');
+const base=scope+(lang==='de'?'':'/'+lang)+'/veranstaltungen/';
+const home=document.querySelector('[data-home-events]');
+const root=home||document.querySelector('[data-filter]');
+const originalPhotos=new Map([...root?.querySelectorAll('[data-legacy]')||[]].map(card=>[
+ card.dataset.legacy,card.querySelector('img')?.cloneNode()
+]));
+const originalMessages=[...root?.querySelectorAll(':scope > p:not([class]), :scope > section > p:not([class])')||[]];
+let lastDetail;
+let lastList;
+const managedIds=new Set(MANAGED_EVENT_IDS);
+let loading=false;
 async function load(){
  if(slug||legacyId){
-  main.replaceChildren();
-  const box=el('article',null,{class:'shell section prose'});main.append(box);
   const event=await result(db.from('events').select('*,event_media(*)').eq(slug?'slug':'legacy_id',slug||legacyId).maybeSingle());
-  if(!event){box.append(el('h1',word('Veranstaltung nicht verfügbar','Event unavailable','Etkinlik bulunamadı')));return;}
+  const signature=JSON.stringify([event,event?past(event):null, event?.deadline && new Date().toLocaleString('sv-SE',{timeZone:'Europe/Berlin'}).replace(' ','T')<=event.deadline+'T'+(event.deadline_time||'23:59:59')]);
+  if(signature===lastDetail)return;
+  const box=el('article',null,{class:'shell section prose'});
+  if(!event){
+   box.append(el('h1',word('Veranstaltung nicht verfügbar','Event unavailable','Etkinlik bulunamadı')));
+   main.replaceChildren(box);
+   lastDetail=signature;
+   return;
+  }
   document.title=event.title+' | KALEM e.V.';
   document.querySelector('[rel="canonical"]').href=location.origin+base+'?event='+encodeURIComponent(event.slug);
   if(slug)for(const a of document.querySelectorAll('.language-picker a'))a.search=new URLSearchParams({event:slug});
   await renderEvent(box,event,event.event_media,lang);
   const heading=el('h1',event.title);box.querySelector('h2').replaceWith(heading);
-  box.append(el('a',word('Alle Veranstaltungen','All events','Tüm etkinlikler'),{href:base}));
+  const actions=el('div',null,{class:'actions'});
+  const legacyPath=LEGACY_EVENT_PATHS[event.legacy_id];
+  if(legacyPath&&!legacyId)actions.append(el('a',word('Weitere Veranstaltungsinfos','More event information','Diğer etkinlik bilgileri'),{href:scope+(lang==='de'?'':'/'+lang)+legacyPath}));
+  if(event.status==='published'&&!past(event)){
+   const file=calendar({
+    id:event.id,slug:event.slug,title:event.title,description:event.description||event.summary||'',
+    startDate:event.start_date,startTime:event.start_time?.slice(0,5),endDate:event.end_date,
+    endTime:event.end_time?.slice(0,5),venue:event.venue,address:event.address,
+    directLink:base+'?event='+encodeURIComponent(event.slug)
+   },location.origin);
+   const download=el('button',word('Kalenderdatei herunterladen','Download calendar file','Takvim dosyasını indir'),{type:'button'});
+   download.addEventListener('click',()=>{
+    const href=URL.createObjectURL(new Blob([file],{type:'text/calendar;charset=utf-8'}));
+    const link=el('a',null,{href,download:event.slug+'.ics'});
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(href),30_000);
+   });
+   actions.append(download);
+  }
+  actions.append(el('a',word('Alle Veranstaltungen','All events','Tüm etkinlikler'),{href:base}));
+  box.append(actions);
+  main.replaceChildren(box);
+  lastDetail=signature;
   return;
  }
  const rows=await result(db.from('events').select('id,title,slug,category,start_date,end_date,end_time,summary,status,legacy_id,event_media(kind,path,alt,position)').order('start_date'));
- const pendingPhotos=new Map();
- if(!rows.length)return;
- const home=document.querySelector('[data-home-events]');
- const root=home||document.querySelector('[data-filter]');
  if(!root)return;
+ const signature=JSON.stringify(rows.map(row=>[row,past(row)]));
+ if(signature===lastList)return;
+ const pendingPhotos=new Map();
+ for(const row of rows)if(row.legacy_id)managedIds.add(row.legacy_id);
+ for(const card of root.querySelectorAll('[data-legacy]'))if(managedIds.has(card.dataset.legacy))card.remove();
+ for(const card of root.querySelectorAll('[data-live-event]'))card.remove();
  const form=root.querySelector('form');
  const sections=root.querySelectorAll('section');
  for(const r of rows){
   const ended=r.status==='archived'||past(r);
   if((archive&&!ended)||(home&&ended))continue;
-  const legacy=root.querySelector('[data-legacy="'+CSS.escape(r.legacy_id||'__none')+'"]');
-  const picture=legacy?.querySelector('img')?.cloneNode()||el('img',null,{src:EVENT_PHOTOS[fallbackPhoto(r.category)],alt:'',loading:'lazy'});
-  legacy?.remove();
+  const picture=originalPhotos.get(r.legacy_id)?.cloneNode()||el('img',null,{src:EVENT_PHOTOS[fallbackPhoto(r.category)],alt:'',loading:'lazy'});
   const target=home|| (archive?root:(ended?sections[sections.length-1]:sections[0]));
-  target.querySelector(':scope > p:not([class])')?.remove();
-  const card=el('article',null,{class:'event-row','data-item':'','data-year':r.start_date.slice(0,4),'data-category':r.category,'data-date':r.start_date});
+  const card=el('article',null,{class:'event-row','data-live-event':'','data-item':'','data-year':r.start_date.slice(0,4),'data-category':r.category,'data-date':r.start_date});
   const body=el('div');const h=el('h3');h.append(el('a',r.title,{href:base+'?event='+encodeURIComponent(r.slug)}));
   const date=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}).format(new Date(r.start_date+'T12:00:00Z'));
   body.append(el('time',date,{datetime:r.start_date,class:'eyebrow'}),h,el('p',r.summary));card.append(picture,body);
@@ -51,7 +90,9 @@ async function load(){
   }
  }
  if(home)[...home.querySelectorAll('[data-item]')].slice(3).forEach(item=>item.remove());
+ for(const message of originalMessages)message.hidden=Boolean(message.parentElement.querySelector(':scope > [data-item]'));
  form?.dispatchEvent(new Event('input'));
+ lastList=signature;
  const paths=[...pendingPhotos.keys()].filter(path=>pendingPhotos.get(path).picture.isConnected);
  if(paths.length){
   const signed=await result(db.storage.from('event-media').createSignedUrls(paths,60));
@@ -63,4 +104,15 @@ async function load(){
   }
  }
 }
-load().catch(()=>{if(slug)main.replaceChildren(el('p',word('Die Veranstaltung konnte nicht geladen werden.','Unable to load event.','Etkinlik yüklenemedi.'),{class:'shell'}));});
+async function refresh(){
+ if(loading||document.hidden)return;
+ loading=true;
+ try{await load();}
+ catch{
+  if(slug&&lastDetail===undefined)main.replaceChildren(el('p',word('Die Veranstaltung konnte nicht geladen werden.','Unable to load event.','Etkinlik yüklenemedi.'),{class:'shell'}));
+ }finally{loading=false;}
+}
+refresh();
+setInterval(refresh,60_000);
+document.addEventListener('visibilitychange',refresh);
+window.addEventListener('online',refresh);
