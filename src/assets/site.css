@@ -64,7 +64,6 @@ button:hover, .button:hover { background: #28564d; }
 .header-inner { min-height: 5.1rem; position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem 1rem; padding-block: .6rem; }
 .brand { display: inline-block; width: min(11.25rem, 58vw); }
 .header-actions { display: flex; align-items: center; gap: .4rem; }
-.header-donate { padding-inline: .75rem; border-radius: .65rem; font-size: var(--small); white-space: nowrap; }
 .menu { display: none; background: var(--white); color: var(--green); gap: .45rem; }
 .menu:hover { background: var(--mint); }
 #navigation { flex-basis: 100%; padding: .35rem 0; }
@@ -98,9 +97,20 @@ nav ul, .crumbs ol { list-style: none; margin: 0; padding: 0; }
 .event-row p:last-child, .story p:last-child { margin-bottom: 0; }
 .event-row img { max-width: 16rem; width: 100%; border-radius: var(--radius); }
 .story img { width: 100%; aspect-ratio: 1.59; object-fit: cover; border-radius: var(--radius); margin-bottom: 1rem; }
-.timeline { list-style: none; padding: 0 0 0 1rem; border-left: 3px solid var(--gold); }
-.timeline li { padding-block: .35rem; }
-.timeline strong { margin-right: .55rem; }
+.about-intro { background: var(--green); color: var(--white); }
+.about-split { display: grid; align-items: center; gap: clamp(1.4rem, 5vw, 4.5rem); }
+.about-intro h1, .about-intro .eyebrow { color: inherit; }
+.about-intro h1 { font-size: clamp(2.15rem, 4.3vw, 4.1rem); max-width: 20ch; text-wrap: balance; }
+.about-intro p:not(.eyebrow) { max-width: 51ch; font-size: clamp(1rem, 1.65vw, 1.16rem); }
+.about-outline { border-color: #9db9af; background: transparent; }
+.about-outline:hover { background: #28564d; }
+.about-split img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 1rem; }
+.about-split figcaption { margin-top: .55rem; font-size: var(--small); }
+.about-examples { display: grid; gap: 1rem; margin-top: 1.35rem; }
+.about-examples article { background: var(--white); border: var(--border); border-top: 3px solid var(--sage); border-radius: .85rem; padding: clamp(1rem, 2.5vw, 1.55rem); }
+.about-examples p { margin-bottom: 0; }
+.about-story p { max-width: 55ch; }
+.about-story img { object-position: center 62%; }
 .facts { display: grid; gap: .65rem; }
 .facts:empty { display: none; }
 .facts div { border-bottom: var(--border); padding-bottom: .35rem; }
@@ -132,6 +142,7 @@ dialog .actions { justify-content: space-between; margin-block: .5rem; }
   .grid, .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filters label { width: auto; flex: 1 1 8rem; }
   .photo-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .about-examples { grid-template-columns: repeat(3, minmax(0,1fr)); }
 }
 @media (min-width: 55rem) {
   .hero-grid { grid-template-columns: minmax(0, 1fr) 15rem; gap: clamp(2rem, 6vw, 6rem); }
@@ -139,12 +150,15 @@ dialog .actions { justify-content: space-between; margin-block: .5rem; }
   #navigation { flex-basis: auto; }
   #navigation ul { display: flex; flex-wrap: wrap; }
   .menu { display: none; }
+  .header-actions:not(:has(> #push-control)) { display: none; }
+  .about-split { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
 @media print {
   .site-header, .site-footer, .skip, .crumbs, .actions, .hero-actions, .filters { display: none !important; }
+  .about-intro { background: white; color: black; }
   body, .page-lead { background: white; color: black; }
   .shell { width: 100%; }
   .section, .page-lead { padding: .5rem 0; }
@@ -158,7 +172,6 @@ dialog .actions { justify-content: space-between; margin-block: .5rem; }
   .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .5rem; min-height: 3.75rem; }
   .header-inner > .brand { width: min(100%, 8.5rem); }
   .header-actions .menu { padding-inline: .55rem; white-space: nowrap; }
-  .header-donate { padding-inline: .52rem; }
   .header-inner > #navigation { grid-column: 1 / -1; }
   .js .menu { display: inline-flex; }
   .js #navigation:not([data-open]) { display: none; }

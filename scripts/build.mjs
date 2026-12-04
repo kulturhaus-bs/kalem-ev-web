@@ -7,7 +7,7 @@ import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { berlinClock, calendar, eventUrl, sortEvents, classify, registrationOpen, validateEvents } from './events.mjs';
 import { buildAssets, checkAsset, images, copyFlyer } from './assets.mjs';
-import { layout, escape as e, link, image, contact, legal, donateLink } from './layout.mjs';
+import { layout, escape as e, link, image, contact, legal } from './layout.mjs';
 
 const data = async file => JSON.parse(await read('src/data/' + file + '.json','utf8'));
 const [siteStyles,appStyles]=await Promise.all(['site','visitor'].map(file=>read('src/assets/'+file+'.css')));
@@ -25,7 +25,7 @@ const {upcoming,past,notice} = sortEvents(events,now);
 const donationSettings = await data('donations');
 const projectUrl = p => '/projekte/' + p.slug + '/';
 const buildingPhoto = 'images/vereinsgebaeude.webp';
-const allImages = ['images/logo.png',buildingPhoto,...photoFiles,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
+const allImages = ['images/logo.png',buildingPhoto,about.hero.image,...photoFiles,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
   ...activities.map(a=>a.image),...allEvents.flatMap(event=>[event.image,...(event.gallery??[])])];
 await rm('dist',{recursive:true,force:true});
 await buildAssets(allImages);
@@ -94,9 +94,8 @@ page('/','KALEM e.V. – Kulturverein in Gifhorn','KALEM e.V. fördert Bildung, 
   '<section class="hero"><div class="shell hero-grid"><div><p class="eyebrow">KALEM e.V. · Kulturverein in Gifhorn</p><h1>Kultur miteinander erleben.</h1>'+
   '<p>Wir verbinden Menschen, fördern Bildung und schaffen Räume für Begegnung und kulturellen Austausch.</p><div class="hero-actions">'+
   link('/veranstaltungen/','Veranstaltungen entdecken','button hero-events')+
-  link('/mitgliedsantrag/','Mitglied werden','button button-outline')+donateLink()+'</div></div><figure>'+
+  link('/mitgliedsantrag/','Mitglied werden','button button-outline')+link('/spenden/','Spenden','button button-donate')+'</div></div><figure>'+
   image(buildingPhoto,'Straßenansicht des KALEM-Vereinsgebäudes in Gifhorn',{priority:true,sizes:'240px'})+'<figcaption>Unser Vereinshaus in Gifhorn</figcaption></figure></div></section>'+
-  section('Unsere Vereinsarbeit unterstützen',donations(donationSettings)) +
   section('Gemeinsam in Gifhorn',prose('<p>Seit 2012 engagieren wir uns in Gifhorn für Bildung, Integration und den Austausch zwischen Kulturen.</p>'+
     '<p>Wir fördern Sprachkenntnisse, begleiten Menschen bei Fragen zu Schule, Beruf und Alltag und organisieren Angebote für Kinder, Jugendliche und Erwachsene.</p>'))+
   section('Kommende Veranstaltungen','<div data-home-events>'+list(featured,'Zurzeit sind keine kommenden Veranstaltungen veröffentlicht.')+'</div><p>'+link('/veranstaltungen/','Alle Veranstaltungen')+'</p>','tinted')+
@@ -106,12 +105,22 @@ page('/','KALEM e.V. – Kulturverein in Gifhorn','KALEM e.V. fördert Bildung, 
   section('Mitmachen',prose('<p>Sie möchten Mitglied werden, bei einem Projekt helfen oder eine Veranstaltung mitorganisieren?</p>'+button('/mitmachen/','Möglichkeiten kennenlernen')),'tinted'),
   {schema:[org,{'@context':'https://schema.org','@type':'WebSite',url:site.domain,name:site.name,inLanguage:site.lang}]});
 page('/ueber-uns/','Über uns','Wie KALEM e.V. in Gifhorn entstand und wofür der Verein sich einsetzt.',
-  lead('Über uns','Kultur Miteinander Erleben')+body(prose('<h2 id="about">Wer wir sind</h2>'+paragraphs(about[0])+
-    '<h2 id="warum">Warum „Kalem“?</h2>'+paragraphs(about[1])+'<h2>Meilensteine</h2><ol class="timeline">'+
-    '<li><strong>2012</strong> Vereinsgründung in Gifhorn</li><li><strong>2023</strong> Unter anderem starten dokumentierte Angebote zur Sprachförderung, zum Programmieren und zur kreativen Bildung.</li>'+
-    '<li><strong>2025</strong> Satzungsfassung vom 9. Februar 2025</li></ol><h2>Wie der Verein organisiert ist</h2>'+
-    '<p>Die Organe des Vereins sind der Vorstand und die Mitgliederversammlung. Die Satzung regelt ihre Aufgaben und die Voraussetzungen für eine Mitgliedschaft.</p>'+
-    '<p>'+link('/satzung/','Vereinssatzung lesen')+' · '+link('/mitmachen/','Mitglied werden')+'</p>')));
+  '<section class="about-intro section"><div class="shell about-split"><div><p class="eyebrow">Über uns</p>'+
+  '<h1>'+e(about.hero.title)+'</h1><p>'+e(about.hero.description)+'</p><div class="actions">'+
+  link('/aktivitaeten/','Alle Aktivitäten','button button-outline')+link('/mitmachen/','Mitmachen','button about-outline')+
+  '</div></div><figure>'+image(about.hero.image,about.hero.imageAlt,{priority:true,sizes:'(max-width: 860px) 92vw, 40vw'})+
+  '<figcaption>'+e(about.hero.caption)+'</figcaption></figure></div></section>'+
+  '<section class="section"><div class="shell"><h2 id="about">'+e(about.examplesHeading)+'</h2><div class="about-examples">'+
+  about.examples.map(example=>'<article><h3>'+link(example.url,example.title)+'</h3><p>'+e(example.description)+'</p></article>').join('')+
+  '</div></div></section>'+
+  '<section class="section tinted"><div class="shell about-split about-story"><div><h2 id="warum">'+e(about.story.title)+'</h2>'+
+  paragraphs(about.story.paragraphs)+'</div><figure>'+
+  image(buildingPhoto,'Straßenansicht des KALEM-Vereinsgebäudes in Gifhorn',{sizes:'(max-width: 860px) 92vw, 36vw'})+
+  '<figcaption>Unser Vereinshaus in Gifhorn</figcaption></figure></div></section>'+
+  section(about.participation.title,prose(
+    '<p>'+e(about.participation.description)+'</p><div class="actions">'+button('/mitmachen/','Möglichkeiten kennenlernen')+
+    link('/satzung/','Vereinssatzung lesen')+'</div>')),
+  {image:about.hero.image});
 page('/aktivitaeten/','Aktivitäten','Bildungsangebote, kulturelle Begegnung und Beratung bei KALEM e.V.',
   lead('Aktivitäten','Unser Verein organisiert Kurse, Besuche, Ausstellungen, kulturelle Dialoge, Ethikkurse, Programmierkurse und E-Sport-Turniere.')+
   section('Angebote und Schwerpunkte',grid(activities.map(activityCard))+'<p>'+link('/kontakt/','Aktuelle Teilnahmebedingungen erfragen')+'</p>'));
