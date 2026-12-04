@@ -14,7 +14,7 @@ const targets = new Map(readdirSync('dist',{recursive:true})
 test('Produktionsseiten, interne Links, Assets, Sprungmarken und Metadaten',()=>{
   assert.ok(targets.size >= 23);
   for (const [route,$] of targets) {
-    const lang = route.match(/^\/(en|tr)\//)?.[1] ?? 'de';
+    const lang = route.match(/^\/(?:app\/)?(en|tr)\//)?.[1] ?? 'de';
     assert.equal($('html').attr('lang'),lang,route);
     if(route!=='/admin/'){
       assert.equal($('.language-picker a').length,3,route);
@@ -69,8 +69,19 @@ test('Iftar-Einladung ist ausschließlich über den Direktlink erreichbar',()=>{
   assert.ok(!existsSync('dist/veranstaltungen/2027/iftar-abend'));
   assert.ok(!existsSync('dist'+path+'termin.ics'));
   for (const [route,$] of targets) {
-    if (route.replace(/^\/(en|tr)(?=\/)/,'') !== path) assert.ok(!$.html().includes(path),route);
+    if (route.replace(/^\/app(?=\/)/,'').replace(/^\/(en|tr)(?=\/)/,'') !== path) assert.ok(!$.html().includes(path),route);
     else assert.match($('meta[name="robots"]').attr('content'),/noindex/);
   }
   assert.ok(!readFileSync('dist/sitemap.xml','utf8').includes(path));
+});
+
+test('Besucher-App behält Navigation, Sprache und Installation unter /app/',()=>{
+  assert.equal(targets.get('/app/')('.header-inner #push-control').length,1);
+  assert.equal(targets.get('/')('#push-control').length,0);
+  assert.equal(targets.get('/app/en/')('#navigation a[href="/app/en/veranstaltungen/"]').length,1);
+  const manifest=JSON.parse(readFileSync('dist/app/site.webmanifest','utf8'));
+  assert.equal(manifest.scope,'/app/');
+  assert.equal(manifest.start_url,'/app/');
+  const [android]=JSON.parse(readFileSync('dist/.well-known/assetlinks.json','utf8'));
+  assert.equal(android.target.package_name,'de.kalemev.meinkalem');
 });

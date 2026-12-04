@@ -7,7 +7,7 @@ test('PostgreSQL erzwingt Rollen, Entwurfsschutz, Uploadpfade und stabile Verans
  const run=sql=>pg.exec(sql);
  const identity=async(role,id='')=>{await run('reset role');await pg.query("select set_config('app.uid',$1,false)",[id]);await run('set role '+role);};
  try{
- await run(`create role anon;create role authenticated;create schema auth;create schema storage;
+ await run(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create schema storage;
  create table auth.users(id uuid primary key,email text);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('app.uid',true),'')::uuid$$;
  create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
  create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);
@@ -33,6 +33,18 @@ test('PostgreSQL erzwingt Rollen, Entwurfsschutz, Uploadpfade und stabile Verans
  await identity('anon');assert.equal((await pg.query('select slug from events')).rows[0].slug,slug);assert.equal((await pg.query('select * from storage.objects')).rows.length,1);
  await identity('authenticated',admin);await pg.query('select event_trash($1)',[id]);await identity('anon');assert.equal((await pg.query('select * from events')).rows.length,0);
  await identity('authenticated',admin);await pg.query('select event_trash($1,true)',[id]);assert.ok((await pg.query('select * from audit_logs')).rows.length);
+ await identity('anon');
+ await assert.rejects(run('select * from app_push_subscriptions'));
+ await assert.rejects(run('select * from claim_app_push_jobs()'));
+ await identity('service_role');
+ await pg.query('select save_app_push($1,$2,$3,$4)',['https://fcm.googleapis.com/fcm/send/test','auth','key','de']);
+ await identity('authenticated',admin);
+ const upcoming=(await pg.query(`insert into events(title,start_date,status)
+  values ('Push-Test',(now() at time zone 'Europe/Berlin')::date + 30,'published') returning slug`)).rows[0];
+ await identity('service_role');
+ const jobs=(await pg.query('select * from claim_app_push_jobs()')).rows;
+ assert.ok(jobs.some(job=>job.slug===upcoming.slug&&job.kind===0));
+ assert.equal((await pg.query('select * from claim_app_push_jobs()')).rows.length,0);
  await run("reset role;update profiles set active=false where role='editor'");await identity('authenticated',editor);await assert.rejects(run(insert));
  }finally{await pg.close();}
 });

@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "de.kalemev.meinkalem",
+      "sha256_cert_fingerprints": [
+        "F6:F3:6D:3D:C1:72:42:7E:1F:F3:66:4C:9A:30:89:12:8D:E9:EE:8B:C3:2A:08:14:E2:39:6E:27:90:F4:0F:71"
+      ]
+    }
+  }
+]

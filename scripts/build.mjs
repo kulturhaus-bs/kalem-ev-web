@@ -229,4 +229,6 @@ await Promise.all([
   copyFile('images/paypal-mark.jpg','dist/media/paypal-mark.jpg'),copyFile('src/assets/site.css','dist/site.css'),copyFile('src/assets/site.mjs','dist/site.mjs')
 ]);
 console.log(pages.length*locales.length+' HTML-Seiten erzeugt.');
-await buildPortal(images.get('images/logo.png').variants[0]);
+await buildPortal(images.get('images/logo.png').variants[0],
+  Object.fromEntries(allEvents.filter(event=>!event.directLink).map(event=>[event.id,eventUrl(event)])));
+await import('./visitor-site.mjs');
