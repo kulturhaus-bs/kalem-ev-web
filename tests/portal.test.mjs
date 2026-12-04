@@ -28,15 +28,19 @@ test('PostgreSQL erzwingt Rollen, Entwurfsschutz, Uploadpfade und stabile Verans
  const path='events/'+id+'/gallery/'+admin+'.webp';
  await assert.rejects(pg.query("insert into storage.objects(bucket_id,name) values('event-media',$1)",[path]));
  await run('reset role');await pg.query("insert into storage.objects(bucket_id,name) values('event-media',$1)",[path]);await identity('authenticated',editor);
- await pg.query("select attach_event_media($1,'gallery',$2,0)",[id,path]);
+ await pg.query("select attach_event_media_with_details($1,'gallery',$2,0,'Vereinsraum','Stühle im Kreis','Innenansicht')",[id,path]);
  await assert.rejects(run("insert into storage.objects(bucket_id,name) values ('event-media','bad.exe')"));
  await identity('anon');assert.equal((await pg.query('select * from events')).rows.length,0);
  assert.equal((await pg.query('select * from storage.objects')).rows.length,0);
  await assert.rejects(run(insert));await assert.rejects(pg.query("insert into storage.objects(bucket_id,name) values('event-media',$1)",[path]));
+ await assert.rejects(pg.query("select attach_event_media_with_details($1,'gallery',$2,0,'Titel','','')",[id,path]));
  await identity('authenticated',editor);await pg.query("update events set title='Neu',status='published' where id=$1",[id]);
  await assert.rejects(pg.query('select event_trash($1)',[id]));
  await assert.rejects(pg.query('select purge_event($1)',[id]));
  await identity('anon');assert.equal((await pg.query('select slug from events')).rows[0].slug,slug);assert.equal((await pg.query('select * from storage.objects')).rows.length,1);
+ assert.deepEqual((await pg.query('select title,description,alt from event_media where event_id=$1',[id])).rows[0],
+  {title:'Vereinsraum',description:'Stühle im Kreis',alt:'Innenansicht'});
+ await assert.rejects(run("update event_media set title='Nicht erlaubt'"));
  await identity('authenticated',admin);await pg.query('select event_trash($1)',[id]);await identity('anon');assert.equal((await pg.query('select * from events')).rows.length,0);
  await identity('authenticated',admin);await pg.query('select event_trash($1,true)',[id]);assert.ok((await pg.query('select * from audit_logs')).rows.length);
  await identity('anon');

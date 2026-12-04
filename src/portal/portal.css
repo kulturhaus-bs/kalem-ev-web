@@ -6,4 +6,10 @@
 .workspace textarea{min-height:6rem}.workspace button{margin:.25rem}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.5rem}.stats dd{font-size:2rem;margin:0}
 .workspace table{width:100%;border-collapse:collapse}.workspace td{padding:.35rem;border-block-end:var(--border)}
 .workspace main img{max-width:100%;height:auto}.workspace #notice:not(:empty){border-left:.25rem solid var(--gold);padding:.6rem}
+.cover-editor{margin:0 0 1.25rem;padding:1rem;border:var(--border);border-radius:.5rem}
+.cover-editor legend{padding:0 .4rem;color:var(--green);font:700 1.25rem var(--serif)}
+.cover-frame{width:min(100%,32rem);aspect-ratio:16/9;overflow:hidden;border-radius:.5rem;background:var(--mint)}
+.workspace .cover-frame :is(canvas,img){display:block;width:100%;height:100%;object-fit:cover}
+.cover-options input[type=range]{padding:0}
+.media-fields textarea{white-space:pre-wrap}
 @media(max-width:50rem){.workspace{display:block}#admin-nav{flex-direction:row;flex-wrap:wrap}.workspace tr,.workspace td{display:block}.workspace tr{margin-block:1rem}}

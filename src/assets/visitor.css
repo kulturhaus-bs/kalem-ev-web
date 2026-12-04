@@ -46,7 +46,6 @@
     padding: .15rem .15rem .7rem;
   }
   main .grid > *, main [data-home-events] > .event-row { scroll-snap-align: start; min-width: 0; }
-  main [data-home-events] .event-row > :is(img, picture) { max-height: 8rem; }
   main [data-home-events] .event-row > div { padding: .75rem; }
   main [data-home-events] .event-row > div > p:last-child {
     display: -webkit-box;

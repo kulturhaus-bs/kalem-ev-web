@@ -65,9 +65,11 @@ function filters(items) {
 }
 const filterEvent = event => ({year:event.startDate.slice(0,4),category:event.category});
 const list = (items,empty) => items.length ? items.map(eventCard).join('') : '<p>'+e(empty)+'</p>';
-const gallery = (files, title, alt=[], captions=[]) => files?.length ? '<div class="photo-grid" data-gallery>'+files.map((file,i)=>{
+const gallery = (files, title, alt=[], captions=[], eventGallery=false) => files?.length ? '<div class="'+(eventGallery?'event-gallery':'photo-grid')+'" data-gallery>'+files.map((file,i)=>{
   const label = alt[i] ?? (title+' – Foto '+(i+1));
-  return '<figure><a href="'+images.get(file).variants.at(-1).url+'" data-photo'+(captions[i]?' data-caption="'+e(captions[i])+'"':'')+'>'+image(file,label,{sizes:'(max-width: 700px) 48vw, 240px'})+'</a>'+(captions[i]?'<figcaption>'+e(captions[i])+'</figcaption>':'')+'</figure>';
+  const caption = eventGallery ? '<figcaption><h3>'+e(label)+'</h3>'+(captions[i]&&captions[i]!==label?'<p>'+e(captions[i])+'</p>':'')+'</figcaption>' :
+    (captions[i]?'<figcaption>'+e(captions[i])+'</figcaption>':'');
+  return '<figure'+(eventGallery?' class="event-photo"':'')+'><a href="'+images.get(file).variants.at(-1).url+'" data-photo'+(captions[i]?' data-caption="'+e(captions[i])+'"':'')+'>'+image(file,label,{sizes:'(max-width: 700px) 48vw, 240px'})+'</a>'+caption+'</figure>';
 }).join('')+'</div>' : '';
 const sponsors = items => grid(items.filter(p=>p.visible !== false).sort((a,b)=>(a.order??0)-(b.order??0)).map(p=>
   '<article class="partner">'+(p.logo?image(p.logo,'Logo von '+p.name,{sizes:'170px'}):'')+
@@ -135,8 +137,12 @@ for (const event of allEvents) {
     await writeFile('dist'+url+'termin.ics',calendar(event,site.domain));
   }
   const flyer = await copyFlyer(event.flyer);
+  const coverTitle = event.imageAlt || event.title;
+  const cover = event.image ? '<figure class="event-photo event-cover">'+
+    image(event.image,event.imageAlt??'',{priority:true})+'<figcaption><h3>'+e(coverTitle)+'</h3>'+
+    (event.subtitle&&event.subtitle!==coverTitle?'<p>'+e(event.subtitle)+'</p>':'')+'</figcaption></figure>' : '';
   const content = lead(event.title,event.subtitle)+body(prose(
-    (eventState(event)?'<p class="notice">'+e(eventState(event))+'</p>':'')+image(event.image,event.imageAlt??'',{priority:true})+
+    (eventState(event)?'<p class="notice">'+e(eventState(event))+'</p>':'')+cover+
     '<dl class="facts">'+meta('Datum',eventDates(event))+meta('Ort',event.venue)+meta('Adresse',event.address)+
     meta('Zielgruppe',event.audience)+meta('Teilnahmegebühr',event.fee)+meta('Veranstalter',event.organizer)+
     meta('Teilnehmende',event.attendance)+meta('Anmeldeschluss',event.registrationDeadline?date(event.registrationDeadline)+(event.registrationDeadlineTime?' · '+event.registrationDeadlineTime+' Uhr':''):'')+
@@ -146,7 +152,7 @@ for (const event of allEvents) {
     (flyer?'<p>'+link(flyer,'Veranstaltungsflyer öffnen')+'</p>':'')+actions+
     (event.calendar&&upcomingEvent?'<p>'+link(url+'termin.ics','Kalenderdatei herunterladen')+'</p>':'')+
     (event.contact?'<h2>Kontakt</h2>'+contact(site):'')+
-    (event.gallery?.length?'<h2>Fotogalerie</h2>'+gallery(event.gallery,event.title,event.galleryAlt,event.galleryCaptions):'')+
+    (event.gallery?.length?'<h2>Fotogalerie</h2>'+gallery(event.gallery,event.title,event.galleryAlt,event.galleryCaptions,true):'')+
     (event.website?'<p>'+link(event.website,'Weitere Informationen')+'</p>':'')+
     '<div class="actions"><button type="button" data-share hidden>Veranstaltung teilen</button><output data-share-status aria-live="polite"></output>'+
     link('/veranstaltungen/','Zur Veranstaltungsübersicht')+'</div>'))+

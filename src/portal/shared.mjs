@@ -18,15 +18,74 @@ export function berlinNow() {
 }
 export function past(row,now=berlinNow()){return (row.end_date||row.start_date)+'T'+(row.end_time||'23:59:59')<now;}
 export function safeUrl(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}}
-export async function renderEvent(root,row,media,lang='de'){
+const mediaBucket=()=>db.storage.from('event-media');
+
+async function mediaUrl(path){
+ const {signedUrl}=await result(mediaBucket().createSignedUrl(path,60));
+ return signedUrl;
+}
+
+function eventPhoto(item,title,cssClass,src) {
+ const figure=el('figure',null,{class:'event-photo '+cssClass});
+ const img=el('img',null,{src,alt:item.alt||'',decoding:'async'});
+ img.addEventListener('error',async()=>{
+  try{img.src=await mediaUrl(item.path);}catch{img.remove();}
+ },{once:true});
+ const caption=el('figcaption');
+ caption.append(el('h3',item.title||title));
+ const copy=item.description||(!item.title?item.alt:'');
+ if(copy)caption.append(el('p',copy));
+ figure.append(img,caption);
+ return figure;
+}
+
+function eventDate(row,lang) {
+ const format=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'});
+ const day=value=>value?format.format(new Date(value+'T12:00:00Z')):'';
+ const start=[day(row.start_date),row.start_time?.slice(0,5)].filter(Boolean).join(' · ');
+ const end=[row.end_date!==row.start_date?day(row.end_date):'',row.end_time?.slice(0,5)].filter(Boolean).join(' · ');
+ return [start,end].filter(Boolean).join(' – ');
+}
+
+export async function renderEvent(root,row,media=[],lang='de'){
  const label=(de,en,tr)=>({de,en,tr})[lang]||de;
- root.append(el('h2',row.title),el('p',[row.start_date,row.start_time,row.end_date,row.end_time].filter(Boolean).join(' · ')));
- for(const value of [row.summary,row.description,row.venue,row.address,row.category,row.price,row.contact,row.sponsors])if(value)root.append(el('p',value));
+ root.append(el('h2',row.title));
+ if(row.summary)root.append(el('p',row.summary,{class:'event-copy'}));
+ const facts=el('dl',null,{class:'facts'});
+ for(const [name,value] of [
+  [label('Datum','Date','Tarih'),eventDate(row,lang)],
+  [label('Ort','Venue','Yer'),[row.venue,row.address].filter(Boolean).join(' · ')],
+  [label('Kategorie','Category','Kategori'),row.category],
+  [label('Eintritt','Admission','Giriş'),row.price],
+  [label('Kontakt','Contact','İletişim'),row.contact],
+  [label('Sponsoren','Sponsors','Sponsorlar'),row.sponsors]
+ ])if(value){const fact=el('div');fact.append(el('dt',name),el('dd',value));facts.append(fact);}
+ if(facts.childElementCount)root.append(facts);
+ if(row.description&&row.description.trim()!==row.summary?.trim())root.append(el('p',row.description,{class:'event-copy'}));
  const now=berlinNow();
  if(row.status==='published'&&!past(row,now)&&(!row.deadline||row.deadline+'T'+(row.deadline_time||'23:59:59')>=now)&&safeUrl(row.registration_url))
   root.append(el('a',label('Zur Anmeldung','Register','Kayıt ol'),{href:safeUrl(row.registration_url),class:'button'}));
- for(const item of [...media].sort((a,b)=>(a.kind==='cover'?-1:b.kind==='cover'?1:a.position-b.position))){
-  const {signedUrl}=await result(db.storage.from('event-media').createSignedUrl(item.path,60));
-  root.append(item.kind==='documents'?el('a',item.alt||'PDF',{href:signedUrl}):el('img',null,{src:signedUrl,alt:item.alt,loading:'lazy'}));
+ const ordered=[...(media??[])].sort((a,b)=>a.position-b.position);
+ if(!ordered.length)return;
+ let urls;
+ try{
+  const signed=await result(mediaBucket().createSignedUrls(ordered.map(item=>item.path),60));
+  urls=new Map(signed.filter(item=>item.signedUrl).map(item=>[item.path,item.signedUrl]));
+ }catch{return;}
+ const cover=ordered.find(item=>item.kind==='cover'&&urls.has(item.path));
+ if(cover)root.append(eventPhoto(cover,label('Veranstaltungsbild','Event photo','Etkinlik görseli'),'event-cover',urls.get(cover.path)));
+ const gallery=el('div',null,{class:'event-gallery'});
+ const photos=ordered.filter(item=>item.kind==='gallery'&&urls.has(item.path));
+ photos.forEach((item,index)=>gallery.append(eventPhoto(item,label('Foto','Photo','Fotoğraf')+' '+(index+1),'',urls.get(item.path))));
+ if(photos.length)root.append(el('h2',label('Fotogalerie','Photo gallery','Fotoğraf galerisi')),gallery);
+ for(const item of ordered.filter(item=>item.kind==='documents'&&urls.has(item.path))){
+  const link=el('a',item.title||item.alt||'PDF',{href:urls.get(item.path)});
+  link.addEventListener('click',async event=>{
+   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+   event.preventDefault();
+   location.assign(await mediaUrl(item.path).catch(()=>link.href));
+  });
+  const paragraph=el('p');paragraph.append(link);root.append(paragraph);
+  if(item.description)root.append(el('p',item.description,{class:'event-copy'}));
  }
 }
