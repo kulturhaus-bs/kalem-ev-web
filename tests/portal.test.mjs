@@ -8,13 +8,19 @@ test('PostgreSQL erzwingt Rollen, Entwurfsschutz, Uploadpfade und stabile Verans
  const identity=async(role,id='')=>{await run('reset role');await pg.query("select set_config('app.uid',$1,false)",[id]);await run('set role '+role);};
  try{
  await run(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create schema storage;
+ create schema vault;
+ create table vault.decrypted_secrets(name text,decrypted_secret text);
+ insert into vault.decrypted_secrets values ('kalem_push_public_key','test'),('unrelated','excluded');
  create table auth.users(id uuid primary key,email text);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('app.uid',true),'')::uuid$$;
  create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
  create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);
  alter table storage.objects enable row level security; grant usage on schema auth,storage to anon,authenticated;
  grant select,insert,delete on storage.objects to anon,authenticated;
  insert into auth.users values ('${admin}'),('${editor}');`);
- for(const f of (await readdir('supabase/migrations')).sort())await run(await readFile('supabase/migrations/'+f,'utf8'));
+ for(const f of (await readdir('supabase/migrations')).sort()){
+  // PGlite does not ship hosted Supabase's scheduler or HTTP extensions.
+  if(!f.endsWith('_app_push_cron_extensions.sql'))await run(await readFile('supabase/migrations/'+f,'utf8'));
+ }
  await run(`insert into public.profiles(id,email,role) values('${admin}','admin@example.test','admin'),('${editor}','editor@example.test','editor')`);
  await identity('authenticated',editor);const insert="insert into events(title,start_date) values ('Küche & Öl','2027-01-01') returning id,slug";
  const {id,slug}=(await pg.query(insert)).rows[0];assert.equal(slug,'kueche-oel');assert.notEqual((await pg.query(insert)).rows[0].slug,slug);
@@ -36,7 +42,10 @@ test('PostgreSQL erzwingt Rollen, Entwurfsschutz, Uploadpfade und stabile Verans
  await identity('anon');
  await assert.rejects(run('select * from app_push_subscriptions'));
  await assert.rejects(run('select * from claim_app_push_jobs()'));
+ await assert.rejects(run('select read_app_push_settings()'));
  await identity('service_role');
+ const settings=(await pg.query('select read_app_push_settings() as settings')).rows[0].settings;
+ assert.deepEqual(settings,{kalem_push_public_key:'test'});
  await pg.query('select save_app_push($1,$2,$3,$4)',['https://fcm.googleapis.com/fcm/send/test','auth','key','de']);
  await identity('authenticated',admin);
  const upcoming=(await pg.query(`insert into events(title,start_date,status)

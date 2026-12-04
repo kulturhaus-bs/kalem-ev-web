@@ -3,13 +3,20 @@ import webPush from 'npm:web-push@3.6.7';
 import {timingSafeEqual} from 'node:crypto';
 
 const origin = 'https://kalem-ev.de';
-const publicKey = Deno.env.get('KALEM_PUSH_PUBLIC_KEY');
-const privateKey = Deno.env.get('KALEM_PUSH_PRIVATE_KEY');
-const cronToken = Deno.env.get('KALEM_PUSH_CRON_TOKEN');
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
   auth:{persistSession:false}
 });
-if (publicKey && privateKey) webPush.setVapidDetails('mailto:e.v.kalem@gmail.com',publicKey,privateKey);
+type Settings = {kalem_push_public_key:string; kalem_push_private_key:string; kalem_push_cron_token:string};
+let cached: {expires:number; value:Settings} | undefined;
+async function getSettings() {
+  if(cached && cached.expires>Date.now()) return cached.value;
+  const {data,error}=await db.rpc('read_app_push_settings');
+  if(error) { console.error('Push settings unavailable',error.code); return null; }
+  const value=data as Settings|null;
+  if(!value?.kalem_push_public_key || !value.kalem_push_private_key || !value.kalem_push_cron_token) return null;
+  cached={expires:Date.now()+60_000,value};
+  return value;
+}
 
 type Sub = {endpoint:string; keys:{auth:string;p256dh:string}};
 type Job = {job_id:string; subscription_id:string; endpoint:string; auth:string; p256dh:string;
@@ -76,8 +83,7 @@ async function send(job: Job) {
   return true;
 }
 
-function validCron(req: Request) {
-  if (!cronToken) return false;
+function validCron(req: Request, cronToken:string) {
   const enc = new TextEncoder();
   const expected = enc.encode(cronToken);
   const actual = enc.encode(req.headers.get('x-kalem-cron') || '');
@@ -95,9 +101,12 @@ Deno.serve(async req => {
     ...cors,'Access-Control-Allow-Methods':'GET, POST, DELETE',
     'Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600'
   }});
-  if (!publicKey || !privateKey || !cronToken) return json(503);
+  if (!browser && (route !== 'dispatch' || req.method !== 'POST' || !req.headers.has('x-kalem-cron'))) return json(403);
+  const settings=await getSettings();
+  if (!settings) return json(503);
   if (route === 'dispatch' && req.method === 'POST') {
-    if (!validCron(req)) return json(403);
+    if (!validCron(req,settings.kalem_push_cron_token)) return json(403);
+    webPush.setVapidDetails('mailto:e.v.kalem@gmail.com',settings.kalem_push_public_key,settings.kalem_push_private_key);
     const {data,error} = await db.rpc('claim_app_push_jobs');
     if (error) { console.error('Push job claim failed',error.code); return json(500); }
     const jobs = (data || []) as Job[];
@@ -109,7 +118,7 @@ Deno.serve(async req => {
     return json(200,{claimed:jobs.length,sent});
   }
   if (!browser) return json(403);
-  if (route === 'config' && req.method === 'GET') return json(200,{publicKey});
+  if (route === 'config' && req.method === 'GET') return json(200,{publicKey:settings.kalem_push_public_key});
   if (route !== 'subscription' || !['POST','DELETE'].includes(req.method)) return json(404);
   let data;
   try { data = await smallJson(req); } catch { return json(400); }
