@@ -31,10 +31,10 @@ for (const path of files) {
   const $ = load(html);
   const lang = $('html').attr('lang');
   const installLabel = installLabels[lang] ?? installLabels.de;
-  const homeActions = $('main > .hero .actions').first();
+  const homeActions = $('main > .hero .hero-actions').first();
   $('meta[name="robots"]').attr('content','noindex,follow');
   $('head').append('<meta name="apple-mobile-web-app-title" content="mein Kalem">');
-  $('.header-inner > .menu').before('<span id="push-control"></span>');
+  $('.header-actions > .menu').before('<span id="push-control"></span>');
   $('[href], [src]').each(function () {
     const node = $(this);
     for (const attr of ['href','src']) {
@@ -46,10 +46,9 @@ for (const path of files) {
   });
   const homeEvents = $('[data-home-events]').closest('section');
   if (homeEvents.length) $('main > .hero').after(homeEvents);
-  const install = $('<p class="install-action" id="app-install" hidden></p>')
-    .append($('<button type="button" class="install-button" data-install-app></button>').text(installLabel));
-  if (homeActions.length) homeActions.after(install);
-  else $('.site-footer .copyright').before($('<div class="shell"></div>').append(install));
+  const install = $('<button type="button" class="button button-outline" id="app-install" hidden></button>').text(installLabel);
+  if (homeActions.length) homeActions.append(install);
+  else $('.site-footer .copyright').before($('<div class="shell footer-install"></div>').append(install));
   $('head').append('<script type="module" src="/app/install.mjs"></script>');
   const destination = join(target,path);
   await mkdir(dirname(destination), {recursive:true});
@@ -58,8 +57,8 @@ for (const path of files) {
   if (homeActions.length) {
     const main = load(html);
     const locale = lang && lang !== 'de' ? lang+'/' : '';
-    const entry = main('<a class="button"></a>').attr('href',prefix+'/'+locale+'#app-install').text(installLabel);
-    main('main > .hero .actions').first().after(main('<p></p>').append(entry));
+    const entry = main('<a class="button button-outline"></a>').attr('href',prefix+'/'+locale+'#app-install').text(installLabel);
+    main('main > .hero .hero-actions').first().append(entry);
     await writeFile(source, main.html());
   }
 }

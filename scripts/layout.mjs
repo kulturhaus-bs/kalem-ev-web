@@ -3,6 +3,8 @@ export const escape = value => String(value ?? '').replace(/[&<>"']/g,char => ({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 })[char]);
 export const link = (url,text,kind='') => '<a' + (kind ? ' class="' + kind + '"' : '') + ' href="' + escape(url) + '">' + escape(text) + '</a>';
+export const donateLink = (kind='',current='') => '<a class="button button-donate '+kind+'" href="/spenden/"'+current+'>'+
+  '<span class="donate-heart" aria-hidden="true">♡</span>Spenden</a>';
 export const jsonLd = data => '<script type="application/ld+json">' + JSON.stringify(data).replaceAll('<','\\u003c') + '</script>';
 export function image(file,alt='',options={}) {
   if (!file) return '';
@@ -38,7 +40,8 @@ export function layout(site,page,year) {
     '<script>document.documentElement.classList.add("js")</script><script src="/site.mjs" type="module"></script>'+structured.map(jsonLd).join('')+'</head><body>'+
     '<a class="skip" href="#inhalt">Zum Inhalt</a><header class="site-header"><div class="shell header-inner">'+
     '<a class="brand" href="/" aria-label="KALEM e.V. – Startseite">'+image('images/logo.png','KALEM e.V. – Kultur Miteinander Erleben',{priority:true,sizes:'180px'})+'</a>'+
-    '<button type="button" class="menu" aria-controls="navigation" aria-expanded="false"><span aria-hidden="true">☰</span> Menü</button>'+
+    '<div class="header-actions">'+donateLink('header-donate',current('/spenden/'))+
+    '<button type="button" class="menu" aria-controls="navigation" aria-expanded="false"><span aria-hidden="true">☰</span> Menü</button></div>'+
     '<nav id="navigation" aria-label="Hauptnavigation"><ul>'+nav(site.navigation)+'</ul></nav></div></header>'+
     '<main id="inhalt" tabindex="-1">'+(breadcrumb.length?'<nav class="shell crumbs" aria-label="Brotkrumennavigation"><ol>'+nav(breadcrumb)+'</ol></nav>':'')+content+'</main>'+
     '<footer class="site-footer"><div class="shell footer-grid"><div><a class="brand" href="/" aria-label="Startseite">'+image('images/logo.png','KALEM e.V.',{sizes:'180px'})+

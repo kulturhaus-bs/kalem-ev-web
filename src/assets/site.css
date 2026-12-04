@@ -41,6 +41,11 @@ address { font-style: normal; }
 button, input, select { font: inherit; }
 button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .55rem .95rem; border: 1px solid var(--green); border-radius: var(--radius); background: var(--green); color: var(--white); font-weight: 650; text-decoration: none; cursor: pointer; transition: background var(--duration); }
 button:hover, .button:hover { background: #28564d; }
+.button-outline { background: var(--white); color: var(--green); border-color: #839e92; }
+.button-outline:hover { background: #dce8df; }
+.button-donate { gap: .38em; background: #f4e3bf; color: #513710; border-color: #b98b3e; }
+.button-donate:hover { background: #ecd19b; }
+.donate-heart { font-size: 1.25em; line-height: 1; }
 .shell { width: min(var(--width), calc(100% - var(--gutter) * 2)); margin-inline: auto; }
 .prose { max-width: var(--prose); }
 .prose h2:not(:first-child) { margin-top: 1.55em; }
@@ -57,6 +62,8 @@ button:hover, .button:hover { background: #28564d; }
 .language-picker [aria-current] { font-weight: 700; text-decoration-thickness: .14em; }
 .header-inner { min-height: 5.1rem; position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem 1rem; padding-block: .6rem; }
 .brand { display: inline-block; width: min(11.25rem, 58vw); }
+.header-actions { display: flex; align-items: center; gap: .4rem; }
+.header-donate { padding-inline: .75rem; border-radius: .65rem; font-size: var(--small); white-space: nowrap; }
 .menu { display: none; background: var(--white); color: var(--green); gap: .45rem; }
 .menu:hover { background: var(--mint); }
 #navigation { flex-basis: 100%; padding: .35rem 0; }
@@ -75,8 +82,9 @@ nav ul, .crumbs ol { list-style: none; margin: 0; padding: 0; }
 .hero figure { width: min(100%, 15rem); }
 .hero figure img { display: block; width: 100%; height: auto; border-radius: 6rem 6rem .35rem .35rem; }
 .hero figcaption { margin-top: .65rem; font-size: .88rem; color: var(--muted); }
-.hero .actions .button:nth-child(2) { color: var(--green); background: transparent; }
-.hero .actions .button:nth-child(2):hover { background: var(--white); }
+.hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; max-width: 34rem; }
+.hero-actions .button { min-height: 3.2rem; border-radius: .65rem; padding: .6rem .5rem; text-align: center; line-height: 1.25; }
+.hero-actions:has(> #app-install[hidden]) > .hero-events { grid-column: 1 / -1; }
 .hero p:not(.eyebrow), .page-lead p { max-width: 45ch; color: var(--muted); font-size: clamp(1.04rem, 2vw, 1.2rem); }
 .eyebrow { color: var(--muted); font-size: var(--small); font-weight: 700; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; }
@@ -135,7 +143,7 @@ dialog .actions { justify-content: space-between; margin-block: .5rem; }
   *, *::before, *::after { transition: none !important; }
 }
 @media print {
-  .site-header, .site-footer, .skip, .crumbs, .actions, .filters { display: none !important; }
+  .site-header, .site-footer, .skip, .crumbs, .actions, .hero-actions, .filters { display: none !important; }
   body, .page-lead { background: white; color: black; }
   .shell { width: 100%; }
   .section, .page-lead { padding: .5rem 0; }
@@ -146,8 +154,16 @@ dialog .actions { justify-content: space-between; margin-block: .5rem; }
 .photo-grid figcaption { margin-top: .35rem; font-size: var(--small); }
 
 @media (max-width: 54.999rem) {
+  .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .5rem; min-height: 3.75rem; }
+  .header-inner > .brand { width: min(100%, 8.5rem); }
+  .header-actions .menu { padding-inline: .55rem; white-space: nowrap; }
+  .header-donate { padding-inline: .52rem; }
+  .header-inner > #navigation { grid-column: 1 / -1; }
   .js .menu { display: inline-flex; }
   .js #navigation:not([data-open]) { display: none; }
+}
+@media (max-width: 25rem) {
+  .hero-actions .button { font-size: .9rem; }
 }
 
 .membership fieldset { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.75rem; border:var(--border); margin:1rem 0; padding:1rem; }
