@@ -1,16 +1,18 @@
 import {db,el,result,past,renderEvent} from './shared.mjs';
 import {fallbackPhoto} from './event-photos.mjs';
 import {calendar} from '../../scripts/events.mjs';
+import './public-projects.mjs';
 const main=document.querySelector('main');
 const lang=document.documentElement.lang;
 const word=(de,en,tr)=>({de,en,tr})[lang]||de;
-const slug=new URLSearchParams(location.search).get('event');
 const legacyId=document.querySelector('[data-legacy-detail]')?.dataset.legacyDetail;
-const archive=location.pathname.endsWith('/archiv/');
 const scope=new URL('.',import.meta.url).pathname.replace(/\/$/,'');
 const base=scope+(lang==='de'?'':'/'+lang)+'/veranstaltungen/';
+const eventsPage=location.pathname===base;
+const archive=location.pathname===base+'archiv/';
+const slug=eventsPage?new URLSearchParams(location.search).get('event'):null;
 const home=document.querySelector('[data-home-events]');
-const root=home||document.querySelector('[data-filter]');
+const root=home||((eventsPage||archive)?document.querySelector('[data-filter]'):null);
 const originalPhotos=new Map([...root?.querySelectorAll('[data-legacy]')||[]].map(card=>[
  card.dataset.legacy,card.querySelector('img')?.cloneNode()
 ]));
@@ -18,6 +20,17 @@ const originalMessages=[...root?.querySelectorAll(':scope > p:not([class]), :sco
 let lastDetail;
 let lastList;
 let loading=false;
+async function loadLegacyDetails(path){
+ if(!path)return;
+ try{
+  const response=await fetch(path);
+  if(!response.ok)return;
+  const page=new DOMParser().parseFromString(await response.text(),'text/html');
+  const extras=[...page.querySelectorAll('[data-event-extra]')];
+  const photos=[...page.querySelectorAll('[data-event-album] [data-gallery] > figure')];
+  return {extras,photos};
+ }catch{return;}
+}
 async function load(){
  if(slug||legacyId){
   const event=await result(db.from('events').select('*,event_media(*)').eq(slug?'slug':'legacy_id',slug||legacyId).maybeSingle());
@@ -33,11 +46,10 @@ async function load(){
   document.title=event.title+' | KALEM e.V.';
   document.querySelector('[rel="canonical"]').href=location.origin+base+'?event='+encodeURIComponent(event.slug);
   if(slug)for(const a of document.querySelectorAll('.language-picker a'))a.search=new URLSearchParams({event:slug});
-  await renderEvent(box,event,event.event_media,lang);
-  const heading=el('h1',event.title);box.querySelector('h2').replaceWith(heading);
   const actions=el('div',null,{class:'actions'});
   const legacyPath=LEGACY_EVENT_PATHS[event.legacy_id];
-  if(legacyPath&&!legacyId)actions.append(el('a',word('Weitere Veranstaltungsinfos','More event information','Diğer etkinlik bilgileri'),{href:scope+(lang==='de'?'':'/'+lang)+legacyPath}));
+  const legacyUrl=legacyPath?scope+(lang==='de'?'':'/'+lang)+legacyPath:null;
+  if(legacyUrl&&!legacyId)actions.append(el('a',word('Weitere Veranstaltungsinfos','More event information','Diğer etkinlik bilgileri'),{href:legacyUrl}));
   if(event.status==='published'&&!past(event)){
    const file=calendar({
     id:event.id,slug:event.slug,title:event.title,description:event.description||event.summary||'',
@@ -55,7 +67,9 @@ async function load(){
    actions.append(download);
   }
   actions.append(el('a',word('Alle Veranstaltungen','All events','Tüm etkinlikler'),{href:base}));
-  box.append(actions);
+  const legacy=legacyId?null:await loadLegacyDetails(legacyUrl);
+  await renderEvent(box,event,event.event_media,lang,{actions,legacy});
+  box.querySelector('h2').replaceWith(el('h1',event.title));
   main.replaceChildren(box);
   lastDetail=signature;
   return;
@@ -110,7 +124,9 @@ async function refresh(){
   if(slug&&lastDetail===undefined)main.replaceChildren(el('p',word('Die Veranstaltung konnte nicht geladen werden.','Unable to load event.','Etkinlik yüklenemedi.'),{class:'shell'}));
  }finally{loading=false;}
 }
-refresh();
-setInterval(refresh,60_000);
-document.addEventListener('visibilitychange',refresh);
-window.addEventListener('online',refresh);
+if(root||slug||legacyId){
+ refresh();
+ setInterval(refresh,60_000);
+ document.addEventListener('visibilitychange',refresh);
+ window.addEventListener('online',refresh);
+}

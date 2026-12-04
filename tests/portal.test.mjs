@@ -58,6 +58,24 @@ test('PostgreSQL erzwingt Rollen, Entwurfsschutz, Uploadpfade und stabile Verans
  const jobs=(await pg.query('select * from claim_app_push_jobs()')).rows;
  assert.ok(jobs.some(job=>job.slug===upcoming.slug&&job.kind===0));
  assert.equal((await pg.query('select * from claim_app_push_jobs()')).rows.length,0);
+ const projectPath='coding-kurse/'+admin+'.webp';
+ await identity('anon');
+ assert.equal((await pg.query('select slug from projects')).rows.length,6);
+ await assert.rejects(run("update projects set title='Nicht erlaubt'"));
+ await identity('authenticated',editor);
+ await pg.query("insert into storage.objects(bucket_id,name) values('project-media',$1)",[projectPath]);
+ await identity('anon');
+ assert.equal((await pg.query("select * from storage.objects where bucket_id='project-media'")).rows.length,0);
+ await identity('authenticated',editor);
+ const project=(await pg.query("select id,photos,updated_at::text from projects where slug='coding-kurse'")).rows[0];
+ const updated=(await pg.query("update projects set title='Coding-Kurse neu',photos=$1 where id=$2 and updated_at=$3 returning title,updated_at::text",
+  [JSON.stringify([...project.photos,{path:projectPath}]),project.id,project.updated_at])).rows[0];
+ assert.notEqual(updated.updated_at,project.updated_at);
+ assert.equal((await pg.query("delete from storage.objects where name=$1 returning name",[projectPath])).rows.length,0);
+ await identity('anon');
+ assert.equal((await pg.query("select title from projects where slug='coding-kurse'")).rows[0].title,'Coding-Kurse neu');
+ assert.equal((await pg.query("select name from storage.objects where name=$1",[projectPath])).rows.length,1);
  await run("reset role;update profiles set active=false where role='editor'");await identity('authenticated',editor);await assert.rejects(run(insert));
+ assert.equal((await pg.query("update projects set title='Nicht erlaubt' returning title")).rows.length,0);
  }finally{await pg.close();}
 });

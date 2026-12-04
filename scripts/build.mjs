@@ -65,18 +65,20 @@ function filters(items) {
 }
 const filterEvent = event => ({year:event.startDate.slice(0,4),category:event.category});
 const list = (items,empty) => items.length ? items.map(eventCard).join('') : '<p>'+e(empty)+'</p>';
-const gallery = (files, title, alt=[], captions=[], eventGallery=false) => files?.length ? '<div class="'+(eventGallery?'event-gallery':'photo-grid')+'" data-gallery>'+files.map((file,i)=>{
+const gallery = (files, title, alt=[], captions=[], type='project', cover) => files?.length ? '<div class="photo-grid" data-gallery>'+files.map((file,i)=>{
   const label = alt[i] ?? (title+' – Foto '+(i+1));
-  const caption = eventGallery ? '<figcaption><h3>'+e(label)+'</h3>'+(captions[i]&&captions[i]!==label?'<p>'+e(captions[i])+'</p>':'')+'</figcaption>' :
+  const caption = type==='event' ? '<figcaption><h3>'+e(label)+'</h3>'+(captions[i]&&captions[i]!==label?'<p>'+e(captions[i])+'</p>':'')+'</figcaption>' :
     (captions[i]?'<figcaption>'+e(captions[i])+'</figcaption>':'');
-  return '<figure'+(eventGallery?' class="event-photo"':'')+'><a href="'+images.get(file).variants.at(-1).url+'" data-photo'+(captions[i]?' data-caption="'+e(captions[i])+'"':'')+'>'+image(file,label,{sizes:'(max-width: 700px) 48vw, 240px'})+'</a>'+caption+'</figure>';
+  const attrs = type==='event' ? ' class="event-photo"'+(file===cover?' data-static-cover':'') : ' data-project-asset="'+e(file)+'" data-original-alt="'+e(label)+'" data-original-description="'+e(captions[i]??'')+'"';
+  return '<figure'+attrs+'><a href="'+images.get(file).variants.at(-1).url+'" data-photo'+(captions[i]?' data-caption="'+e(captions[i])+'"':'')+'>'+image(file,label,{sizes:'(max-width: 700px) 48vw, 240px'})+'</a>'+caption+'</figure>';
 }).join('')+'</div>' : '';
 const sponsors = items => grid(items.filter(p=>p.visible !== false).sort((a,b)=>(a.order??0)-(b.order??0)).map(p=>
   '<article class="partner">'+(p.logo?image(p.logo,'Logo von '+p.name,{sizes:'170px'}):'')+
   '<p><strong>'+(p.website?link(p.website,p.name):e(p.name))+'</strong></p>'+paragraphs([p.description].filter(Boolean))+'</article>'));
-const projectCard = p => '<article class="story"'+filterAttributes(p.year,p.category)+'><a href="'+projectUrl(p)+'" tabindex="-1" aria-hidden="true">'+
-  image(p.images[0],'',{sizes:'(max-width: 700px) 100vw, 33vw'})+'</a><p class="eyebrow">'+e(p.category)+'</p><h3>'+
-  link(projectUrl(p),p.title)+'</h3><p>'+e(p.period)+'</p></article>';
+const projectField = (name,value) => ' data-project-field="'+name+'" data-original="'+e(value??'')+'"';
+const projectCard = p => '<article class="story" data-project-card="'+e(p.slug)+'"'+filterAttributes(p.year,p.category)+'><a href="'+projectUrl(p)+'" data-project-cover="'+e(p.images[0]??'')+'" tabindex="-1" aria-hidden="true">'+
+  image(p.images[0],'',{sizes:'(max-width: 700px) 100vw, 33vw'})+'</a><p class="eyebrow"'+projectField('category',p.category)+'>'+e(p.category)+'</p><h3>'+
+  '<a href="'+projectUrl(p)+'"'+projectField('title',p.title)+'>'+e(p.title)+'</a></h3><p'+projectField('period',p.period)+'>'+e(p.period)+'</p></article>';
 const activityCard = a => '<article class="tile">'+image(a.image,a.imageAlt??'')+'<h3>'+e(a.title)+'</h3><p>'+e(a.description)+'</p>'+
   '<dl class="facts">'+[['Kategorie',a.category===a.title?'':a.category],['Zielgruppe',a.audience],['Ort',a.venue],['Termine',a.schedule],
     ['Teilnahme',a.requirements],['Kosten',a.fee],['Ansprechperson',a.contactPerson],['Status',a.status]].map(([k,v])=>meta(k,v)).join('')+'</dl>'+
@@ -137,29 +139,28 @@ for (const event of allEvents) {
     await writeFile('dist'+url+'termin.ics',calendar(event,site.domain));
   }
   const flyer = await copyFlyer(event.flyer);
-  const coverTitle = event.imageAlt || event.title;
-  const cover = event.image ? '<figure class="event-photo event-cover">'+
-    image(event.image,event.imageAlt??'',{priority:true})+'<figcaption><h3>'+e(coverTitle)+'</h3>'+
-    (event.subtitle&&event.subtitle!==coverTitle?'<p>'+e(event.subtitle)+'</p>':'')+'</figcaption></figure>' : '';
+  const album = (event.gallery??[]).map((file,i)=>({file,alt:event.galleryAlt?.[i],caption:event.galleryCaptions?.[i]}));
+  if(event.image&&!album.some(photo=>photo.file===event.image))
+    album.unshift({file:event.image,alt:event.imageAlt||event.title,caption:event.subtitle});
   const content = lead(event.title,event.subtitle)+body(prose(
-    (eventState(event)?'<p class="notice">'+e(eventState(event))+'</p>':'')+cover+
+    (eventState(event)?'<p class="notice">'+e(eventState(event))+'</p>':'')+paragraphs(event.description.split(/\n\s*\n/))+
     '<dl class="facts">'+meta('Datum',eventDates(event))+meta('Ort',event.venue)+meta('Adresse',event.address)+
     meta('Zielgruppe',event.audience)+meta('Teilnahmegebühr',event.fee)+meta('Veranstalter',event.organizer)+
     meta('Teilnehmende',event.attendance)+meta('Anmeldeschluss',event.registrationDeadline?date(event.registrationDeadline)+(event.registrationDeadlineTime?' · '+event.registrationDeadlineTime+' Uhr':''):'')+
-    '</dl>'+(event.directions?'<p>'+link(event.directions,'Route planen')+'</p>':'')+paragraphs([event.description])+
-    (event.program?.length?'<h2>Programm</h2><ul>'+event.program.map(item=>'<li>'+e(item)+'</li>').join('')+'</ul>':'')+
-    (event.report?'<h2 id="bericht">Veranstaltungsbericht</h2>'+paragraphs(event.report.split(/\n\s*\n/)):'')+
+    '</dl>'+(event.directions?'<p>'+link(event.directions,'Route planen')+'</p>':'')+
+    (event.program?.length?'<section data-event-extra><h2>Programm</h2><ul>'+event.program.map(item=>'<li>'+e(item)+'</li>').join('')+'</ul></section>':'')+
+    (event.report?'<section data-event-extra><h2 id="bericht">Veranstaltungsbericht</h2>'+paragraphs(event.report.split(/\n\s*\n/))+'</section>':'')+
     (flyer?'<p>'+link(flyer,'Veranstaltungsflyer öffnen')+'</p>':'')+actions+
     (event.calendar&&upcomingEvent?'<p>'+link(url+'termin.ics','Kalenderdatei herunterladen')+'</p>':'')+
     (event.contact?'<h2>Kontakt</h2>'+contact(site):'')+
-    (event.gallery?.length?'<h2>Fotogalerie</h2>'+gallery(event.gallery,event.title,event.galleryAlt,event.galleryCaptions,true):'')+
     (event.website?'<p>'+link(event.website,'Weitere Informationen')+'</p>':'')+
     '<div class="actions"><button type="button" data-share hidden>Veranstaltung teilen</button><output data-share-status aria-live="polite"></output>'+
     link('/veranstaltungen/','Zur Veranstaltungsübersicht')+'</div>'))+
     ['Sponsor','Förderer','Veranstaltungspartner','Kooperationspartner'].map(category=>{
       const group = eventPartners.filter(p=>p.category===category&&p.visible!==false);
       return group.length?section({Sponsor:'Sponsoren',Förderer:'Förderer',Veranstaltungspartner:'Veranstaltungspartner',Kooperationspartner:'Kooperationspartner'}[category],sponsors(group),'tinted'):'';
-    }).join('');
+    }).join('')+(album.length?body(prose('<section data-event-album><h2>Fotoalbum</h2>'+
+      gallery(album.map(p=>p.file),event.title,album.map(p=>p.alt),album.map(p=>p.caption),'event',event.image)+'</section>')):'');
   const schema = !event.directLink && event.venue && event.address && event.status!=='verschoben' ? [{ '@context':'https://schema.org','@type':'Event',
     name:event.title,description:event.description,url:site.domain+url,startDate:event.startDate+(event.startTime?'T'+event.startTime+':00':''),
     ...(event.endDate||event.endTime?{endDate:(event.endDate??event.startDate)+(event.endTime?'T'+event.endTime+':00':'')}:{}),
@@ -177,11 +178,13 @@ page('/blog-galerie/','Vereinsleben und Galerie','Berichte und Fotoalben von Pro
 page('/projekte/','Projekte','Dokumentierte Bildungs-, Kultur- und Begegnungsprojekte von KALEM e.V.',
   lead('Projekte','Angebote und Erfahrungen aus der Vereinsarbeit.')+body('<div data-filter>'+filters(projects)+grid(projects.map(projectCard))+'</div>'));
 for (const p of projects) {
-  page(projectUrl(p),p.title,description(p.description),lead(p.title,p.category)+body(prose(
-    '<dl class="facts">'+meta('Zeitraum',p.period)+meta('Status',p.status)+meta('Zielgruppe',p.audience)+meta('Zielsetzung',p.goal)+
-    meta('Ergebnisse',p.results)+meta('Förderer',p.funding)+'</dl>'+paragraphs([p.description])+
+  const fact = (label,key) => '<div'+(p[key]?'':' hidden')+'><dt>'+label+'</dt><dd'+projectField(key,p[key])+'>'+e(p[key]??'')+'</dd></div>';
+  page(projectUrl(p),p.title,description(p.description),'<div data-project-detail="'+e(p.slug)+'"><div class="page-lead"><div class="shell"><h1'+projectField('title',p.title)+'>'+e(p.title)+'</h1><p'+projectField('category',p.category)+'>'+e(p.category)+'</p></div></div>'+body(prose(
+    '<p class="event-copy"'+projectField('description',p.description)+'>'+e(p.description)+'</p>'+
+    '<dl class="facts">'+fact('Zeitraum','period')+fact('Status','status')+meta('Zielgruppe',p.audience)+meta('Zielsetzung',p.goal)+
+    meta('Ergebnisse',p.results)+meta('Förderer',p.funding)+'</dl>'+
     (p.links?.length?'<ul>'+p.links.map(item=>'<li>'+link(item.url,item.label)+'</li>').join('')+'</ul>':'')+
-    (p.images.length?'<h2>Fotoalbum</h2>'+gallery(p.images,p.title,p.galleryAlt,p.galleryCaptions):'')))+
+    '<section data-project-album'+(p.images.length?'':' hidden')+'><h2>Fotoalbum</h2>'+gallery(p.images,p.title,p.galleryAlt,p.galleryCaptions)+'</section>'))+'</div>'+
     (partners.some(item=>item.projects?.includes(p.slug)&&item.visible!==false)?section('Projektpartner',sponsors(partners.filter(item=>item.projects?.includes(p.slug)))):''),
     {crumbs:[['/projekte/','Projekte']],image:p.images[0]});
 }
@@ -236,5 +239,6 @@ await Promise.all([
 ]);
 console.log(pages.length*locales.length+' HTML-Seiten erzeugt.');
 await buildPortal(images.get('images/logo.png').variants[0],
-  Object.fromEntries(allEvents.filter(event=>!event.directLink).map(event=>[event.id,eventUrl(event)])));
+  Object.fromEntries(allEvents.filter(event=>!event.directLink).map(event=>[event.id,eventUrl(event)])),
+  [...new Set(projects.flatMap(project=>project.images))]);
 await import('./visitor-site.mjs');

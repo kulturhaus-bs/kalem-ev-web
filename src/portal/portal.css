@@ -12,4 +12,8 @@
 .workspace .cover-frame :is(canvas,img){display:block;width:100%;height:100%;object-fit:cover}
 .cover-options input[type=range]{padding:0}
 .media-fields textarea{white-space:pre-wrap}
+.project-fields{min-width:0;margin:0;padding:0;border:0}
+.project-album-editor{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}
+.project-album-editor section{min-width:0;background:var(--cream);border:var(--border);border-radius:.5rem;padding:.75rem}
+.workspace .project-album-editor img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:.35rem}
 @media(max-width:50rem){.workspace{display:block}#admin-nav{flex-direction:row;flex-wrap:wrap}.workspace tr,.workspace td{display:block}.workspace tr{margin-block:1rem}}
