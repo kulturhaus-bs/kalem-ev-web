@@ -43,9 +43,10 @@ button, .button { display: inline-flex; align-items: center; justify-content: ce
 button:hover, .button:hover { background: #28564d; }
 .button-outline { background: var(--white); color: var(--green); border-color: #839e92; }
 .button-outline:hover { background: #dce8df; }
-.button-donate { gap: .38em; background: #f4e3bf; color: #513710; border-color: #b98b3e; }
+.button-donate { background: #f4e3bf; color: #513710; border-color: #b98b3e; }
 .button-donate:hover { background: #ecd19b; }
-.donate-heart { font-size: 1.25em; line-height: 1; }
+.app-install-button { gap: .6rem; }
+.app-install-button img { flex: none; width: clamp(1.35rem, 5vw, 2rem); height: auto; aspect-ratio: 1; object-fit: contain; }
 .shell { width: min(var(--width), calc(100% - var(--gutter) * 2)); margin-inline: auto; }
 .prose { max-width: var(--prose); }
 .prose h2:not(:first-child) { margin-top: 1.55em; }
@@ -82,8 +83,8 @@ nav ul, .crumbs ol { list-style: none; margin: 0; padding: 0; }
 .hero figure { width: min(100%, 15rem); }
 .hero figure img { display: block; width: 100%; height: auto; border-radius: 6rem 6rem .35rem .35rem; }
 .hero figcaption { margin-top: .65rem; font-size: .88rem; color: var(--muted); }
-.hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; max-width: 34rem; }
-.hero-actions .button { min-height: 3.2rem; border-radius: .65rem; padding: .6rem .5rem; text-align: center; line-height: 1.25; }
+.hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.85rem, 2vw, 1.2rem); max-width: 34rem; margin-top: 1.6rem; }
+.hero-actions .button { min-height: 3.5rem; border-radius: .75rem; padding: .7rem .6rem; text-align: center; line-height: 1.25; }
 .hero-actions:has(> #app-install[hidden]) > .hero-events { grid-column: 1 / -1; }
 .hero p:not(.eyebrow), .page-lead p { max-width: 45ch; color: var(--muted); font-size: clamp(1.04rem, 2vw, 1.2rem); }
 .eyebrow { color: var(--muted); font-size: var(--small); font-weight: 700; }

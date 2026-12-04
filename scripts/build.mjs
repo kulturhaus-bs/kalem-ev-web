@@ -4,11 +4,14 @@ import { fallbackPhoto, photoFiles } from '../src/portal/event-photos.mjs';
 import { languages, localize, localizedPath, missing } from './languages.mjs';
 import { readFile as read, writeFile, readdir, mkdir, rm, copyFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { createHash } from 'node:crypto';
 import { berlinClock, calendar, eventUrl, sortEvents, classify, registrationOpen, validateEvents } from './events.mjs';
 import { buildAssets, checkAsset, images, copyFlyer } from './assets.mjs';
 import { layout, escape as e, link, image, contact, legal, donateLink } from './layout.mjs';
 
 const data = async file => JSON.parse(await read('src/data/' + file + '.json','utf8'));
+const [siteStyles,appStyles]=await Promise.all(['site','visitor'].map(file=>read('src/assets/'+file+'.css')));
+const styleRevision=createHash('sha256').update(siteStyles).update(appStyles).digest('hex').slice(0,12);
 const [site, about, activities, projects, partners] = await Promise.all(['site','about','activities','projects','partners'].map(data));
 const publicPartners = partners.filter(partner => !partner.eventOnly && partner.visible !== false);
 const eventFiles = (await readdir('src/data/events')).filter(file => file.endsWith('.json')).sort();
@@ -218,7 +221,7 @@ home.content += '<div class="legacy-links"><a id="satzungModal" href="/satzung/"
 const paths = new Set(pages.map(page=>page.path));
 const locales = Object.keys(languages);
 for (const item of pages) {
- const html = layout(site,item,year);
+ const html = layout(site,item,year,styleRevision);
  for (const lang of locales) {
   const file = 'dist' + localizedPath(item.path,lang) + (item.path.endsWith('/')?'index.html':'');
   await mkdir(dirname(file),{recursive:true});
@@ -236,7 +239,8 @@ await Promise.all([
   writeFile('dist/.nojekyll',''),writeFile('dist/CNAME',new URL(site.domain).hostname+'\n'),
   writeFile('dist/site.webmanifest',JSON.stringify({name:site.name,short_name:'KALEM',lang:site.lang,start_url:'/',
     display:'standalone',background_color:'#F7F7F2',theme_color:'#183D36',icons:[192,512].map(size=>({src:'/android-chrome-'+size+'x'+size+'.png',sizes:size+'x'+size,type:'image/png'}))})),
-  copyFile('images/paypal-mark.jpg','dist/media/paypal-mark.jpg'),copyFile('src/assets/site.css','dist/site.css'),copyFile('src/assets/site.mjs','dist/site.mjs')
+  writeFile('dist/sw.js',(await read('src/portal/sw.js','utf8')).replace('__KALEM_STYLE_REVISION__',styleRevision)),
+  copyFile('images/paypal-mark.jpg','dist/media/paypal-mark.jpg'),writeFile('dist/site.css',siteStyles),copyFile('src/assets/site.mjs','dist/site.mjs')
 ]);
 console.log(pages.length*locales.length+' HTML-Seiten erzeugt.');
 await buildPortal(images.get('images/logo.png').variants[0],
