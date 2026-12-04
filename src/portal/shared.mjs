@@ -25,17 +25,20 @@ async function mediaUrl(path){
  return signedUrl;
 }
 
-function eventPhoto(item,title,cssClass,src) {
- const figure=el('figure',null,{class:'event-photo '+cssClass});
- const img=el('img',null,{src,alt:item.alt||'',decoding:'async'});
- img.addEventListener('error',async()=>{
-  try{img.src=await mediaUrl(item.path);}catch{img.remove();}
- },{once:true});
- const caption=el('figcaption');
- caption.append(el('h3',item.title||title));
+function eventPhoto(item,title,src) {
+ const figure=el('figure',null,{class:'event-photo'});
+ const heading=item.title||title;
  const copy=item.description||(!item.title?item.alt:'');
+ const link=el('a',null,{href:src,'data-photo':'','data-caption':[heading,copy].filter(Boolean).join(' – ')});
+ const img=el('img',null,{src,alt:item.alt||heading,loading:'lazy',decoding:'async'});
+ img.addEventListener('error',async()=>{
+  try{link.href=img.src=await mediaUrl(item.path);}catch{link.remove();}
+ },{once:true});
+ link.append(img);
+ const caption=el('figcaption');
+ caption.append(el('h3',heading));
  if(copy)caption.append(el('p',copy));
- figure.append(img,caption);
+ figure.append(link,caption);
  return figure;
 }
 
@@ -47,10 +50,11 @@ function eventDate(row,lang) {
  return [start,end].filter(Boolean).join(' – ');
 }
 
-export async function renderEvent(root,row,media=[],lang='de'){
+export async function renderEvent(root,row,media=[],lang='de',{actions,legacy}={}){
  const label=(de,en,tr)=>({de,en,tr})[lang]||de;
  root.append(el('h2',row.title));
  if(row.summary)root.append(el('p',row.summary,{class:'event-copy'}));
+ if(row.description&&row.description.trim()!==row.summary?.trim())root.append(el('p',row.description,{class:'event-copy'}));
  const facts=el('dl',null,{class:'facts'});
  for(const [name,value] of [
   [label('Datum','Date','Tarih'),eventDate(row,lang)],
@@ -61,23 +65,13 @@ export async function renderEvent(root,row,media=[],lang='de'){
   [label('Sponsoren','Sponsors','Sponsorlar'),row.sponsors]
  ])if(value){const fact=el('div');fact.append(el('dt',name),el('dd',value));facts.append(fact);}
  if(facts.childElementCount)root.append(facts);
- if(row.description&&row.description.trim()!==row.summary?.trim())root.append(el('p',row.description,{class:'event-copy'}));
  const now=berlinNow();
  if(row.status==='published'&&!past(row,now)&&(!row.deadline||row.deadline+'T'+(row.deadline_time||'23:59:59')>=now)&&safeUrl(row.registration_url))
   root.append(el('a',label('Zur Anmeldung','Register','Kayıt ol'),{href:safeUrl(row.registration_url),class:'button'}));
+ root.append(...(legacy?.extras??[]));
  const ordered=[...(media??[])].sort((a,b)=>a.position-b.position);
- if(!ordered.length)return;
- let urls;
- try{
-  const signed=await result(mediaBucket().createSignedUrls(ordered.map(item=>item.path),60));
-  urls=new Map(signed.filter(item=>item.signedUrl).map(item=>[item.path,item.signedUrl]));
- }catch{return;}
- const cover=ordered.find(item=>item.kind==='cover'&&urls.has(item.path));
- if(cover)root.append(eventPhoto(cover,label('Veranstaltungsbild','Event photo','Etkinlik görseli'),'event-cover',urls.get(cover.path)));
- const gallery=el('div',null,{class:'event-gallery'});
- const photos=ordered.filter(item=>item.kind==='gallery'&&urls.has(item.path));
- photos.forEach((item,index)=>gallery.append(eventPhoto(item,label('Foto','Photo','Fotoğraf')+' '+(index+1),'',urls.get(item.path))));
- if(photos.length)root.append(el('h2',label('Fotogalerie','Photo gallery','Fotoğraf galerisi')),gallery);
+ const signed=ordered.length?await result(mediaBucket().createSignedUrls(ordered.map(item=>item.path),3600)).catch(()=>[]):[];
+ const urls=new Map(signed.filter(item=>item.signedUrl).map(item=>[item.path,item.signedUrl]));
  for(const item of ordered.filter(item=>item.kind==='documents'&&urls.has(item.path))){
   const link=el('a',item.title||item.alt||'PDF',{href:urls.get(item.path)});
   link.addEventListener('click',async event=>{
@@ -87,5 +81,17 @@ export async function renderEvent(root,row,media=[],lang='de'){
   });
   const paragraph=el('p');paragraph.append(link);root.append(paragraph);
   if(item.description)root.append(el('p',item.description,{class:'event-copy'}));
+ }
+ if(actions)root.append(actions);
+ const gallery=el('div',null,{class:'photo-grid','data-gallery':''});
+ const cover=ordered.find(item=>item.kind==='cover'&&urls.has(item.path));
+ if(cover)gallery.append(eventPhoto(cover,label('Veranstaltungsbild','Event photo','Etkinlik görseli'),urls.get(cover.path)));
+ const photos=ordered.filter(item=>item.kind==='gallery'&&urls.has(item.path));
+ photos.forEach((item,index)=>gallery.append(eventPhoto(item,label('Foto','Photo','Fotoğraf')+' '+(index+1),urls.get(item.path))));
+ gallery.append(...(legacy?.photos??[]).filter(photo=>!cover||!photo.hasAttribute('data-static-cover')));
+ if(gallery.childElementCount){
+  const album=el('section',null,{'data-event-album':''});
+  album.append(el('h2',label('Fotoalbum','Photo album','Fotoğraf albümü')),gallery);
+  root.append(album);
  }
 }

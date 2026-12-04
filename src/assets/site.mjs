@@ -2,7 +2,8 @@ const menu = document.querySelector('.menu');
 const scope = new URL('.', import.meta.url);
 const pathInSite = '/' + location.pathname.slice(scope.pathname.length);
 if (document.querySelector('#push-control')) import('./push.mjs');
-if (/^\/(?:en\/|tr\/)?veranstaltungen\/(?:archiv\/)?$/.test(pathInSite)||document.querySelector('[data-legacy-detail],[data-home-events]')) import('./public-events.mjs');
+if (/^\/(?:en\/|tr\/)?veranstaltungen\/(?:archiv\/)?$/.test(pathInSite)||
+    document.querySelector('[data-legacy-detail],[data-home-events],[data-project-detail],[data-project-card]')) import('./public-events.mjs');
 if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js',scope)).catch(()=>{}));
 const nav = document.getElementById('navigation');
 const wide = matchMedia('(min-width: 55rem)');
@@ -46,8 +47,7 @@ for (const root of document.querySelectorAll('[data-filter]')) {
   apply();
 }
 
-const galleries = document.querySelectorAll('[data-gallery]');
-if (galleries.length && typeof HTMLDialogElement !== 'undefined') {
+if (typeof HTMLDialogElement !== 'undefined') {
   const dialog = document.createElement('dialog');
   dialog.setAttribute('aria-label',ui('Fotoansicht','Photo viewer','Fotoğraf görüntüleyici'));
   const controls = document.createElement('div');
@@ -77,7 +77,6 @@ if (galleries.length && typeof HTMLDialogElement !== 'undefined') {
   const next = button(ui('Nächstes Foto','Next photo','Sonraki fotoğraf'), () => show(1));
   const close = button(ui('Schließen','Close','Kapat'), () => dialog.close());
   dialog.append(controls,figure);
-  document.body.append(dialog);
   dialog.addEventListener('keydown', event => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
@@ -85,20 +84,20 @@ if (galleries.length && typeof HTMLDialogElement !== 'undefined') {
     }
   });
   dialog.addEventListener('close', () => { picture.removeAttribute('src'); trigger?.focus(); });
-  for (const gallery of galleries) {
-    const links = [...gallery.querySelectorAll('[data-photo]')];
-    links.forEach((photo,i) => photo.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
-      event.preventDefault();
-      photos = links;
-      index = i;
-      trigger = photo;
-      previous.hidden = next.hidden = photos.length < 2;
-      show(0);
-      dialog.showModal();
-      close.focus();
-    }));
-  }
+  document.addEventListener('click', event => {
+    const photo = event.target.closest('a[data-photo]');
+    const gallery = photo?.closest('[data-gallery]');
+    if (!gallery || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    photos = [...gallery.querySelectorAll('a[data-photo]')];
+    index = photos.indexOf(photo);
+    trigger = photo;
+    previous.hidden = next.hidden = photos.length < 2;
+    show(0);
+    if (!dialog.isConnected) document.body.append(dialog);
+    dialog.showModal();
+    close.focus();
+  });
 }
 const share = document.querySelector('[data-share]');
 if (share && (navigator.share || navigator.clipboard)) {

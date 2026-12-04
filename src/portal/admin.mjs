@@ -1,5 +1,6 @@
 import {db,el,result,past,renderEvent} from './shared.mjs';
 import {coverEditor} from './cover-editor.mjs';
+import {projectMedia,projectPhotoSource,projectPhotoUrls} from './project-photos.mjs';
 const main=document.querySelector('main'),nav=document.querySelector('#admin-nav'),notice=document.querySelector('#notice');
 let profile,events=[],version=0;
 let cleanupView;
@@ -136,6 +137,135 @@ async function mediaView(row){
   box.append(fields,button('Entfernen',async()=>{if(!confirm('Datei entfernen?'))return;await result(db.from('event_media').delete().eq('id',m.id));await result(db.storage.from('event-media').remove([m.path]));await mediaView(row);}));
  }
 }
+const projectFields=[
+ ['Titel','title','text',200],['Beschreibung','description','textarea',16000],
+ ['Kategorie','category','text',120],['Jahr','year','number'],
+ ['Zeitraum','period','text',200],['Status','status','text',120]
+];
+
+async function projectsView(){
+ view('Projekte');
+ const heading=main.firstChild;
+ const projects=await result(db.from('projects').select('*').order('title'));
+ if(!heading.isConnected)return;
+ for(const project of projects){
+  const entry=el('article');
+  entry.append(el('h2',project.title),button('Bearbeiten',()=>editProject(project)));
+  main.append(entry);
+ }
+}
+
+function editProject(project){
+ view('Projekt bearbeiten');
+ const photos=project.photos.map(photo=>({...photo}));
+ const previews=new Map();
+ cleanupView=()=>{for(const url of previews.values())URL.revokeObjectURL(url);};
+ const controls=el('fieldset',null,{class:'project-fields'});
+ const album=el('div',null,{class:'project-album-editor'});
+ let urls=new Map();
+ const f=form(async data=>{
+  const values=Object.fromEntries(projectFields.map(([,key])=>[key,data.get(key).trim()]));
+  values.year=Number(values.year);
+  const attempted=[];
+  controls.disabled=true;
+  try{
+   const nextPhotos=[];
+   for(const {file,asset,path,alt,title,description} of photos){
+    let location=asset?{asset}:{path};
+    if(file){
+     const newPath=project.slug+'/'+crypto.randomUUID()+'.webp';
+     attempted.push(newPath);
+     await result(projectMedia().upload(newPath,file,{contentType:'image/webp'}));
+     location={path:newPath};
+    }
+    nextPhotos.push({...location,alt,title,description});
+   }
+   const updated=await result(db.from('projects').update({...values,photos:nextPhotos})
+    .eq('id',project.id).eq('updated_at',project.updated_at).select().maybeSingle());
+   if(!updated)throw Error('Das Projekt wurde inzwischen bearbeitet. Bitte erneut öffnen.');
+   const retained=new Set(nextPhotos.map(photo=>photo.path));
+   const removed=project.photos.map(photo=>photo.path).filter(path=>path&&!retained.has(path));
+   if(removed.length)await projectMedia().remove(removed).catch(()=>{});
+   if(f.isConnected){editProject(updated);notify('Projekt gespeichert.');}
+  }catch(error){
+   if(attempted.length)await projectMedia().remove(attempted).catch(()=>{});
+   throw error;
+  }finally{controls.disabled=false;}
+ });
+ for(const [label,key,type,max] of projectFields){
+  const field=input(controls,label,key,type,project[key]);
+  field.required=['title','description','category','year'].includes(key);
+  if(max)field.maxLength=max;
+  if(key==='year'){field.min=1900;field.max=2200;field.step=1;}
+ }
+ const picker=input(controls,'Fotos hinzufügen','project-files','file');
+ picker.multiple=true;picker.accept='image/jpeg,image/png,image/webp';
+ picker.onchange=run(async()=>{
+  const files=[...picker.files];
+  if(files.length+photos.length>40)throw Error('Pro Projekt sind bis zu 40 Fotos möglich.');
+  if(files.some(file=>!['image/webp','image/jpeg','image/png'].includes(file.type)))
+   throw Error('Bitte JPEG, PNG oder WebP wählen.');
+  f.querySelector('[type=submit]').disabled=true;
+  picker.disabled=true;
+  try{
+   const compressed=await Promise.all(files.map(compress));
+   if(!f.isConnected)return;
+   for(const file of compressed){
+    previews.set(file,URL.createObjectURL(file));
+    photos.push({file,title:'',description:'',alt:''});
+   }
+   draw();
+  }finally{picker.value='';picker.disabled=false;f.querySelector('[type=submit]').disabled=false;}
+ });
+ function draw(){
+  album.replaceChildren();
+  for(const [index,photo] of photos.entries()){
+   const entry=el('section');
+   const heading=el('h3','Foto '+(index+1));entry.append(heading);
+   const src=photo.file?previews.get(photo.file):projectPhotoSource(photo,urls)?.src;
+   const preview=el('img',null,{alt:photo.alt??'',width:'160'});
+   if(src)preview.src=src;
+   preview.hidden=!src;
+   entry.append(preview);
+   for(const [label,key,type,max] of [
+    ['Bildtitel','title','text',160],['Bildbeschreibung','description','textarea',2000],
+    ['Alternativtext','alt','text',1000]
+   ]){
+    const field=input(entry,label,'photo-'+key,type,photo[key]);
+    field.maxLength=max;
+    field.oninput=()=>{photo[key]=field.value;if(key==='alt')preview.alt=field.value;};
+   }
+   const actions=el('div',null,{class:'actions'});
+   for(const [label,step] of [['Nach oben',-1],['Nach unten',1]]){
+    const target=index+step;
+    const move=button(label,()=>{
+     [photos[index],photos[target]]=[photos[target],photos[index]];
+     draw();
+     album.children[target].querySelector('input').focus();
+    });
+    move.disabled=target<0||target>=photos.length;actions.append(move);
+   }
+   actions.append(button('Foto entfernen',()=>{
+    if(photo.file){URL.revokeObjectURL(previews.get(photo.file));previews.delete(photo.file);}
+    photos.splice(index,1);draw();picker.focus();
+   }));
+   entry.append(actions);album.append(entry);
+  }
+ }
+ controls.append(el('h2','Fotoalbum'),el('p','Das erste Foto erscheint auch auf der Projektkarte.'),album);
+ f.append(controls);submit(f,'Projekt speichern');
+ main.append(f,button('Zurück zu Projekten',projectsView));draw();
+ void projectPhotoUrls(photos).then(signed=>{
+  if(!f.isConnected)return;
+  urls=signed;
+  photos.forEach((photo,index)=>{
+   if(!photo.path||!urls.has(photo.path))return;
+   const preview=album.children[index].querySelector('img');
+   preview.src=urls.get(photo.path);
+   preview.hidden=false;
+  });
+ }).catch(()=>{});
+}
 async function users(){view('Benutzerverwaltung');const invoke=body=>result(db.functions.invoke('manage-users',{body}));
  const roles=[['editor','Redakteur'],['admin','Administrator']];
  const invite=form(async data=>{await invoke({action:'invite',...Object.fromEntries(data)});await users();notify('Einladung versendet.');});
@@ -148,7 +278,7 @@ async function enter(recovery=false){const seq=++version;const {user}=await resu
  const p=await result(db.from('profiles').select('*').eq('id',user.id).maybeSingle());if(seq!==version)return;
  if(!p?.active){await db.auth.signOut({scope:'local'});login();notify('Kein aktiver Verwaltungszugang.');return;}
  profile=p;nav.replaceChildren();
- for(const [name,fn] of [['Übersicht',overview],['Veranstaltungen',listing],['Veranstaltung erstellen',()=>edit()],['Medienbibliothek',()=>mediaView()],...(p.role==='admin'?[['Benutzerverwaltung',users],['Änderungsverlauf',history]]:[]),['Einstellungen',settings],['Abmelden',async()=>{await result(db.auth.signOut());login();}]])nav.append(button(name,fn));
+ for(const [name,fn] of [['Übersicht',overview],['Veranstaltungen',listing],['Veranstaltung erstellen',()=>edit()],['Medienbibliothek',()=>mediaView()],['Projekte',projectsView],...(p.role==='admin'?[['Benutzerverwaltung',users],['Änderungsverlauf',history]]:[]),['Einstellungen',settings],['Abmelden',async()=>{await result(db.auth.signOut());login();}]])nav.append(button(name,fn));
  if(recovery)settings();else await overview();
 }
 const fromMail=/type=(recovery|invite)/.test(location.hash);
