@@ -17,7 +17,6 @@ const originalPhotos=new Map([...root?.querySelectorAll('[data-legacy]')||[]].ma
 const originalMessages=[...root?.querySelectorAll(':scope > p:not([class]), :scope > section > p:not([class])')||[]];
 let lastDetail;
 let lastList;
-const managedIds=new Set(MANAGED_EVENT_IDS);
 let loading=false;
 async function load(){
  if(slug||legacyId){
@@ -66,8 +65,7 @@ async function load(){
  const signature=JSON.stringify(rows.map(row=>[row,past(row)]));
  if(signature===lastList)return;
  const pendingPhotos=new Map();
- for(const row of rows)if(row.legacy_id)managedIds.add(row.legacy_id);
- for(const card of root.querySelectorAll('[data-legacy]'))if(managedIds.has(card.dataset.legacy))card.remove();
+ for(const card of root.querySelectorAll('[data-legacy]'))if(Object.hasOwn(LEGACY_EVENT_PATHS,card.dataset.legacy))card.remove();
  for(const card of root.querySelectorAll('[data-live-event]'))card.remove();
  const form=root.querySelector('form');
  const sections=root.querySelectorAll('section');

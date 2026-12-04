@@ -2,6 +2,19 @@ import {test,expect} from '@playwright/test';
 const api='https://icvuybjcwixvemlyuvpt.supabase.co';
 const id='20000000-0000-4000-8000-000000000002';
 const event={id,slug:'vereinsabend',title:'Vereinsabend',status:'published',start_date:'2030-01-02',category:'Kultur',summary:'Programm im Vereinshaus',event_media:[]};
+test('Entfernte Termine werden in Website und App nach dem Laden ausgeblendet',async({page})=>{
+ const removedCard='[data-legacy="asure-tag-2025-07-08"]';
+ const archived={...event,status:'archived',start_date:'2025-07-08'};
+ await page.route(api+'/**',r=>r.fulfill({json:[archived]}));
+ for(const prefix of ['', '/app']){
+  const path=prefix+'/veranstaltungen/archiv/';
+  const initial=await page.request.get(path);
+  expect(await initial.text()).toContain(removedCard.slice(1,-1));
+  await page.goto(path);
+  await expect(page.getByRole('link',{name:archived.title})).toBeVisible();
+  await expect(page.locator(removedCard)).toHaveCount(0);
+ }
+});
 test('Öffentlicher Direktaufruf auf Pages zeigt den angefragten Datensatz',async({page})=>{
  await page.route(api+'/**',r=>r.fulfill({json:event}));
  await page.goto('/veranstaltungen/?event=vereinsabend');await expect(page.getByRole('heading',{level:1})).toHaveText(event.title);
