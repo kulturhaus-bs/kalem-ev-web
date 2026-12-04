@@ -3,8 +3,8 @@ export const escape = value => String(value ?? '').replace(/[&<>"']/g,char => ({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 })[char]);
 export const link = (url,text,kind='') => '<a' + (kind ? ' class="' + kind + '"' : '') + ' href="' + escape(url) + '">' + escape(text) + '</a>';
-export const donateLink = (kind='',current='') => '<a class="button button-donate '+kind+'" href="/spenden/"'+current+'>'+
-  '<span class="donate-heart" aria-hidden="true">♡</span>Spenden</a>';
+export const donateLink = (kind='',current='') => '<a class="button button-donate'+(kind?' '+kind:'')+
+  '" href="/spenden/"'+current+'>Spenden</a>';
 export const jsonLd = data => '<script type="application/ld+json">' + JSON.stringify(data).replaceAll('<','\\u003c') + '</script>';
 export function image(file,alt='',options={}) {
   if (!file) return '';
@@ -17,7 +17,7 @@ export function image(file,alt='',options={}) {
 export const contact = site => '<address>' + escape(site.street) + '<br>' + escape(site.city) + '<br>' +
   link('tel:'+site.phoneUrl,site.phone) + '<br>' + link('mailto:'+site.email,site.email) + '</address>';
 export const legal = [['/satzung/','Satzung'],['/datenschutz/','Datenschutz'],['/impressum/','Impressum']];
-export function layout(site,page,year) {
+export function layout(site,page,year,styleRevision) {
   const { path,title,description,content,crumbs=[],schema=[],noindex=false } = page;
   const canonical = site.domain + (page.canonical ?? path);
   const social = site.domain + (images.get(page.image)?.variants.at(-1).url ?? '/media/social.jpg');
@@ -36,7 +36,7 @@ export function layout(site,page,year) {
       .map(([key,value])=>'<meta name="'+key+'" content="'+escape(value)+'">').join('')+
     '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">'+
     '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'+
-    '<link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#183D36"><link rel="stylesheet" href="/site.css">'+
+    '<link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#183D36"><link rel="stylesheet" href="/site.css?v='+styleRevision+'">'+
     '<script>document.documentElement.classList.add("js")</script><script src="/site.mjs" type="module"></script>'+structured.map(jsonLd).join('')+'</head><body>'+
     '<a class="skip" href="#inhalt">Zum Inhalt</a><header class="site-header"><div class="shell header-inner">'+
     '<a class="brand" href="/" aria-label="KALEM e.V. – Startseite">'+image('images/logo.png','KALEM e.V. – Kultur Miteinander Erleben',{priority:true,sizes:'180px'})+'</a>'+

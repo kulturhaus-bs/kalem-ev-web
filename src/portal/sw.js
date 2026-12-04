@@ -1,12 +1,13 @@
 const scope=new URL(self.registration.scope).pathname;
 const cachePrefix=scope==='/app/'?'mein-kalem-public-':'kalem-public-';
-const cacheName=cachePrefix+'v3';
-const offlinePages=new Set(['','en/','tr/','kontakt/','en/kontakt/','tr/kontakt/','site.css'].map(path=>scope+path));
+const styleRevision='__KALEM_STYLE_REVISION__';
+const cacheName=cachePrefix+styleRevision;
+const offlinePages=new Set(['','en/','tr/','kontakt/','en/kontakt/','tr/kontakt/','site.css?v='+styleRevision].map(path=>scope+path));
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll([...offlinePages]))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(cachePrefix)&&k!==cacheName).map(k=>caches.delete(k))))));
 self.addEventListener('fetch',event=>{
  const req=event.request,u=new URL(req.url);
- if(req.method!=='GET'||u.origin!==location.origin||u.search||!offlinePages.has(u.pathname))return;
+ if(req.method!=='GET'||u.origin!==location.origin||!offlinePages.has(u.pathname+u.search))return;
  event.respondWith((async()=>{const cache=await caches.open(cacheName);try{const response=await fetch(req);if(response.ok)await cache.put(req,response.clone());return response;}catch{ return await cache.match(req)||Response.error();}})());
 });
 

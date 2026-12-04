@@ -11,6 +11,10 @@ const installLabels = {
   en:'Install mein Kalem',
   tr:'mein Kalem’i yükle'
 };
+function installContent($,control,label) {
+  const icon=$('<img>').attr({src:'/android-chrome-192x192.png',width:32,height:32,alt:''});
+  return control.addClass('button button-outline app-install-button').append(icon,$('<span>').text(label));
+}
 
 async function* pages(directory, path = '') {
   for (const entry of await readdir(directory, {withFileTypes:true})) {
@@ -46,7 +50,7 @@ for (const path of files) {
   });
   const homeEvents = $('[data-home-events]').closest('section');
   if (homeEvents.length) $('main > .hero').after(homeEvents);
-  const install = $('<button type="button" class="button button-outline" id="app-install" hidden></button>').text(installLabel);
+  const install = installContent($,$('<button type="button" id="app-install" hidden></button>'),installLabel);
   if (homeActions.length) homeActions.append(install);
   else $('.site-footer .copyright').before($('<div class="shell footer-install"></div>').append(install));
   $('head').append('<script type="module" src="/app/install.mjs"></script>');
@@ -57,7 +61,7 @@ for (const path of files) {
   if (homeActions.length) {
     const main = load(html);
     const locale = lang && lang !== 'de' ? lang+'/' : '';
-    const entry = main('<a class="button button-outline"></a>').attr('href',prefix+'/'+locale+'#app-install').text(installLabel);
+    const entry = installContent(main,main('<a></a>').attr('href',prefix+'/'+locale+'#app-install'),installLabel);
     main('main > .hero .hero-actions').first().append(entry);
     await writeFile(source, main.html());
   }

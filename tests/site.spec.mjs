@@ -61,10 +61,17 @@ test('Startseitenbuttons passen aufs Handy und Spenden bleibt im Kopf sichtbar',
       const actions=page.locator('.hero-actions');
       await expect(actions.locator('.button:visible')).toHaveCount(4);
       expect(await actions.evaluate(el=>el.scrollWidth===el.clientWidth)).toBe(true);
+      const [first,second,third,fourth]=await actions.locator('.button:visible').evaluateAll(buttons=>buttons.map(button=>button.offsetTop));
+      expect(second).toBe(first);
+      expect(fourth).toBe(third);
+      expect(third).toBeGreaterThan(first);
+      await expect(actions.locator('.app-install-button img')).toHaveAttribute('src','/android-chrome-192x192.png');
+      await expect(actions.locator('.button-donate')).not.toContainText('♡');
       await page.goto(base+'/kontakt/');
       const donate=page.locator('.header-donate');
       await expect(donate).toBeInViewport();
       await expect(donate).toHaveAttribute('href',base+'/spenden/');
+      await expect(donate).not.toContainText('♡');
       await expect(page.locator('#navigation')).toBeHidden();
     }
   }
