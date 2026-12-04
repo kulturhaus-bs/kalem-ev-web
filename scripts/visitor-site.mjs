@@ -6,6 +6,11 @@ const root = 'dist';
 const prefix = '/app';
 const target = join(root, 'app');
 const config = await readFile('src/assets/push-config.mjs', 'utf8');
+const installLabels = {
+  de:'mein Kalem installieren',
+  en:'Install mein Kalem',
+  tr:'mein Kalem’i yükle'
+};
 
 async function* pages(directory, path = '') {
   for (const entry of await readdir(directory, {withFileTypes:true})) {
@@ -21,7 +26,12 @@ for await (const path of pages(root)) files.push(path);
 const routes = new Set(files.map(path => '/' + path.replaceAll('\\', '/').replace(/index\.html$/, '')));
 const scopedAssets = new Set(['/site.css','/site.mjs','/site.webmanifest','/public-events.mjs']);
 for (const path of files) {
-  const $ = load(await readFile(join(root,path), 'utf8'));
+  const source = join(root,path);
+  const html = await readFile(source, 'utf8');
+  const $ = load(html);
+  const lang = $('html').attr('lang');
+  const installLabel = installLabels[lang] ?? installLabels.de;
+  const homeActions = $('main > .hero .actions').first();
   $('meta[name="robots"]').attr('content','noindex,follow');
   $('head').append('<meta name="apple-mobile-web-app-title" content="mein Kalem">');
   $('.header-inner > .menu').before('<span id="push-control"></span>');
@@ -36,9 +46,22 @@ for (const path of files) {
   });
   const homeEvents = $('[data-home-events]').closest('section');
   if (homeEvents.length) $('main > .hero').after(homeEvents);
+  const install = $('<p class="install-action" id="app-install" hidden></p>')
+    .append($('<button type="button" class="install-button" data-install-app></button>').text(installLabel));
+  if (homeActions.length) homeActions.after(install);
+  else $('.site-footer .copyright').before($('<div class="shell"></div>').append(install));
+  $('head').append('<script type="module" src="/app/install.mjs"></script>');
   const destination = join(target,path);
   await mkdir(dirname(destination), {recursive:true});
   await writeFile(destination, $.html());
+
+  if (homeActions.length) {
+    const main = load(html);
+    const locale = lang && lang !== 'de' ? lang+'/' : '';
+    const entry = main('<a class="button"></a>').attr('href',prefix+'/'+locale+'#app-install').text(installLabel);
+    main('main > .hero .actions').first().after(main('<p></p>').append(entry));
+    await writeFile(source, main.html());
+  }
 }
 
 const manifest = JSON.parse(await readFile(join(root,'site.webmanifest'),'utf8'));
@@ -51,5 +74,6 @@ for (const file of ['site.mjs','push.mjs','sw.js','public-events.mjs']) {
   const source = file === 'push.mjs' ? 'src/assets/push.mjs' : join(root,file);
   await copyFile(source,join(target,file));
 }
+await copyFile('src/assets/install.mjs',join(target,'install.mjs'));
 await mkdir(join(root,'.well-known'), {recursive:true});
 await copyFile('src/content/assetlinks.json',join(root,'.well-known/assetlinks.json'));
