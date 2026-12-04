@@ -1,10 +1,38 @@
-[
-  [
-    "Unser gemeinnütziger Verein wurde 2012 in Gifhorn gegründet. Unser Ziel ist es, Bildung, multikulturellen Austausch und Integration zu fördern. Wir setzen uns dafür ein, den gesellschaftlichen Zusammenhalt zu stärken und Brücken zwischen verschiedenen Kulturen zu bauen. Dabei befassen wir uns mit Herausforderungen, die aus kulturellen und sprachlichen Gründen in Schule, Studium, Beruf und Alltag entstehen. Auch allgemeine soziale Beratung und die Förderung von Sprachkenntnissen gehören zu unseren Zielen.",
-    "Wir glauben: Bildung ist der Schlüssel zu persönlichem Wachstum, Teilhabe und einem respektvollen Miteinander."
+{
+  "hero": {
+    "title": "Ein Verein für Bildung und Begegnung in Gifhorn",
+    "description": "Seit 2012 bringen wir Menschen zusammen. Bei KALEM lernen Kinder, Jugendliche und Erwachsene miteinander, kommen über kulturelle und religiöse Unterschiede ins Gespräch und finden Unterstützung bei Fragen zu Schule, Beruf und Alltag.",
+    "image": "images/blog/coding-course/03.jpg",
+    "imageAlt": "Jugendliche sitzen an Computern und folgen einer Präsentation im Coding-Kurs",
+    "caption": "Ein Coding-Kurs von KALEM"
+  },
+  "examplesHeading": "Was wir in Gifhorn machen",
+  "examples": [
+    {
+      "title": "Deutsch im Alltag",
+      "description": "In unseren Sprachkursen üben die Teilnehmenden mit Gesprächen und kurzen Texten das Deutsch, das sie im Alltag brauchen.",
+      "url": "/projekte/deutsch-im-alltag/"
+    },
+    {
+      "title": "Coding-Kurse",
+      "description": "Kinder und Jugendliche lernen, Aufgaben Schritt für Schritt zu lösen und ihre Ideen in kleine Programme zu übersetzen.",
+      "url": "/projekte/coding-kurse/"
+    },
+    {
+      "title": "Kulturelle Begegnung",
+      "description": "Beim interkulturellen Fastenbrechen, bei gemeinsamen Besuchen und auf dem Stadtfest Gifhorn International kommen Menschen mit unterschiedlichen Erfahrungen miteinander ins Gespräch.",
+      "url": "/blog-galerie/"
+    }
   ],
-  [
-    "„Kalem“ ist das türkische Wort für „Stift“ – ein Symbol für Bildung, Individualität und Zukunft. Mit dem Stift schreiben wir unsere Geschichte, halten Ideen fest und gestalten Perspektiven. Genau das möchten wir auch mit unserer Arbeit ermöglichen.",
-    "Unser Verein wurde von engagierten Eltern gegründet, die selbst mit kulturellen Unterschieden und Sprachbarrieren konfrontiert waren. Aus dieser Erfahrung entstand die Vision, Menschen unabhängig von Herkunft und Sprache durch Bildung, Begegnung und Unterstützung zu fördern."
-  ]
-]
+  "story": {
+    "title": "Wie KALEM entstand",
+    "paragraphs": [
+      "Gegründet wurde der gemeinnützige Verein 2012 von Eltern, die selbst erlebt hatten, wie Sprachbarrieren den Alltag erschweren können. Sie wollten Familien unterstützen und einen Ort schaffen, an dem Menschen voneinander lernen können.",
+      "„Kalem“ heißt auf Türkisch „Stift“. Der Name steht für die Idee, dass Bildung Menschen hilft, ihre Zukunft selbst zu gestalten."
+    ]
+  },
+  "participation": {
+    "title": "Bei KALEM mitmachen",
+    "description": "Wer uns kennenlernen möchte, kann eine Veranstaltung besuchen, bei einem Projekt mithelfen oder Mitglied werden."
+  }
+}
