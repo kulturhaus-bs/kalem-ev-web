@@ -65,6 +65,7 @@ export function localize(html,item,lang,paths,domain) {
   for (const [code,name] of Object.entries(languages)) {
     const href=localizedPath(item.path,code);
     const anchor=$('<a></a>').attr({href,lang:code,hreflang:code}).text(name);
+    anchor.prepend($('<span aria-hidden="true"></span>').addClass('language-flag flag-'+code));
     if(code===lang) anchor.attr('aria-current','page');
     nav.append(anchor);
     $('head').append($('<link>').attr({rel:'alternate',hreflang:code,href:domain+href}));

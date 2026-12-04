@@ -2,6 +2,10 @@
 .push-dialog p { margin-block: .65rem; }
 .push-dialog .actions { margin-top: 1rem; }
 .push-toggle { min-width: 44px; min-height: 44px; }
+.install-action { margin-block: .85rem 0; scroll-margin-block: 1rem; }
+.install-button { background: var(--cream); color: var(--green); }
+.install-button:hover { background: var(--white); }
+.install-dialog { max-width: 28rem; }
 @media (max-width: 54.99rem) {
   :root { --section: clamp(1.35rem, 4vw, 2rem); }
   .header-inner {
@@ -42,7 +46,6 @@
     padding: .15rem .15rem .7rem;
   }
   main .grid > *, main [data-home-events] > .event-row { scroll-snap-align: start; min-width: 0; }
-  main [data-home-events] .event-row > :is(img, picture) { max-height: 8rem; }
   main [data-home-events] .event-row > div { padding: .75rem; }
   main [data-home-events] .event-row > div > p:last-child {
     display: -webkit-box;
