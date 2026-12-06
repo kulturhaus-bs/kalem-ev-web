@@ -5,14 +5,23 @@
   "startDate": "2026-08-25",
   "category": "Kultur und Begegnung",
   "description": "Der damalige Bürgermeisterkandidat Christopher Finck war zum persönlichen Austausch eingeladen.",
-  "image": "images/vereinschronik/seite-51.webp",
-  "imageAlt": "Vereinschronik: Teeabend mit Christopher Finck",
+  "image": "images/veranstaltungen/teeabend-mit-christopher-finck-2026-08-25/01-christopher-finck-im-gesprach.webp",
+  "imageAlt": "Christopher Finck im Gespräch",
   "gallery": [
-    "images/vereinschronik/seite-52.webp"
+    "images/veranstaltungen/teeabend-mit-christopher-finck-2026-08-25/01-christopher-finck-im-gesprach.webp",
+    "images/veranstaltungen/teeabend-mit-christopher-finck-2026-08-25/02-austausch-mit-christopher-finck.webp",
+    "images/veranstaltungen/teeabend-mit-christopher-finck-2026-08-25/03-gesprachsrunde-im-vereinsraum.webp"
   ],
   "galleryAlt": [
-    "Eindrücke von Teeabend mit Christopher Finck"
+    "Christopher Finck im Gespräch",
+    "Austausch mit Christopher Finck",
+    "Gesprächsrunde im Vereinsraum"
   ],
   "startTime": "17:00",
-  "venue": "Im Heidland 11B, 38518 Gifhorn"
+  "venue": "Im Heidland 11B, 38518 Gifhorn",
+  "galleryCaptions": [
+    "Der Gast spricht im Vereinsraum mit den Teilnehmenden.",
+    "Der Gast und ein Vereinsvertreter sprechen nach dem Vortrag.",
+    "Die Teilnehmenden verfolgen die gemeinsame Gesprächsrunde."
+  ]
 }

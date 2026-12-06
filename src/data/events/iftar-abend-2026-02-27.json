@@ -5,15 +5,21 @@
   "startDate": "2026-02-27",
   "category": "Kultur und Begegnung",
   "description": "KALEM lud zum gemeinsamen Fastenbrechen im Dorfgemeinschaftshaus Gamsen ein.",
-  "image": "images/vereinschronik/seite-28.webp",
-  "imageAlt": "Vereinschronik: Sharing Ramadan – interkultureller Iftar",
+  "image": "images/veranstaltungen/iftar-abend-2026-02-27/01-iftar-in-geselliger-runde.webp",
+  "imageAlt": "Iftar in geselliger Runde",
   "gallery": [
-    "images/vereinschronik/seite-29.webp",
-    "images/vereinschronik/seite-32.webp"
+    "images/veranstaltungen/iftar-abend-2026-02-27/01-iftar-in-geselliger-runde.webp",
+    "images/veranstaltungen/iftar-abend-2026-02-27/02-gemeinsam-am-tisch.webp",
+    "images/veranstaltungen/iftar-abend-2026-02-27/03-bearbeiten.webp",
+    "images/veranstaltungen/iftar-abend-2026-02-27/04-gesprache-bei-tee-und-essen.webp",
+    "images/veranstaltungen/iftar-abend-2026-02-27/05-austausch-am-tisch.webp"
   ],
   "galleryAlt": [
-    "Programm des Iftar-Abends am 27. Februar 2026",
-    "Eindrücke von Sharing Ramadan – interkultureller Iftar"
+    "Iftar in geselliger Runde",
+    "Gemeinsam am Tisch",
+    "BEARBEITEN",
+    "Gespräche bei Tee und Essen",
+    "Austausch am Tisch"
   ],
   "startTime": "17:30",
   "venue": "Dorfgemeinschaftshaus Gamsen, Köthnerstraße 2, 38518 Gifhorn",
@@ -28,5 +34,12 @@
     "19:30 Teepause und Kalligrafie",
     "19:40 Feedback",
     "19:50 Abschlussworte und Verabschiedung"
+  ],
+  "galleryCaptions": [
+    "Familien und Gäste teilen das Fastenbrechen im Saal.",
+    "Die Gäste verbringen den Abend miteinander.",
+    "Gäste sitzen bei einem gemeinsamen Essen zusammen.",
+    "Die Gäste sitzen gemeinsam an einer langen Tafel.",
+    "Bei Tee und Gebäck bleibt Zeit für Gespräche."
   ]
 }

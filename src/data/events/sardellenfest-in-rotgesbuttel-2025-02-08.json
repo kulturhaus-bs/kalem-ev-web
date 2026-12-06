@@ -8,10 +8,25 @@
   "image": "images/vereinschronik/seite-4.webp",
   "imageAlt": "Vereinschronik: Sardellenfest in Rötgesbüttel",
   "gallery": [
-    "images/vereinschronik/seite-5.webp"
+    "images/veranstaltungen/sardellenfest-sardellen-vorbereiten.png",
+    "images/veranstaltungen/sardellenfest-sardellen-in-der-pfanne.png",
+    "images/veranstaltungen/sardellenfest-sardellen-mit-salat.png",
+    "images/veranstaltungen/sardellenfest-gaeste-in-der-halle.png",
+    "images/veranstaltungen/sardellenfest-huepfburg.png"
   ],
   "galleryAlt": [
-    "Eindrücke von Sardellenfest in Rötgesbüttel"
+    "Sardellen werden vorbereitet",
+    "Sardellen in der Pfanne",
+    "Sardellen mit Salat",
+    "Gäste in der Festhalle",
+    "Hüpfburg auf dem Festplatz"
+  ],
+  "galleryCaptions": [
+    "Die Sardellen werden vor dem Braten in Mehl gewendet.",
+    "Die Sardellen braten in einer großen Pfanne im Freien.",
+    "Die gebratenen Sardellen werden mit frischem Salat serviert.",
+    "In der Halle sitzen die Gäste an gedeckten Tischen.",
+    "Auf dem Festplatz gibt es auch eine Hüpfburg für Kinder."
   ],
   "startTime": "13:00",
   "endTime": "20:00",

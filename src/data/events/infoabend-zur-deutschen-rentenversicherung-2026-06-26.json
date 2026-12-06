@@ -5,14 +5,29 @@
   "startDate": "2026-06-26",
   "category": "Bildung",
   "description": "Beim Infoabend mit Günter Wachholz war Zeit für Fragen und Gespräche bei Tee und Keksen.",
-  "image": "images/vereinschronik/seite-42.webp",
-  "imageAlt": "Vereinschronik: Infoabend zur Deutschen Rentenversicherung",
+  "image": "images/veranstaltungen/infoabend-zur-deutschen-rentenversicherung-2026-06-26/01-fragen-und-gesprache.webp",
+  "imageAlt": "Fragen und Gespräche",
   "gallery": [
-    "images/vereinschronik/seite-43.webp"
+    "images/veranstaltungen/infoabend-zur-deutschen-rentenversicherung-2026-06-26/01-fragen-und-gesprache.webp",
+    "images/veranstaltungen/infoabend-zur-deutschen-rentenversicherung-2026-06-26/02-gesprachsrunde-im-vereinshaus.webp",
+    "images/veranstaltungen/infoabend-zur-deutschen-rentenversicherung-2026-06-26/03-vortrag-im-saal.webp",
+    "images/veranstaltungen/infoabend-zur-deutschen-rentenversicherung-2026-06-26/04-fragen-an-den-referenten.webp",
+    "images/veranstaltungen/infoabend-zur-deutschen-rentenversicherung-2026-06-26/05-einblick-in-den-vortrag.webp"
   ],
   "galleryAlt": [
-    "Eindrücke von Infoabend zur Deutschen Rentenversicherung"
+    "Fragen und Gespräche",
+    "Gesprächsrunde im Vereinshaus",
+    "Vortrag im Saal",
+    "Fragen an den Referenten",
+    "Einblick in den Vortrag"
   ],
   "startTime": "17:00",
-  "venue": "Im Heidland 11B, 38518 Gifhorn"
+  "venue": "Im Heidland 11B, 38518 Gifhorn",
+  "galleryCaptions": [
+    "Die Gäste tauschen sich bei Getränken und Speisen aus.",
+    "Die Teilnehmenden sitzen gemeinsam am Tisch.",
+    "Die Gäste verfolgen den Vortrag von ihren Plätzen aus.",
+    "Der Referent steht für den Austausch bereit.",
+    "Der Referent spricht vor den Gästen im Vereinsraum."
+  ]
 }

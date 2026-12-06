@@ -5,7 +5,22 @@
   "startDate": "2026-11-17",
   "category": "Vereinsleben",
   "description": "Beim Kennenlernen mit Dominik Ruder ging es um mögliche Kooperationen.",
-  "image": "images/vereinschronik/seite-56.webp",
-  "imageAlt": "Vereinschronik: Austausch mit dem Kreisjugendring Gifhorn",
-  "startTime": "19:00"
+  "image": "images/veranstaltungen/austausch-mit-dem-kreisjugendring-gifhorn-2026-11-17/01-gemeinsam-aktiv-im-quartier.webp",
+  "imageAlt": "Gemeinsam aktiv im Quartier",
+  "startTime": "19:00",
+  "gallery": [
+    "images/veranstaltungen/austausch-mit-dem-kreisjugendring-gifhorn-2026-11-17/01-gemeinsam-aktiv-im-quartier.webp",
+    "images/veranstaltungen/austausch-mit-dem-kreisjugendring-gifhorn-2026-11-17/02-austausch-in-kleiner-runde.webp",
+    "images/veranstaltungen/austausch-mit-dem-kreisjugendring-gifhorn-2026-11-17/03-besuch-bei-kalem.webp"
+  ],
+  "galleryAlt": [
+    "Gemeinsam aktiv im Quartier",
+    "Austausch in kleiner Runde",
+    "Besuch bei KALEM"
+  ],
+  "galleryCaptions": [
+    "Ein Lastenrad des Kreisjugendrings steht für gemeinsame Aktionen bereit.",
+    "Die Gesprächsrunde sitzt an einer gemeinsamen Tafel.",
+    "Mitglieder und Gäste stehen gemeinsam vor dem Vereinshaus."
+  ]
 }
