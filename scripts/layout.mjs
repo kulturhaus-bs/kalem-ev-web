@@ -1,11 +1,20 @@
 import { images } from './assets.mjs';
+import { readFileSync } from 'node:fs';
 export const escape = value => String(value ?? '').replace(/[&<>"']/g,char => ({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 })[char]);
 export const link = (url,text,kind='') => '<a' + (kind ? ' class="' + kind + '"' : '') + ' href="' + escape(url) + '">' + escape(text) + '</a>';
-export const socialLinks = site => '<div class="social-links">'+[
+const socialProfiles = [
   ['instagram','Instagram · @kalem.ev'],['facebook','Facebook'],['whatsapp','WhatsApp-Kanal']
-].map(([key,label])=>'<a href="'+escape(site[key])+'"><img src="/media/'+key+'.svg" width="18" height="18" alt="">'+escape(label)+'</a>').join('')+'</div>';
+].map(([key,label])=>({
+  key,label,icon:readFileSync(new URL('../src/assets/social/'+key+'.svg',import.meta.url),'utf8')
+    .replace('role="img"','aria-hidden="true" focusable="false" width="20" height="20" fill="currentColor"')
+    .replace(/<title>[^<]*<\/title>/,'')
+}));
+export const socialLinks = site => '<div class="social-links">'+socialProfiles
+  .filter(({key})=>site[key])
+  .map(({key,label,icon})=>'<a class="social-'+key+'" href="'+escape(site[key])+'">'+icon+escape(label)+'</a>')
+  .join('')+'</div>';
 export const jsonLd = data => '<script type="application/ld+json">' + JSON.stringify(data).replaceAll('<','\\u003c') + '</script>';
 export function image(file,alt='',options={}) {
   if (!file) return '';

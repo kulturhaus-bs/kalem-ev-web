@@ -18,7 +18,7 @@ function installContent($,control,label) {
 
 async function* pages(directory, path = '') {
   for (const entry of await readdir(directory, {withFileTypes:true})) {
-    if (['admin', 'app'].includes(entry.name) && entry.isDirectory()) continue;
+    if (['admin', 'app', 'event-content'].includes(entry.name) && entry.isDirectory()) continue;
     const next = join(path, entry.name);
     if (entry.isDirectory()) yield* pages(join(directory, entry.name), next);
     else if (entry.name.endsWith('.html') && !entry.name.startsWith('google')) yield next;

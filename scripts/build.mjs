@@ -6,6 +6,7 @@ import { languages, localize, localizedPath, missing } from './languages.mjs';
 import { readFile as read, writeFile, readdir, mkdir, rm, copyFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
+import { load } from 'cheerio';
 import { berlinClock, calendar, eventUrl, sortEvents, classify, registrationOpen, validateEvents } from './events.mjs';
 import { buildAssets, checkAsset, images, copyFlyer } from './assets.mjs';
 import { layout, escape as e, link, image, contact, legal, socialLinks } from './layout.mjs';
@@ -140,10 +141,6 @@ page(archive,'Veranstaltungsarchiv','Vergangene Veranstaltungen von KALEM e.V. n
   {crumbs:eventCrumbs});
 for (const event of allEvents) {
   const url = eventUrl(event);
-  if(cmsPrimary && !event.directLink){
-    page(url,'Veranstaltungen','Veranstaltungen',lead('Veranstaltungen')+'<div data-legacy-detail="'+e(event.id)+'"></div>',{noindex:true});
-    continue;
-  }
   const eventPartners = partners.filter(p=>p.events?.includes(event.id));
   const open = registrationOpen(event,now);
   const upcomingEvent = classify(event,now)==='upcoming';
@@ -155,7 +152,9 @@ for (const event of allEvents) {
     await writeFile('dist'+url+'termin.ics',calendar(event,site.domain));
   }
   const flyer = await copyFlyer(event.flyer);
-  const album = (event.gallery??[]).map((file,i)=>({file,alt:event.galleryAlt?.[i],caption:event.galleryCaptions?.[i]}));
+  const album = (event.gallery??[])
+    .map((file,i)=>({file,alt:event.galleryAlt?.[i],caption:event.galleryCaptions?.[i]}))
+    .filter((photo,i,photos)=>photos.findIndex(other=>other.file===photo.file)===i);
   if(event.image&&event.albumCover!==false&&!album.some(photo=>photo.file===event.image))
     album.unshift({file:event.image,alt:event.imageAlt||event.title,caption:event.subtitle});
   const content = lead(event.title,event.subtitle)+body(prose(
@@ -167,7 +166,7 @@ for (const event of allEvents) {
     (event.program?.length?'<section data-event-extra><h2>Programm</h2><ul>'+event.program.map(item=>'<li>'+e(item)+'</li>').join('')+'</ul></section>':'')+
     (event.report?'<section data-event-extra><h2 id="bericht">Veranstaltungsbericht</h2>'+paragraphs(event.report.split(/\n\s*\n/))+'</section>':'')+
     (flyer?'<p data-event-extra>'+link(flyer,'Veranstaltungsflyer öffnen')+'</p>':'')+actions+
-    (event.flyerImage?'<div class="event-flyer" data-gallery><a data-photo href="'+images.get(event.flyerImage).variants.at(-1).url+'">'+
+    (event.flyerImage?'<div class="event-flyer" data-event-extra data-gallery><a data-photo href="'+images.get(event.flyerImage).variants.at(-1).url+'">'+
       image(event.flyerImage,event.subtitle??event.title,{sizes:'(max-width: 600px) 100vw, 34rem'})+'</a></div>':'')+
     (event.calendar&&upcomingEvent?'<p>'+link(url+'termin.ics','Kalenderdatei herunterladen')+'</p>':'')+
     (event.contact?'<section data-event-extra><h2>Kontakt</h2>'+contact(site)+'</section>':'')+
@@ -187,6 +186,7 @@ for (const event of allEvents) {
     location:{'@type':'Place',name:event.venue,address:event.address},
     ...(event.organizer?{organizer:{'@type':'Organization',name:event.organizer}}:{}) }] : [];
   page(url,event.seoTitle??event.title,description(event.seoDescription??event.description),content,{crumbs:event.directLink ? [] : eventCrumbs,noindex:Boolean(event.directLink),schema,image:event.image});
+  if(!event.directLink)pages.at(-1).legacyEventId=event.id;
 }
 const galleryItems = [...projects.filter(p=>p.images.length),...past.filter(event=>event.gallery?.length||event.report).map(event=>({year:event.startDate.slice(0,4),category:event.category}))];
 page('/blog-galerie/','Vereinsleben und Galerie','Berichte und Fotoalben von Projekten und Veranstaltungen des KALEM e.V.',
@@ -239,7 +239,19 @@ for (const item of pages) {
  for (const lang of locales) {
   const file = 'dist' + localizedPath(item.path,lang) + (item.path.endsWith('/')?'index.html':'');
   await mkdir(dirname(file),{recursive:true});
-  await writeFile(file,localize(html,item,lang,paths,site.domain));
+  const localized=localize(html,item,lang,paths,site.domain);
+  if(item.legacyEventId){
+   const $=load(localized);
+   const assets=$('main [data-event-extra], main [data-event-album]').toArray().map(node=>$.html(node)).join('');
+   const fragment='dist/event-content/'+lang+'/'+item.legacyEventId+'.json';
+   await mkdir(dirname(fragment),{recursive:true});
+   await writeFile(fragment,JSON.stringify({html:assets}));
+  }
+  if(cmsPrimary&&item.legacyEventId){
+   const shell={...item,title:'Veranstaltungen',description:'Veranstaltungen',image:undefined,schema:[],noindex:true,
+    content:lead('Veranstaltungen')+'<div data-legacy-detail="'+e(item.legacyEventId)+'"></div>'};
+   await writeFile(file,localize(layout(site,shell,year,styleRevision),shell,lang,paths,site.domain));
+  }else await writeFile(file,localized);
  }
 }
 if (missing.size) {
@@ -247,9 +259,8 @@ if (missing.size) {
   throw Error('Übersetzungen ergänzen: dist/missing-translations.json');
 }
 await Promise.all([
-  ...['instagram','facebook','whatsapp'].map(icon=>copyFile('src/assets/social/'+icon+'.svg','dist/media/'+icon+'.svg')),
   writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
-    pages.filter(page=>!page.noindex).flatMap(page=>locales.map(lang=>'<url><loc>'+site.domain+localizedPath(page.path,lang)+'</loc></url>')).join('')+'</urlset>\n'),
+    pages.filter(page=>!page.noindex&&!(cmsPrimary&&page.legacyEventId)).flatMap(page=>locales.map(lang=>'<url><loc>'+site.domain+localizedPath(page.path,lang)+'</loc></url>')).join('')+'</urlset>\n'),
   writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+site.domain+'/sitemap.xml\n'),
   writeFile('dist/.nojekyll',''),writeFile('dist/CNAME',new URL(site.domain).hostname+'\n'),
   writeFile('dist/site.webmanifest',JSON.stringify({name:site.name,short_name:'KALEM',lang:site.lang,start_url:'/',

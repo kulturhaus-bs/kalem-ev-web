@@ -1,4 +1,4 @@
-import {db,el,result,past,renderEvent} from './shared.mjs';
+import {db,el,result,past,renderEvent,isImportedPhoto} from './shared.mjs';
 import {fallbackPhoto} from './event-photos.mjs';
 import {calendar} from '../../scripts/events.mjs';
 import './public-projects.mjs';
@@ -20,12 +20,13 @@ const originalMessages=[...root?.querySelectorAll(':scope > p:not([class]), :sco
 let lastDetail;
 let lastList;
 let loading=false;
-async function loadLegacyDetails(path){
- if(!path)return;
+async function loadLegacyDetails(id){
+ if(!id||!Object.hasOwn(LEGACY_EVENT_PATHS,id))return;
  try{
-  const response=await fetch(path);
+  const response=await fetch('/event-content/'+lang+'/'+encodeURIComponent(id)+'.json');
   if(!response.ok)return;
-  const page=new DOMParser().parseFromString(await response.text(),'text/html');
+  const {html}=await response.json();
+  const page=new DOMParser().parseFromString(html,'text/html');
   const extras=[...page.querySelectorAll('[data-event-extra]')];
   const photos=[...page.querySelectorAll('[data-event-album] [data-gallery] > figure')];
   return {extras,photos};
@@ -47,8 +48,6 @@ async function load(){
   document.querySelector('[rel="canonical"]').href=location.origin+base+'?event='+encodeURIComponent(event.slug);
   if(slug)for(const a of document.querySelectorAll('.language-picker a'))a.search=new URLSearchParams({event:slug});
   const actions=el('div',null,{class:'actions'});
-  const legacyPath=LEGACY_EVENT_PATHS[event.legacy_id];
-  const legacyUrl=legacyPath?scope+(lang==='de'?'':'/'+lang)+legacyPath:null;
   if(event.status==='published'&&!past(event)){
    const file=calendar({
     id:event.id,slug:event.slug,title:event.title,description:event.description||event.summary||'',
@@ -66,7 +65,7 @@ async function load(){
    actions.append(download);
   }
   actions.append(el('a',word('Alle Veranstaltungen','All events','Tüm etkinlikler'),{href:base}));
-  const legacy=legacyId?null:await loadLegacyDetails(legacyUrl);
+  const legacy=await loadLegacyDetails(event.legacy_id||legacyId);
   await renderEvent(box,event,event.event_media,lang,{actions,legacy});
   box.querySelector('h2').replaceWith(el('h1',event.title));
   main.replaceChildren(box);
@@ -91,8 +90,9 @@ async function load(){
   const body=el('div');const h=el('h3');h.append(el('a',r.title,{href:base+'?event='+encodeURIComponent(r.slug)}));
   const date=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}).format(new Date(r.start_date+'T12:00:00Z'));
   body.append(el('time',date,{datetime:r.start_date,class:'eyebrow'}),h,el('p',r.summary));const coverLink=el("a",null,{class:"event-card-cover",href:h.firstChild.href,"aria-hidden":"true",tabindex:"-1"});coverLink.append(picture);card.append(coverLink,body);
-  const media=r.event_media||[];
-  const photo=media.find(m=>m.kind==='cover')||(!Object.hasOwn(EVENT_COVERS,r.legacy_id)&&media.filter(m=>m.kind==='gallery').sort((a,b)=>a.position-b.position)[0]);
+  const hasStaticCover=Object.hasOwn(EVENT_COVERS,r.legacy_id);
+  const media=(r.event_media||[]).filter(item=>!hasStaticCover||!isImportedPhoto(item));
+  const photo=media.find(m=>m.kind==='cover')||(!hasStaticCover&&media.filter(m=>m.kind==='gallery').sort((a,b)=>a.position-b.position)[0]);
   if(photo)pendingPhotos.set(photo.path,{picture,photo});
   const sibling=[...target.querySelectorAll(':scope > [data-item]')].find(x=>ended?x.dataset.date<r.start_date:x.dataset.date>r.start_date);
   target.insertBefore(card,sibling||null);

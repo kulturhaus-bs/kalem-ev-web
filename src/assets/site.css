@@ -140,7 +140,10 @@ dialog .actions { justify-content: space-between; margin-block: .5rem; }
 .site-footer .copyright { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #60877a; font-size: var(--small); }
 .social-links { display: flex; flex-wrap: wrap; gap: .35rem .85rem; margin-block: .7rem; }
 .social-links a { display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; }
-.social-links img { flex: none; }
+.social-links svg { display: block; flex: none; }
+.social-instagram svg { color: #b51a64; }
+.social-facebook svg { color: #0866ff; }
+.social-whatsapp svg { color: #16834a; }
 @media (min-width: 42rem) {
   .grid, .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filters label { width: auto; flex: 1 1 8rem; }
