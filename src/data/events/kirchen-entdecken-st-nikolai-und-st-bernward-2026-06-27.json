@@ -5,13 +5,28 @@
   "startDate": "2026-06-27",
   "category": "Kultur und Begegnung",
   "description": "Die Führung mit Helmut Pohlabeln begann am Brunnen vor dem Rathaus und führte in die beiden Gifhorner Kirchen.",
-  "image": "images/vereinschronik/seite-44.webp",
-  "imageAlt": "Vereinschronik: Kirchen entdecken: St. Nikolai und St. Bernward",
+  "image": "images/veranstaltungen/kirchen-entdecken-st-nikolai-und-st-bernward-2026-06-27/01-unterwegs-zwischen-den-kirchen.webp",
+  "imageAlt": "Unterwegs zwischen den Kirchen",
   "gallery": [
-    "images/vereinschronik/seite-45.webp"
+    "images/veranstaltungen/kirchen-entdecken-st-nikolai-und-st-bernward-2026-06-27/01-unterwegs-zwischen-den-kirchen.webp",
+    "images/veranstaltungen/kirchen-entdecken-st-nikolai-und-st-bernward-2026-06-27/02-blick-in-den-kirchenraum.webp",
+    "images/veranstaltungen/kirchen-entdecken-st-nikolai-und-st-bernward-2026-06-27/03-gruppenbild-vor-der-kirche.webp",
+    "images/veranstaltungen/kirchen-entdecken-st-nikolai-und-st-bernward-2026-06-27/04-einblicke-in-die-kirche.webp",
+    "images/veranstaltungen/kirchen-entdecken-st-nikolai-und-st-bernward-2026-06-27/05-die-gruppe-vor-st-nikolai.webp"
   ],
   "galleryAlt": [
-    "Eindrücke von Kirchen entdecken: St. Nikolai und St. Bernward"
+    "Unterwegs zwischen den Kirchen",
+    "Blick in den Kirchenraum",
+    "Gruppenbild vor der Kirche",
+    "Einblicke in die Kirche",
+    "Die Gruppe vor St. Nikolai"
   ],
-  "startTime": "09:30"
+  "startTime": "09:30",
+  "galleryCaptions": [
+    "Die Gruppe folgt der Führung durch Gifhorn.",
+    "Der Innenraum zeigt die historische Ausstattung der Kirche.",
+    "Die Teilnehmenden stehen nach der Führung zusammen.",
+    "Die Gruppe hört den Erläuterungen im Kirchenraum zu.",
+    "Besucherinnen und Besucher versammeln sich vor der Kirche."
+  ]
 }

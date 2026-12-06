@@ -5,15 +5,39 @@
   "startDate": "2026-08-16",
   "category": "Freizeit",
   "description": "Auf dem Gelände des Kinderschutzbundes Gifhorn gab es unter anderem Sackhüpfen, Eierlauf, Ringwurf und Torwandschießen für Familien.",
-  "image": "images/vereinschronik/seite-49.webp",
-  "imageAlt": "Vereinschronik: Lustige Sommerolympiade",
+  "image": "images/veranstaltungen/lustige-sommerolympiade-2026-08-16/01-die-weltkarte-entdecken.webp",
+  "imageAlt": "Die Weltkarte entdecken",
   "gallery": [
-    "images/vereinschronik/seite-50.webp"
+    "images/veranstaltungen/lustige-sommerolympiade-2026-08-16/01-die-weltkarte-entdecken.webp",
+    "images/veranstaltungen/lustige-sommerolympiade-2026-08-16/02-pause-im-schatten.webp",
+    "images/veranstaltungen/lustige-sommerolympiade-2026-08-16/03-kinder-am-weltkartenspiel.webp",
+    "images/veranstaltungen/lustige-sommerolympiade-2026-08-16/04-weltkarte-beim-mitmachangebot.webp",
+    "images/veranstaltungen/lustige-sommerolympiade-2026-08-16/05-orte-auf-der-weltkarte.webp",
+    "images/veranstaltungen/lustige-sommerolympiade-2026-08-16/06-mitmachkarten-fur-kinder.webp",
+    "images/veranstaltungen/lustige-sommerolympiade-2026-08-16/07-ankundigung-der-sommerolympiade.webp",
+    "images/veranstaltungen/lustige-sommerolympiade-2026-08-16/08-ideen-fur-die-spiele.webp"
   ],
   "galleryAlt": [
-    "Eindrücke von Lustige Sommerolympiade"
+    "Die Weltkarte entdecken",
+    "Pause im Schatten",
+    "Kinder am Weltkartenspiel",
+    "Weltkarte beim Mitmachangebot",
+    "Orte auf der Weltkarte",
+    "Mitmachkarten für Kinder",
+    "Ankündigung der Sommerolympiade",
+    "Ideen für die Spiele"
   ],
   "startTime": "13:00",
   "endTime": "17:00",
-  "venue": "Winkeler Straße 2a, 38518 Gifhorn"
+  "venue": "Winkeler Straße 2a, 38518 Gifhorn",
+  "galleryCaptions": [
+    "Kinder markieren gemeinsam Orte auf der großen Weltkarte.",
+    "Familie und Kinder entspannen nach den Spielen.",
+    "Die Kinder entdecken Länder und Flaggen an der Karte.",
+    "Die Weltkarte lädt zum Entdecken und Mitmachen ein.",
+    "Markierungen zeigen die Herkunft der Teilnehmenden.",
+    "Die Karten begleiten die Aufgaben der Sommerolympiade.",
+    "Das Plakat informiert über Spiele und Mitmachangebote.",
+    "Notizen halten Vorschläge für die Sommerolympiade fest."
+  ]
 }

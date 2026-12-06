@@ -5,13 +5,22 @@
   "startDate": "2026-07-04",
   "category": "Kultur und Begegnung",
   "description": "Der zweite Termin der Reihe „Gemeinsam Kirchen entdecken“ begann am Dorfplatz.",
-  "image": "images/vereinschronik/seite-44.webp",
-  "imageAlt": "Vereinschronik: Besuch der russisch-orthodoxen Kirche",
+  "image": "images/veranstaltungen/besuch-der-russisch-orthodoxen-kirche-2026-07-04/01-besuch-der-holzkirche.webp",
+  "imageAlt": "Besuch der Holzkirche",
   "gallery": [
-    "images/vereinschronik/seite-46.webp"
+    "images/veranstaltungen/besuch-der-russisch-orthodoxen-kirche-2026-07-04/01-besuch-der-holzkirche.webp",
+    "images/veranstaltungen/besuch-der-russisch-orthodoxen-kirche-2026-07-04/02-die-kirche-im-grunen.webp",
+    "images/veranstaltungen/besuch-der-russisch-orthodoxen-kirche-2026-07-04/03-ikonen-und-kirchenraum.webp"
   ],
   "galleryAlt": [
-    "Eindrücke von Besuch der russisch-orthodoxen Kirche"
+    "Besuch der Holzkirche",
+    "Die Kirche im Grünen",
+    "Ikonen und Kirchenraum"
   ],
-  "startTime": "11:00"
+  "startTime": "11:00",
+  "galleryCaptions": [
+    "Die Gruppe steht vor der russisch-orthodoxen Holzkirche.",
+    "Der Weg führt durch die Anlage zur Kirche.",
+    "Besucher betrachten die Ikonen im Innenraum."
+  ]
 }

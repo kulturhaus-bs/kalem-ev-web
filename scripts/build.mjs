@@ -1,5 +1,6 @@
 import { membership, donations } from './membership.mjs';
 import { buildPortal } from './portal-build.mjs';
+import { buildEventCovers } from './event-covers.mjs';
 import { fallbackPhoto, photoFiles } from '../src/portal/event-photos.mjs';
 import { languages, localize, localizedPath, missing } from './languages.mjs';
 import { readFile as read, writeFile, readdir, mkdir, rm, copyFile } from 'node:fs/promises';
@@ -7,7 +8,7 @@ import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { berlinClock, calendar, eventUrl, sortEvents, classify, registrationOpen, validateEvents } from './events.mjs';
 import { buildAssets, checkAsset, images, copyFlyer } from './assets.mjs';
-import { layout, escape as e, link, image, contact, legal } from './layout.mjs';
+import { layout, escape as e, link, image, contact, legal, socialLinks } from './layout.mjs';
 
 const data = async file => JSON.parse(await read('src/data/' + file + '.json','utf8'));
 const [siteStyles,appStyles]=await Promise.all(['site','visitor'].map(file=>read('src/assets/'+file+'.css')));
@@ -26,9 +27,10 @@ const donationSettings = await data('donations');
 const projectUrl = p => '/projekte/' + p.slug + '/';
 const buildingPhoto = 'images/vereinsgebaeude.webp';
 const allImages = ['images/logo.png',buildingPhoto,about.hero.image,...photoFiles,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
-  ...activities.map(a=>a.image),...allEvents.flatMap(event=>[event.image,...(event.gallery??[])])];
+  ...activities.map(a=>a.image),...allEvents.flatMap(event=>[event.image,event.flyerImage,...(event.gallery??[])])];
 await rm('dist',{recursive:true,force:true});
 await buildAssets(allImages);
+const eventCovers=await buildEventCovers(allEvents.filter(event=>!event.directLink));
 await copyFile('googlef89358da9d166450.html','dist/googlef89358da9d166450.html');
 await mkdir('dist/downloads',{recursive:true});
 await copyFile('src/downloads/mitgliedsantrag-kalem.docx','dist/downloads/mitgliedsantrag-kalem.docx');
@@ -53,7 +55,8 @@ const eventDates = event => date(event.startDate)+(event.startTime?' · '+event.
 const filterAttributes = (year,category) => ' data-item data-year="'+e(year)+'" data-category="'+e(category)+'"';
 function eventCard(event) {
   return '<article class="event-row" data-legacy="'+e(event.id)+'" data-date="'+e(event.startDate)+'"'+filterAttributes(event.startDate.slice(0,4),event.category)+'>'+
-    image(event.image||event.gallery?.[0]||fallbackPhoto(event.category),event.image?event.imageAlt??'':'',{sizes:'(max-width: 700px) 100vw, 33vw'})+'<div><p class="eyebrow"><time datetime="'+event.startDate+'">'+date(event.startDate)+'</time> · '+e(event.category)+'</p>'+
+    '<a class="event-card-cover" href="'+e(eventUrl(event))+'" aria-hidden="true" tabindex="-1">'+
+    image(event.id,'',{sizes:'(max-width: 600px) 100vw, 33vw'})+'</a><div><p class="eyebrow"><time datetime="'+event.startDate+'">'+date(event.startDate)+'</time> · '+e(event.category)+'</p>'+
     '<h3>'+link(eventUrl(event),event.title)+'</h3>'+paragraphs([eventState(event),event.venue,event.description].filter(Boolean))+'</div>'+
     (registrationOpen(event,now)?button(eventUrl(event)+'#anmeldung','Zur Anmeldung'):'')+'</article>';
 }
@@ -87,7 +90,7 @@ const activityCard = a => '<article class="tile">'+image(a.image,a.imageAlt??'')
     ['Teilnahme',a.requirements],['Kosten',a.fee],['Ansprechperson',a.contactPerson],['Status',a.status]].map(([k,v])=>meta(k,v)).join('')+'</dl>'+
   (a.registrationUrl?link(a.registrationUrl,'Zur Anmeldung'):'')+(a.contactUrl?link(a.contactUrl,'Kontakt zum Angebot'):'')+'</article>';
 const org = {'@context':'https://schema.org','@type':'Organization','@id':site.domain+'/#verein',name:site.name,url:site.domain,
-  logo:site.domain+images.get('images/logo.png').variants.at(-1).url,email:site.email,telephone:site.phoneUrl,sameAs:[site.instagram,site.whatsapp]};
+  logo:site.domain+images.get('images/logo.png').variants.at(-1).url,email:site.email,telephone:site.phoneUrl,sameAs:[site.instagram,site.facebook,site.whatsapp]};
 const featured = [...upcoming.filter(a=>a.featured),...upcoming.filter(a=>!a.featured)].slice(0,3).sort((a,b)=>upcoming.indexOf(a)-upcoming.indexOf(b));
 const recent = [...past.filter(event=>event.report).slice(0,2).map(eventCard),...projects.slice(0,3).map(projectCard)].slice(0,3);
 page('/','KALEM e.V. – Kulturverein in Gifhorn','KALEM e.V. fördert Bildung, Integration und kulturellen Austausch in Gifhorn. Entdecken Sie unsere Aktivitäten, Projekte und Veranstaltungen.',
@@ -153,7 +156,7 @@ for (const event of allEvents) {
   }
   const flyer = await copyFlyer(event.flyer);
   const album = (event.gallery??[]).map((file,i)=>({file,alt:event.galleryAlt?.[i],caption:event.galleryCaptions?.[i]}));
-  if(event.image&&!album.some(photo=>photo.file===event.image))
+  if(event.image&&event.albumCover!==false&&!album.some(photo=>photo.file===event.image))
     album.unshift({file:event.image,alt:event.imageAlt||event.title,caption:event.subtitle});
   const content = lead(event.title,event.subtitle)+body(prose(
     (eventState(event)?'<p class="notice">'+e(eventState(event))+'</p>':'')+paragraphs(event.description.split(/\n\s*\n/))+
@@ -164,6 +167,8 @@ for (const event of allEvents) {
     (event.program?.length?'<section data-event-extra><h2>Programm</h2><ul>'+event.program.map(item=>'<li>'+e(item)+'</li>').join('')+'</ul></section>':'')+
     (event.report?'<section data-event-extra><h2 id="bericht">Veranstaltungsbericht</h2>'+paragraphs(event.report.split(/\n\s*\n/))+'</section>':'')+
     (flyer?'<p data-event-extra>'+link(flyer,'Veranstaltungsflyer öffnen')+'</p>':'')+actions+
+    (event.flyerImage?'<div class="event-flyer" data-gallery><a data-photo href="'+images.get(event.flyerImage).variants.at(-1).url+'">'+
+      image(event.flyerImage,event.subtitle??event.title,{sizes:'(max-width: 600px) 100vw, 34rem'})+'</a></div>':'')+
     (event.calendar&&upcomingEvent?'<p>'+link(url+'termin.ics','Kalenderdatei herunterladen')+'</p>':'')+
     (event.contact?'<section data-event-extra><h2>Kontakt</h2>'+contact(site)+'</section>':'')+
     (event.website?'<p data-event-extra>'+link(event.website,'Weitere Informationen')+'</p>':'')+
@@ -213,7 +218,7 @@ page('/mitmachen/','Mitmachen','Mitglied werden, ehrenamtlich mitarbeiten oder m
     '<h2>Verein unterstützen</h2><p>Für Kooperationen oder Unterstützung bei einer Veranstaltung sprechen Sie uns gerne an.</p>'+button('/kontakt/','Kontakt aufnehmen')+' · '+link('/spenden/','Für KALEM e.V. spenden'))));
 page('/kontakt/','Kontakt','Adresse, Telefon, E-Mail und Anfahrt zu KALEM e.V. in Gifhorn.',
   lead('Kontakt','Wir freuen uns auf Ihre Nachricht.')+section('So erreichen Sie uns','<div class="actions"><figure>'+image(buildingPhoto,'Straßenansicht des Vereinsgebäudes von KALEM e.V. in Gifhorn',{sizes:'120px'})+'</figure><div>'+contact(site)+
-    '<p>'+link(site.instagram,'Instagram · @kalem.ev')+' · '+link(site.whatsapp,'WhatsApp-Kanal von KALEM')+'</p>'+button(site.directions,'Route bei Google Maps planen')+'</div></div>'));
+    socialLinks(site)+button(site.directions,'Route bei Google Maps planen')+'</div></div>'));
 for (const [path,title] of legal) {
   const key = path.slice(1,-1);
   let html = await read('src/content/'+key+'.html','utf8');
@@ -242,6 +247,7 @@ if (missing.size) {
   throw Error('Übersetzungen ergänzen: dist/missing-translations.json');
 }
 await Promise.all([
+  ...['instagram','facebook','whatsapp'].map(icon=>copyFile('src/assets/social/'+icon+'.svg','dist/media/'+icon+'.svg')),
   writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
     pages.filter(page=>!page.noindex).flatMap(page=>locales.map(lang=>'<url><loc>'+site.domain+localizedPath(page.path,lang)+'</loc></url>')).join('')+'</urlset>\n'),
   writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+site.domain+'/sitemap.xml\n'),
@@ -254,5 +260,5 @@ await Promise.all([
 console.log(pages.length*locales.length+' HTML-Seiten erzeugt.');
 await buildPortal(images.get('images/logo.png').variants[0],
   Object.fromEntries(allEvents.filter(event=>!event.directLink).map(event=>[event.id,eventUrl(event)])),
-  [...new Set(projects.flatMap(project=>project.images))]);
+  [...new Set(projects.flatMap(project=>project.images))],eventCovers);
 await import('./visitor-site.mjs');

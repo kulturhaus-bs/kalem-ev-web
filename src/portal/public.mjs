@@ -85,14 +85,14 @@ async function load(){
  for(const r of rows){
   const ended=r.status==='archived'||past(r);
   if((archive&&!ended)||(home&&ended))continue;
-  const picture=originalPhotos.get(r.legacy_id)?.cloneNode()||el('img',null,{src:EVENT_PHOTOS[fallbackPhoto(r.category)],alt:'',loading:'lazy'});
+  const picture=originalPhotos.get(r.legacy_id)?.cloneNode()||el('img',null,{src:(Object.hasOwn(EVENT_COVERS,r.legacy_id)?EVENT_COVERS[r.legacy_id]:EVENT_PHOTOS[fallbackPhoto(r.category)]),alt:'',loading:'lazy'});
   const target=home|| (archive?root:(ended?sections[sections.length-1]:sections[0]));
   const card=el('article',null,{class:'event-row','data-live-event':'','data-item':'','data-year':r.start_date.slice(0,4),'data-category':r.category,'data-date':r.start_date});
   const body=el('div');const h=el('h3');h.append(el('a',r.title,{href:base+'?event='+encodeURIComponent(r.slug)}));
   const date=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}).format(new Date(r.start_date+'T12:00:00Z'));
-  body.append(el('time',date,{datetime:r.start_date,class:'eyebrow'}),h,el('p',r.summary));card.append(picture,body);
+  body.append(el('time',date,{datetime:r.start_date,class:'eyebrow'}),h,el('p',r.summary));const coverLink=el("a",null,{class:"event-card-cover",href:h.firstChild.href,"aria-hidden":"true",tabindex:"-1"});coverLink.append(picture);card.append(coverLink,body);
   const media=r.event_media||[];
-  const photo=media.find(m=>m.kind==='cover')||media.filter(m=>m.kind==='gallery').sort((a,b)=>a.position-b.position)[0];
+  const photo=media.find(m=>m.kind==='cover')||(!Object.hasOwn(EVENT_COVERS,r.legacy_id)&&media.filter(m=>m.kind==='gallery').sort((a,b)=>a.position-b.position)[0]);
   if(photo)pendingPhotos.set(photo.path,{picture,photo});
   const sibling=[...target.querySelectorAll(':scope > [data-item]')].find(x=>ended?x.dataset.date<r.start_date:x.dataset.date>r.start_date);
   target.insertBefore(card,sibling||null);

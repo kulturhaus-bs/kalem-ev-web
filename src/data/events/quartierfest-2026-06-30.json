@@ -5,6 +5,15 @@
   "startDate": "2026-06-30",
   "category": "Freizeit",
   "description": "Die Fotodokumentation zeigt Begegnungen und Stände beim Quartierfest.",
-  "image": "images/vereinschronik/seite-47.webp",
-  "imageAlt": "Vereinschronik: Quartierfest"
+  "image": "images/veranstaltungen/quartierfest-2026-06-30/01-begegnungen-beim-quartierfest.webp",
+  "imageAlt": "Begegnungen beim Quartierfest",
+  "gallery": [
+    "images/veranstaltungen/quartierfest-2026-06-30/01-begegnungen-beim-quartierfest.webp"
+  ],
+  "galleryAlt": [
+    "Begegnungen beim Quartierfest"
+  ],
+  "galleryCaptions": [
+    "Familien und Nachbarn kommen auf dem Festgelände zusammen."
+  ]
 }

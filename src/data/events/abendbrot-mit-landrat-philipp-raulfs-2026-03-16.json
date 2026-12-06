@@ -5,7 +5,22 @@
   "startDate": "2026-03-16",
   "category": "Vereinsleben",
   "description": "Beim gemeinsamen Abendbrot war Landrat Philipp Raulfs zu Gast.",
-  "image": "images/vereinschronik/seite-41.webp",
-  "imageAlt": "Vereinschronik: Abendbrot mit Landrat Philipp Raulfs",
-  "startTime": "18:00"
+  "image": "images/veranstaltungen/abendbrot-mit-landrat-philipp-raulfs-2026-03-16/01-abendbrot-und-austausch.webp",
+  "imageAlt": "Abendbrot und Austausch",
+  "startTime": "18:00",
+  "gallery": [
+    "images/veranstaltungen/abendbrot-mit-landrat-philipp-raulfs-2026-03-16/01-abendbrot-und-austausch.webp",
+    "images/veranstaltungen/abendbrot-mit-landrat-philipp-raulfs-2026-03-16/02-gesprachsrunde-mit-gasten.webp",
+    "images/veranstaltungen/abendbrot-mit-landrat-philipp-raulfs-2026-03-16/03-ein-personlicher-austausch.webp"
+  ],
+  "galleryAlt": [
+    "Abendbrot und Austausch",
+    "Gesprächsrunde mit Gästen",
+    "Ein persönlicher Austausch"
+  ],
+  "galleryCaptions": [
+    "Gebäck und Tee stehen für das gemeinsame Gespräch bereit.",
+    "Die Runde tauscht sich am Tisch aus.",
+    "Zwei Gäste betrachten gemeinsam ein Gerät."
+  ]
 }

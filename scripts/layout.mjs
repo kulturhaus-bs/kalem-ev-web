@@ -3,6 +3,9 @@ export const escape = value => String(value ?? '').replace(/[&<>"']/g,char => ({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 })[char]);
 export const link = (url,text,kind='') => '<a' + (kind ? ' class="' + kind + '"' : '') + ' href="' + escape(url) + '">' + escape(text) + '</a>';
+export const socialLinks = site => '<div class="social-links">'+[
+  ['instagram','Instagram · @kalem.ev'],['facebook','Facebook'],['whatsapp','WhatsApp-Kanal']
+].map(([key,label])=>'<a href="'+escape(site[key])+'"><img src="/media/'+key+'.svg" width="18" height="18" alt="">'+escape(label)+'</a>').join('')+'</div>';
 export const jsonLd = data => '<script type="application/ld+json">' + JSON.stringify(data).replaceAll('<','\\u003c') + '</script>';
 export function image(file,alt='',options={}) {
   if (!file) return '';
@@ -45,5 +48,5 @@ export function layout(site,page,year,styleRevision) {
     '<footer class="site-footer"><div class="shell footer-grid"><div><a class="brand" href="/" aria-label="Startseite">'+image('images/logo.png','KALEM e.V.',{sizes:'180px'})+
     '</a><p>Bildung und kulturelle Begegnung in Gifhorn.</p></div><nav aria-label="Weitere Seiten"><ul>'+
     nav([['/mitgliedsantrag/','Mitgliedsantrag'],['/spenden/','Spenden'],['/projekte/','Projekte'],['/partner/','Kooperationspartner'],['/veranstaltungen/archiv/','Veranstaltungsarchiv'],...legal])+
-    '</ul></nav><div>'+contact(site)+link(site.instagram,'Instagram · @kalem.ev')+'<br>'+link(site.whatsapp,'WhatsApp-Kanal')+'</div></div><div class="shell copyright">© '+year+' KALEM e.V.</div></footer></body></html>';
+    '</ul></nav><div>'+contact(site)+socialLinks(site)+'</div></div><div class="shell copyright">© '+year+' KALEM e.V.</div></footer></body></html>';
 }
