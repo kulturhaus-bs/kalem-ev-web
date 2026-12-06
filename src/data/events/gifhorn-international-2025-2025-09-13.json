@@ -5,33 +5,24 @@
   "startDate": "2025-09-13",
   "category": "Kultur und Begegnung",
   "description": "Beim zehnten Kulturfest der Gifhorner Zuwanderer gab es Musik, Tanz, Speisen und Informationsstände.",
-  "image": "images/veranstaltungen/gifhorn-international-2025-2025-09-13/01-kalem-beim-kulturfest.webp",
-  "imageAlt": "KALEM beim Kulturfest",
+  "image": "images/veranstaltungen/gifhorn-international-2025-2025-09-13/03-stande-in-der-fu-gangerzone.webp",
+  "imageAlt": "Stände in der Fußgängerzone",
   "gallery": [
-    "images/veranstaltungen/gifhorn-international-2025-2025-09-13/01-kalem-beim-kulturfest.webp",
-    "images/veranstaltungen/gifhorn-international-2025-2025-09-13/02-begegnungen-beim-kulturfest.webp",
     "images/veranstaltungen/gifhorn-international-2025-2025-09-13/03-stande-in-der-fu-gangerzone.webp",
-    "images/veranstaltungen/gifhorn-international-2025-2025-09-13/04-tanz-auf-der-buhne.webp",
-    "images/veranstaltungen/gifhorn-international-2025-2025-09-13/05-austausch-mit-gasten.webp",
-    "images/veranstaltungen/gifhorn-international-2025-2025-09-13/06-musik-auf-der-buhne.webp"
+    "images/veranstaltungen/gifhorn-international-2025-2025-09-13/01-kalem-beim-kulturfest.webp",
+    "images/veranstaltungen/gifhorn-international-2025-2025-09-13/02-begegnungen-beim-kulturfest.webp"
   ],
   "galleryAlt": [
-    "KALEM beim Kulturfest",
-    "Begegnungen beim Kulturfest",
     "Stände in der Fußgängerzone",
-    "Tanz auf der Bühne",
-    "Austausch mit Gästen",
-    "Musik auf der Bühne"
+    "KALEM beim Kulturfest",
+    "Begegnungen beim Kulturfest"
   ],
   "startTime": "10:00",
   "endTime": "17:00",
   "venue": "Fußgängerzone Gifhorn",
   "galleryCaptions": [
-    "Das KALEM-Team steht mit dem Vereinsbanner in der Gifhorner Fußgängerzone.",
-    "Besucher und Gäste kommen am KALEM-Stand ins Gespräch.",
     "Vereine und Initiativen präsentieren ihre Angebote.",
-    "Tänzerinnen und Tänzer zeigen traditionelle Kostüme.",
-    "Zwei Gesprächspartner begegnen sich während des Festes.",
-    "Eine Band sorgt für Live-Musik beim Kulturfest."
+    "Das KALEM-Team steht mit dem Vereinsbanner in der Gifhorner Fußgängerzone.",
+    "Besucher und Gäste kommen am KALEM-Stand ins Gespräch."
   ]
 }

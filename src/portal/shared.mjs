@@ -20,6 +20,9 @@ export function past(row,now=berlinNow()){return (row.end_date||row.start_date)+
 export function safeUrl(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}}
 const mediaBucket=()=>db.storage.from('event-media');
 
+// The original import used a hash without hyphens; editor uploads use UUIDs.
+export const isImportedPhoto = item => /\/(?:cover|gallery)\/[a-f0-9]{32}\.webp$/i.test(item.path);
+
 async function mediaUrl(path){
  const {signedUrl}=await result(mediaBucket().createSignedUrl(path,60));
  return signedUrl;
@@ -69,7 +72,10 @@ export async function renderEvent(root,row,media=[],lang='de',{actions,legacy}={
  if(row.status==='published'&&!past(row,now)&&(!row.deadline||row.deadline+'T'+(row.deadline_time||'23:59:59')>=now)&&safeUrl(row.registration_url))
   root.append(el('a',label('Zur Anmeldung','Register','Kayıt ol'),{href:safeUrl(row.registration_url),class:'button'}));
  root.append(...(legacy?.extras??[]));
- const ordered=[...(media??[])].sort((a,b)=>a.position-b.position);
+ const unique=new Map((media??[]).map(item=>[item.path,item]));
+ const ordered=[...unique.values()]
+  .filter(item=>!legacy?.photos?.length||!isImportedPhoto(item))
+  .sort((a,b)=>a.position-b.position);
  const signed=ordered.length?await result(mediaBucket().createSignedUrls(ordered.map(item=>item.path),3600)).catch(()=>[]):[];
  const urls=new Map(signed.filter(item=>item.signedUrl).map(item=>[item.path,item.signedUrl]));
  for(const item of ordered.filter(item=>item.kind==='documents'&&urls.has(item.path))){
@@ -88,7 +94,7 @@ export async function renderEvent(root,row,media=[],lang='de',{actions,legacy}={
  if(cover)gallery.append(eventPhoto(cover,label('Veranstaltungsbild','Event photo','Etkinlik görseli'),urls.get(cover.path)));
  const photos=ordered.filter(item=>item.kind==='gallery'&&urls.has(item.path));
  photos.forEach((item,index)=>gallery.append(eventPhoto(item,label('Foto','Photo','Fotoğraf')+' '+(index+1),urls.get(item.path))));
- gallery.append(...(legacy?.photos??[]).filter(photo=>!cover||!photo.hasAttribute('data-static-cover')));
+ gallery.append(...(legacy?.photos??[]));
  if(gallery.childElementCount){
   const album=el('section',null,{'data-event-album':''});
   album.append(el('h2',label('Fotoalbum','Photo album','Fotoğraf albümü')),gallery);
