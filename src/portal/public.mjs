@@ -23,9 +23,10 @@ let loading=false;
 async function loadLegacyDetails(id){
  if(!id||!Object.hasOwn(LEGACY_EVENT_PATHS,id))return;
  try{
-  const response=await fetch('/event-content/'+lang+'/'+encodeURIComponent(id)+'.html');
+  const response=await fetch('/event-content/'+lang+'/'+encodeURIComponent(id)+'.json');
   if(!response.ok)return;
-  const page=new DOMParser().parseFromString(await response.text(),'text/html');
+  const {html}=await response.json();
+  const page=new DOMParser().parseFromString(html,'text/html');
   const extras=[...page.querySelectorAll('[data-event-extra]')];
   const photos=[...page.querySelectorAll('[data-event-album] [data-gallery] > figure')];
   return {extras,photos};

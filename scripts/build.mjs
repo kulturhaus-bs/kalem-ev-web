@@ -243,9 +243,9 @@ for (const item of pages) {
   if(item.legacyEventId){
    const $=load(localized);
    const assets=$('main [data-event-extra], main [data-event-album]').toArray().map(node=>$.html(node)).join('');
-   const fragment='dist/event-content/'+lang+'/'+item.legacyEventId+'.html';
+   const fragment='dist/event-content/'+lang+'/'+item.legacyEventId+'.json';
    await mkdir(dirname(fragment),{recursive:true});
-   await writeFile(fragment,'<meta name="robots" content="noindex">'+assets);
+   await writeFile(fragment,JSON.stringify({html:assets}));
   }
   if(cmsPrimary&&item.legacyEventId){
    const shell={...item,title:'Veranstaltungen',description:'Veranstaltungen',image:undefined,schema:[],noindex:true,
