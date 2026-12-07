@@ -1,3 +1,12 @@
+// This uploaded composite is represented by four individual photos in the website album.
+const replacedCollages = new Set([
+  'events/88a29900-f027-4d1c-a6d9-7639284e17e3/gallery/9e919c2e6e9371f64a4369bc7189d0dd.webp'
+]);
+
+export function isReplacedCollage(item) {
+  return replacedCollages.has(item.path);
+}
+
 export async function savedAlbum(id, lang='de') {
   if (!id || !/^[a-z0-9-]+$/.test(id)) return;
   try {

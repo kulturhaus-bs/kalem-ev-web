@@ -1,6 +1,6 @@
 import {db,el,result,past,renderEvent} from './shared.mjs';
 import {coverEditor} from './cover-editor.mjs';
-import {matchAlbumPhotos,savedAlbum} from './event-album.mjs';
+import {isReplacedCollage,matchAlbumPhotos,savedAlbum} from './event-album.mjs';
 import {projectMedia,projectPhotoSource,projectPhotoUrls} from './project-photos.mjs';
 const main=document.querySelector('main'),nav=document.querySelector('#admin-nav'),notice=document.querySelector('#notice');
 let profile,events=[],version=0;
@@ -102,7 +102,7 @@ async function uploadMedia(id,kind,file,position,details={}){
 }
 async function mediaView(row){
  view('Medienbibliothek');if(!row){await refresh();for(const r of events.filter(e=>!e.deleted_at))main.append(button(r.title,()=>mediaView(r)));return;}
- main.append(el('h2',row.title));const items=await result(db.from('event_media').select('*').eq('event_id',row.id).order('position'));
+ main.append(el('h2',row.title));const items=(await result(db.from('event_media').select('*').eq('event_id',row.id).order('position'))).filter(item=>!isReplacedCollage(item));
  const saved=await savedAlbum(row.legacy_id);
  if(saved?.photos.length){
   const section=el('section');
