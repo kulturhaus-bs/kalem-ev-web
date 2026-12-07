@@ -1,5 +1,5 @@
 import {db,el,result,past,renderEvent,isImportedPhoto} from './shared.mjs';
-import {isReplacedCollage,savedAlbum} from './event-album.mjs';
+import {isSupersededEventMedia,savedAlbum} from './event-album.mjs';
 import {calendar} from '../../scripts/events.mjs';
 import './public-projects.mjs';
 const main=document.querySelector('main');
@@ -82,7 +82,7 @@ async function load(){
   const date=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}).format(new Date(r.start_date+'T12:00:00Z'));
   body.append(el('time',date,{datetime:r.start_date,class:'eyebrow'}),h,el('p',r.summary));const coverLink=el("a",null,{class:"event-card-cover",href:h.firstChild.href,"aria-hidden":"true",tabindex:"-1"});coverLink.append(picture);card.append(coverLink,body);
   const hasStaticCover=Object.hasOwn(EVENT_COVERS,r.legacy_id);
-  const media=(r.event_media||[]).filter(item=>!isReplacedCollage(item)&&(!hasStaticCover||!isImportedPhoto(item)));
+  const media=(r.event_media||[]).filter(item=>!isSupersededEventMedia(item)&&(!hasStaticCover||!isImportedPhoto(item)));
   const photo=media.find(m=>m.kind==='cover')||(!hasStaticCover&&media.filter(m=>m.kind==='gallery').sort((a,b)=>a.position-b.position)[0]);
   if(photo)pendingPhotos.set(photo.path,{picture,photo});
   const sibling=[...target.querySelectorAll(':scope > [data-item]')].find(x=>ended?x.dataset.date<r.start_date:x.dataset.date>r.start_date);

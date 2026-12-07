@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import {isReplacedCollage,matchAlbumPhotos} from './event-album.mjs';
+import {isSupersededEventMedia,matchAlbumPhotos} from './event-album.mjs';
 export const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:location.pathname==='/admin/',storage:sessionStorage,detectSessionInUrl:location.pathname==='/admin/',storageKey:location.pathname==='/admin/'?'kalem-staff':'kalem-public'}});
 export function el(tag,text,attrs={}) {
  const node=document.createElement(tag);
@@ -75,7 +75,7 @@ export async function renderEvent(root,row,media=[],lang='de',{actions,legacy}={
  root.append(...(legacy?.extras??[]));
  const unique=new Map((media??[]).map(item=>[item.path,item]));
  const ordered=[...unique.values()]
-  .filter(item=>!isReplacedCollage(item)&&(!legacy?.photos?.length||!isImportedPhoto(item)))
+  .filter(item=>!isSupersededEventMedia(item)&&(!legacy?.photos?.length||!isImportedPhoto(item)))
   .sort((a,b)=>a.position-b.position);
  const signed=ordered.length?await result(mediaBucket().createSignedUrls(ordered.map(item=>item.path),3600)).catch(()=>[]):[];
  const urls=new Map(signed.filter(item=>item.signedUrl).map(item=>[item.path,item.signedUrl]));
