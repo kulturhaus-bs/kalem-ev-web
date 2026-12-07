@@ -211,6 +211,7 @@ dialog .actions { justify-content: space-between; margin-block: .5rem; }
 .event-row { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; background: var(--white); border: var(--border); border-radius: .75rem; }
 .event-card-cover { display: block; width: 100%; }
 .event-card-cover img { display: block; width: 100%; max-width: none; aspect-ratio: 16 / 9; height: auto; object-fit: cover; border-radius: 0; }
+.event-card-cover img.event-logo-cover { object-fit: contain; padding: 12%; background: var(--cream); }
 .event-flyer { max-width: 34rem; margin-block: 1.5rem; }
 .event-row > div { padding: 1rem 1.2rem 1.25rem; }
 .event-row .eyebrow { display: block; margin: 0 0 .45rem; color: var(--sage); }

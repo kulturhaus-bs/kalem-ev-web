@@ -2,7 +2,7 @@ import { membership, donations } from './membership.mjs';
 import { buildPortal } from './portal-build.mjs';
 import { publishedEvents } from './public-events.mjs';
 import { buildEventCovers } from './event-covers.mjs';
-import { fallbackPhoto, photoFiles } from '../src/portal/event-photos.mjs';
+import { coverLogo, eventCoverPhoto } from '../src/portal/event-photos.mjs';
 import { languages, localize, localizedPath, missing } from './languages.mjs';
 import { readFile as read, writeFile, readdir, mkdir, rm, copyFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -30,7 +30,7 @@ const [firstVisit,...offers] = await data('visit');
 const visitCards = items => grid(items.map(item=>'<article class="tile"><h3>'+link(item.path,item.title)+'</h3><p>'+e(item.text)+'</p></article>'));
 const projectUrl = p => '/projekte/' + p.slug + '/';
 const buildingPhoto = 'images/vereinsgebaeude.webp';
-const allImages = ['images/logo.png',buildingPhoto,about.hero.image,...photoFiles,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
+const allImages = ['images/logo.png',buildingPhoto,about.hero.image,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
   ...activities.map(a=>a.image),...allEvents.flatMap(event=>[event.image,event.flyerImage,...(event.gallery??[])])];
 await rm('dist',{recursive:true,force:true});
 await buildAssets(allImages);
@@ -170,7 +170,9 @@ for (const event of allEvents) {
     .filter((photo,i,photos)=>photos.findIndex(other=>other.file===photo.file)===i);
   if(event.image&&isAlbumPhoto(event.image)&&event.albumCover!==false&&!album.some(photo=>photo.file===event.image))
     album.unshift({file:event.image,alt:event.imageAlt||event.title,caption:event.subtitle});
-  const content = lead(event.title,event.subtitle)+body(prose(
+  const cover = !event.directLink&&!eventCoverPhoto(event)
+    ? '<div data-event-extra>'+image(event.id,'',{sizes:'720px'})+'</div>' : '';
+  const content = lead(event.title,event.subtitle)+body(prose(cover+
     (eventState(event)?'<p class="notice">'+e(eventState(event))+'</p>':'')+paragraphs(event.description.split(/\n\s*\n/))+
     '<dl class="facts">'+meta('Datum',eventDates(event))+meta('Ort',event.venue)+meta('Adresse',event.address)+
     meta('Zielgruppe',event.audience)+meta('Teilnahmegebühr',event.fee)+meta('Veranstalter',event.organizer)+
@@ -198,7 +200,7 @@ for (const event of allEvents) {
     eventStatus:'https://schema.org/'+(event.status==='abgesagt'?'EventCancelled':'EventScheduled'),
     location:{'@type':'Place',name:event.venue,address:event.address},
     ...(event.organizer?{organizer:{'@type':'Organization',name:event.organizer}}:{}) }] : [];
-  page(url,event.seoTitle??event.title,description(event.seoDescription??event.description),content,{crumbs:event.directLink ? [] : eventCrumbs,noindex:Boolean(event.directLink),schema,image:event.image});
+  page(url,event.seoTitle??event.title,description(event.seoDescription??event.description),content,{crumbs:event.directLink ? [] : eventCrumbs,noindex:Boolean(event.directLink),schema,image:event.directLink?event.image:event.id});
   if(!event.directLink)pages.at(-1).legacyEventId=event.id;
 }
 const galleryItems = [...projects.filter(p=>p.images.length),...past.filter(event=>event.gallery?.length||event.report).map(event=>({year:event.startDate.slice(0,4),category:event.category}))];
@@ -252,7 +254,7 @@ if (cmsPrimary) {
     const path = '/veranstaltungen/'+event.slug+'/';
     if (pages.some(item=>item.path===path)) continue;
     cmsRoutes[event.slug]=path;
-    page(path,'Veranstaltungen','Veranstaltungen',lead('Veranstaltungen'),{cmsEvent:event});
+    page(path,'Veranstaltungen','Veranstaltungen',lead('Veranstaltungen'),{cmsEvent:event,image:coverLogo});
   }
 }
 const paths = new Set(pages.map(page=>page.path));
