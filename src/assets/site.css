@@ -211,6 +211,7 @@ dialog .actions { justify-content: space-between; margin-block: .5rem; }
 .event-row { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; background: var(--white); border: var(--border); border-radius: .75rem; }
 .event-card-cover { display: block; width: 100%; }
 .event-card-cover img { display: block; width: 100%; max-width: none; aspect-ratio: 16 / 9; height: auto; object-fit: cover; border-radius: 0; }
+.event-card-cover img.event-logo-cover { object-fit: contain; padding: 12%; background: var(--cream); }
 .event-flyer { max-width: 34rem; margin-block: 1.5rem; }
 .event-row > div { padding: 1rem 1.2rem 1.25rem; }
 .event-row .eyebrow { display: block; margin: 0 0 .45rem; color: var(--sage); }
@@ -220,6 +221,10 @@ dialog .actions { justify-content: space-between; margin-block: .5rem; }
 .event-row > .button { margin: auto 1.2rem 1rem; }
 .event-photo { overflow:hidden; background:var(--white); border:var(--border); border-radius:.65rem; }
 .event-photo a { display:block; }
+.event-photo img { display:block; object-fit:contain; background:var(--cream); }
+@media (max-width: 26rem) {
+  [data-event-album] .photo-grid { grid-template-columns:minmax(0,1fr); }
+}
 .event-photo figcaption { margin:0; padding:clamp(.65rem,2vw,1rem); }
 .event-photo figcaption h3 { font-size:clamp(1rem, 2.6vw, 1.25rem); margin-bottom:.3rem; overflow-wrap:anywhere; }
 .event-photo figcaption p { margin:0; color:var(--muted); white-space:pre-line; }

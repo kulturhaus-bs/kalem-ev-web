@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import {isSupersededEventMedia,matchAlbumPhotos} from './event-album.mjs';
 export const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:location.pathname==='/admin/',storage:sessionStorage,detectSessionInUrl:location.pathname==='/admin/',storageKey:location.pathname==='/admin/'?'kalem-staff':'kalem-public'}});
 export function el(tag,text,attrs={}) {
  const node=document.createElement(tag);
@@ -74,7 +75,7 @@ export async function renderEvent(root,row,media=[],lang='de',{actions,legacy}={
  root.append(...(legacy?.extras??[]));
  const unique=new Map((media??[]).map(item=>[item.path,item]));
  const ordered=[...unique.values()]
-  .filter(item=>!legacy?.photos?.length||!isImportedPhoto(item))
+  .filter(item=>!isSupersededEventMedia(item)&&(!legacy?.photos?.length||!isImportedPhoto(item)))
   .sort((a,b)=>a.position-b.position);
  const signed=ordered.length?await result(mediaBucket().createSignedUrls(ordered.map(item=>item.path),3600)).catch(()=>[]):[];
  const urls=new Map(signed.filter(item=>item.signedUrl).map(item=>[item.path,item.signedUrl]));
@@ -93,8 +94,10 @@ export async function renderEvent(root,row,media=[],lang='de',{actions,legacy}={
  const cover=ordered.find(item=>item.kind==='cover'&&urls.has(item.path));
  if(cover)gallery.append(eventPhoto(cover,label('Veranstaltungsbild','Event photo','Etkinlik görseli'),urls.get(cover.path)));
  const photos=ordered.filter(item=>item.kind==='gallery'&&urls.has(item.path));
- photos.forEach((item,index)=>gallery.append(eventPhoto(item,label('Foto','Photo','Fotoğraf')+' '+(index+1),urls.get(item.path))));
  gallery.append(...(legacy?.photos??[]));
+ const collages=new Set();
+ const duplicates=await matchAlbumPhotos(legacy?.photos??[],photos.map(item=>urls.get(item.path)),collages);
+ photos.filter(item=>!duplicates.has(urls.get(item.path))&&!collages.has(urls.get(item.path))).forEach((item,index)=>gallery.append(eventPhoto(item,label('Foto','Photo','Fotoğraf')+' '+(index+1),urls.get(item.path))));
  if(gallery.childElementCount){
   const album=el('section',null,{'data-event-album':''});
   album.append(el('h2',label('Fotoalbum','Photo album','Fotoğraf albümü')),gallery);

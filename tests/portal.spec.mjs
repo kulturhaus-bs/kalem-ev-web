@@ -83,13 +83,18 @@ test('Redakteur meldet sich an, speichert einen Entwurf und meldet sich ab',asyn
    return r.fulfill({status:201,json:{message:'Gespeichert'}});
   }
   if(path.endsWith('/events')&&r.request().method()==='POST'){saved=r.request().postDataJSON();return r.fulfill({json:{...saved,id,updated_at:'2026-01-01T12:00:00Z'}});}
-  if(path.endsWith('/events'))return r.fulfill({json:[]});
+  if(path.endsWith('/events'))return r.fulfill({json:[{...event,legacy_id:'gifhorn-international-2026-2026-09-12'}]});
   return r.fulfill({status:200,json:{}});
  });
  await page.goto('/admin/');await page.getByLabel('E-Mail-Adresse').fill(user.email);await page.getByLabel('Passwort',{exact:true}).fill('mock-password-123');
  await page.getByRole('button',{name:'Anmelden',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Übersicht'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Benutzerverwaltung'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Veranstaltungen',exact:true}).click();
+ const thumbnail=page.locator('.admin-event-thumbnail');
+ await expect(thumbnail).toHaveAttribute('src',/veranstaltung-gifhorn-international-2026/);
+ await page.getByLabel('Ansicht').selectOption('cards');
+ await expect(page.locator('article .admin-event-thumbnail')).toBeVisible();
  await page.getByRole('button',{name:'Veranstaltung erstellen'}).click();await page.getByLabel('Titel',{exact:true}).fill(event.title);
  await page.getByLabel('Startdatum').fill(event.start_date);await page.getByRole('button',{name:'Vorschau'}).click();await expect(page.getByRole('heading',{name:event.title})).toBeVisible();
  await page.getByRole('button',{name:'Speichern',exact:true}).click();await expect(page.getByRole('heading',{name:'Veranstaltung bearbeiten'})).toBeVisible();
