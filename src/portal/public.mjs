@@ -73,6 +73,7 @@ async function load(){
   return;
  }
  const rows=await result(db.from('events').select('id,title,slug,category,start_date,end_date,end_time,summary,status,legacy_id,event_media(kind,path,alt,position)').order('start_date'));
+ const routes=await fetch('/event-routes.json').then(response=>response.ok?response.json():{}).catch(()=>({}));
  if(!root)return;
  const signature=JSON.stringify(rows.map(row=>[row,past(row)]));
  if(signature===lastList)return;
@@ -87,7 +88,8 @@ async function load(){
   const picture=originalPhotos.get(r.legacy_id)?.cloneNode()||el('img',null,{src:(Object.hasOwn(EVENT_COVERS,r.legacy_id)?EVENT_COVERS[r.legacy_id]:EVENT_PHOTOS[fallbackPhoto(r.category)]),alt:'',loading:'lazy'});
   const target=home|| (archive?root:(ended?sections[sections.length-1]:sections[0]));
   const card=el('article',null,{class:'event-row','data-live-event':'','data-item':'','data-year':r.start_date.slice(0,4),'data-category':r.category,'data-date':r.start_date});
-  const body=el('div');const h=el('h3');h.append(el('a',r.title,{href:base+'?event='+encodeURIComponent(r.slug)}));
+  const path=Object.hasOwn(routes,r.slug)?(lang==='de'?'':'/'+lang)+routes[r.slug]:base+'?event='+encodeURIComponent(r.slug);
+  const body=el('div');const h=el('h3');h.append(el('a',r.title,{href:path}));
   const date=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}).format(new Date(r.start_date+'T12:00:00Z'));
   body.append(el('time',date,{datetime:r.start_date,class:'eyebrow'}),h,el('p',r.summary));const coverLink=el("a",null,{class:"event-card-cover",href:h.firstChild.href,"aria-hidden":"true",tabindex:"-1"});coverLink.append(picture);card.append(coverLink,body);
   const hasStaticCover=Object.hasOwn(EVENT_COVERS,r.legacy_id);

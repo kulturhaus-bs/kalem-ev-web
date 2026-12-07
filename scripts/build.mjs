@@ -1,5 +1,6 @@
 import { membership, donations } from './membership.mjs';
 import { buildPortal } from './portal-build.mjs';
+import { publishedEvents } from './public-events.mjs';
 import { buildEventCovers } from './event-covers.mjs';
 import { fallbackPhoto, photoFiles } from '../src/portal/event-photos.mjs';
 import { languages, localize, localizedPath, missing } from './languages.mjs';
@@ -25,6 +26,8 @@ const now = berlinClock(process.env.KALEM_BUILD_DATE ? new Date(process.env.KALE
 const year = now.slice(0,4);
 const {upcoming,past,notice} = sortEvents(events,now);
 const donationSettings = await data('donations');
+const [firstVisit,...offers] = await data('visit');
+const visitCards = items => grid(items.map(item=>'<article class="tile"><h3>'+link(item.path,item.title)+'</h3><p>'+e(item.text)+'</p></article>'));
 const projectUrl = p => '/projekte/' + p.slug + '/';
 const buildingPhoto = 'images/vereinsgebaeude.webp';
 const allImages = ['images/logo.png',buildingPhoto,about.hero.image,...photoFiles,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
@@ -103,11 +106,18 @@ page('/','KALEM e.V. – Kulturverein in Gifhorn','KALEM e.V. fördert Bildung, 
   section('Gemeinsam in Gifhorn',prose('<p>Seit 2012 engagieren wir uns in Gifhorn für Bildung, Integration und den Austausch zwischen Kulturen.</p>'+
     '<p>Wir fördern Sprachkenntnisse, begleiten Menschen bei Fragen zu Schule, Beruf und Alltag und organisieren Angebote für Kinder, Jugendliche und Erwachsene.</p>'))+
   section('Kommende Veranstaltungen','<div data-home-events>'+list(featured,'Zurzeit sind keine kommenden Veranstaltungen veröffentlicht.')+'</div><p>'+link('/veranstaltungen/','Alle Veranstaltungen')+'</p>','tinted')+
+  section('Was möchten Sie bei KALEM machen?',visitCards([firstVisit,...offers]))+
   section('Aus dem Vereinsleben',grid(recent)+'<p>'+link('/blog-galerie/','Berichte und Fotoalben')+'</p>')+
   section('Unsere Aktivitäten',grid(activities.slice(0,3).map(activityCard))+'<p>'+link('/aktivitaeten/','Alle Aktivitäten')+'</p>')+
   (publicPartners.length?section('Kooperationspartner',sponsors(publicPartners)):'')+
   section('Mitmachen',prose('<p>Sie möchten Mitglied werden, bei einem Projekt helfen oder eine Veranstaltung mitorganisieren?</p>'+button('/mitmachen/','Möglichkeiten kennenlernen')),'tinted'),
   {schema:[org,{'@context':'https://schema.org','@type':'WebSite',url:site.domain,name:site.name,inLanguage:site.lang}]});
+for (const item of [firstVisit,...offers]) {
+  const project = projects.find(p=>projectUrl(p)===item.link);
+  const photo = project?.images[0] ?? buildingPhoto;
+  page(item.path,item.title,item.text,lead(item.title,item.text)+body(prose(image(photo,'',{priority:true})+
+    '<div class="actions">'+button(item.link,item.label)+(item===firstVisit?'':link('/kontakt/','Kontakt aufnehmen'))+'</div>')),{image:photo});
+}
 page('/ueber-uns/','Über uns','Wie KALEM e.V. in Gifhorn entstand und wofür der Verein sich einsetzt.',
   '<section class="about-intro section"><div class="shell about-split"><div><p class="eyebrow">Über uns</p>'+
   '<h1>'+e(about.hero.title)+'</h1><p>'+e(about.hero.description)+'</p><div class="actions">'+
@@ -232,6 +242,16 @@ page('/404.html','Seite nicht gefunden','Die angeforderte Seite ist nicht verfü
   body('<p>'+link('/','Zur Startseite')+' · '+link('/veranstaltungen/','Zu den Veranstaltungen')+' · '+link('/kontakt/','Kontakt')+'</p>'),{noindex:true});
 const home = pages.find(page=>page.path==='/');
 home.content += '<div class="legacy-links"><a id="satzungModal" href="/satzung/">Satzung</a><a id="datenschutzModal" href="/datenschutz/">Datenschutz</a><a id="impressumModal" href="/impressum/">Impressum</a></div>';
+const cmsRoutes = Object.create(null);
+if (cmsPrimary) {
+  for (const event of await publishedEvents()) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(event.slug)) continue;
+    const path = '/veranstaltungen/'+event.slug+'/';
+    if (pages.some(item=>item.path===path)) continue;
+    cmsRoutes[event.slug]=path;
+    page(path,'Veranstaltungen','Veranstaltungen',lead('Veranstaltungen'),{cmsEvent:event});
+  }
+}
 const paths = new Set(pages.map(page=>page.path));
 const locales = Object.keys(languages);
 for (const item of pages) {
@@ -263,6 +283,7 @@ await Promise.all([
     pages.filter(page=>!page.noindex&&!(cmsPrimary&&page.legacyEventId)).flatMap(page=>locales.map(lang=>'<url><loc>'+site.domain+localizedPath(page.path,lang)+'</loc></url>')).join('')+'</urlset>\n'),
   writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+site.domain+'/sitemap.xml\n'),
   writeFile('dist/.nojekyll',''),writeFile('dist/CNAME',new URL(site.domain).hostname+'\n'),
+  writeFile('dist/event-routes.json',JSON.stringify(cmsRoutes)),
   writeFile('dist/site.webmanifest',JSON.stringify({name:site.name,short_name:'KALEM',lang:site.lang,start_url:'/',
     display:'standalone',background_color:'#F7F7F2',theme_color:'#183D36',icons:[192,512].map(size=>({src:'/android-chrome-'+size+'x'+size+'.png',sizes:size+'x'+size,type:'image/png'}))})),
   writeFile('dist/sw.js',(await read('src/portal/sw.js','utf8')).replace('__KALEM_STYLE_REVISION__',styleRevision)),

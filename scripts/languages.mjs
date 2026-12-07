@@ -1,5 +1,6 @@
 import { load } from 'cheerio';
 import { readFileSync } from 'node:fs';
+import { jsonLd } from './layout.mjs';
 
 export const languages = {de:'Deutsch', en:'English', tr:'Türkçe'};
 export const localizedPath = (path,lang) => lang === 'de' ? path : '/' + lang + path;
@@ -71,5 +72,28 @@ export function localize(html,item,lang,paths,domain) {
     $('head').append($('<link>').attr({rel:'alternate',hreflang:code,href:domain+href}));
   }
   $('.site-header').prepend($('<div class="shell language-row"></div>').append(nav));
+  if (item.cmsEvent) {
+    const event=item.cmsEvent;
+    const title=event.title+' | KALEM e.V.';
+    $('title').text(title);
+    $('meta[property="og:title"],meta[name="twitter:title"]').attr('content',title);
+    $('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]').attr('content',event.summary||event.title);
+    $('main .page-lead h1').text(event.title);
+    const details=$('<article class="shell section prose"></article>');
+    const date=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'});
+    const format=value=>date.format(new Date(value+'T12:00:00Z'));
+    details.append($('<p></p>').text([format(event.start_date),event.start_time?.slice(0,5),event.end_date&&event.end_date!==event.start_date?format(event.end_date):null,event.end_time?.slice(0,5)].filter(Boolean).join(' · ')));
+    for (const text of [event.venue,event.address,event.summary,...event.description.split(/\n+/)].filter(Boolean)) details.append($('<p></p>').text(text));
+    const label={de:'Anmeldung und Bilder',en:'Registration and photos',tr:'Kayıt ve fotoğraflar'}[lang];
+    details.append($('<a class="button"></a>').text(label).attr('href',local('/veranstaltungen/')+'?event='+encodeURIComponent(event.slug)));
+    $('main').append(details);
+    if (event.venue && event.address) {
+      $('head').append(jsonLd({'@context':'https://schema.org','@type':'Event',name:event.title,
+        description:event.summary||event.description,url,startDate:event.start_date,
+        ...(event.end_date?{endDate:event.end_date}:{}),
+        location:{'@type':'Place',name:event.venue,address:event.address},
+        organizer:{'@type':'Organization',name:'KALEM e.V.',url:domain}}));
+    }
+  }
   return $.html();
 }

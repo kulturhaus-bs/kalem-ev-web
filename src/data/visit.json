@@ -1,0 +1,30 @@
+[
+  {
+    "title": "Zum ersten Mal bei KALEM?",
+    "path": "/erster-besuch/",
+    "text": "Unser Vereinshaus liegt im Heidland 11B in Gifhorn. Prüfen Sie beim jeweiligen Termin den Treffpunkt. Wenn Sie zum ersten Mal kommen und Fragen zur Teilnahme haben, schreiben Sie uns gerne.",
+    "link": "/kontakt/",
+    "label": "Kontakt und Anfahrt"
+  },
+  {
+    "title": "Deutsch im Alltag üben in Gifhorn",
+    "path": "/angebote/deutsch-im-alltag/",
+    "text": "Mit Gesprächen, kurzen Texten und einfachen Übungen trainiert das Projekt Deutsch für den Alltag. Fragen Sie uns nach dem aktuellen Angebot und den Einstiegsmöglichkeiten.",
+    "link": "/projekte/deutsch-im-alltag/",
+    "label": "Projekt Deutsch im Alltag ansehen"
+  },
+  {
+    "title": "Programmieren für Kinder und Jugendliche in Gifhorn",
+    "path": "/angebote/programmieren/",
+    "text": "In den bisherigen Coding-Kursen haben junge Menschen gelernt, Probleme Schritt für Schritt zu lösen und eigene Ideen umzusetzen. Fragen Sie uns, ob eine weitere Runde geplant ist.",
+    "link": "/projekte/coding-kurse/",
+    "label": "Rückblick auf die Coding-Kurse"
+  },
+  {
+    "title": "Menschen in Gifhorn kennenlernen",
+    "path": "/angebote/begegnung/",
+    "text": "Bei Besuchen, Workshops und kulturellen Veranstaltungen kommen Menschen in Gifhorn miteinander ins Gespräch. In der Terminübersicht finden Sie die nächsten öffentlichen Veranstaltungen.",
+    "link": "/veranstaltungen/",
+    "label": "Öffentliche Termine ansehen"
+  }
+]

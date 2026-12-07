@@ -1,4 +1,60 @@
 {
+  "Zum ersten Mal bei KALEM?": {
+    "en": "First time at KALEM?",
+    "tr": "KALEM’e ilk kez mi geliyorsunuz?"
+  },
+  "Unser Vereinshaus liegt im Heidland 11B in Gifhorn. Prüfen Sie beim jeweiligen Termin den Treffpunkt. Wenn Sie zum ersten Mal kommen und Fragen zur Teilnahme haben, schreiben Sie uns gerne.": {
+    "en": "Our association is based at Im Heidland 11B in Gifhorn. Check the meeting point for your event. If you have questions before your first visit, please get in touch.",
+    "tr": "Dernek binamız Gifhorn’da, Im Heidland 11B adresindedir. Katılacağınız etkinliğin buluşma yerini kontrol edin. İlk ziyaretinizle ilgili sorularınız varsa bize yazabilirsiniz."
+  },
+  "Kontakt und Anfahrt": {
+    "en": "Contact and directions",
+    "tr": "İletişim ve ulaşım"
+  },
+  "Deutsch im Alltag üben in Gifhorn": {
+    "en": "Practise everyday German in Gifhorn",
+    "tr": "Gifhorn’da günlük Almanca pratiği"
+  },
+  "Mit Gesprächen, kurzen Texten und einfachen Übungen trainiert das Projekt Deutsch für den Alltag. Fragen Sie uns nach dem aktuellen Angebot und den Einstiegsmöglichkeiten.": {
+    "en": "The project uses conversations, short texts and simple exercises to practise everyday German. Ask us about current sessions and how to join.",
+    "tr": "Projede sohbetler, kısa metinler ve basit alıştırmalarla günlük Almanca pratiği yapılır. Güncel çalışmalar ve katılım hakkında bize danışabilirsiniz."
+  },
+  "Projekt Deutsch im Alltag ansehen": {
+    "en": "Explore the Everyday German project",
+    "tr": "Günlük Almanca projesine göz atın"
+  },
+  "Programmieren für Kinder und Jugendliche in Gifhorn": {
+    "en": "Coding for children and teenagers in Gifhorn",
+    "tr": "Gifhorn’da çocuklar ve gençler için kodlama"
+  },
+  "In den bisherigen Coding-Kursen haben junge Menschen gelernt, Probleme Schritt für Schritt zu lösen und eigene Ideen umzusetzen. Fragen Sie uns, ob eine weitere Runde geplant ist.": {
+    "en": "In previous coding courses, young people learned to solve problems step by step and develop their own ideas. Ask us whether another course is planned.",
+    "tr": "Önceki kodlama kurslarında gençler sorunları adım adım çözmeyi ve kendi fikirlerini hayata geçirmeyi öğrendi. Yeni bir kurs planlanıp planlanmadığını bize sorabilirsiniz."
+  },
+  "Rückblick auf die Coding-Kurse": {
+    "en": "Read about past coding courses",
+    "tr": "Geçmiş kodlama kurslarına göz atın"
+  },
+  "Menschen in Gifhorn kennenlernen": {
+    "en": "Meet people in Gifhorn",
+    "tr": "Gifhorn’da yeni insanlarla tanışın"
+  },
+  "Bei Besuchen, Workshops und kulturellen Veranstaltungen kommen Menschen in Gifhorn miteinander ins Gespräch. In der Terminübersicht finden Sie die nächsten öffentlichen Veranstaltungen.": {
+    "en": "Visits, workshops and cultural events bring people together in Gifhorn. See the events listing for upcoming public activities.",
+    "tr": "Ziyaretler, atölyeler ve kültürel etkinlikler Gifhorn’da insanları bir araya getirir. Yaklaşan herkese açık etkinlikleri takvimde bulabilirsiniz."
+  },
+  "Öffentliche Termine ansehen": {
+    "en": "See public events",
+    "tr": "Herkese açık etkinliklere göz atın"
+  },
+  "Was möchten Sie bei KALEM machen?": {
+    "en": "What would you like to do at KALEM?",
+    "tr": "KALEM’de ne yapmak istersiniz?"
+  },
+  "Petra Betscher zeigt am 10. Januar 2027, wie man Papier zu Origami-Figuren faltet. Fragen Sie uns nach Treffpunkt und Teilnahme.": {
+    "en": "On 10 January 2027, Petra Betscher shows how to fold paper into origami figures. Contact us for the meeting point and how to take part.",
+    "tr": "10 Ocak 2027’de Petra Betscher kâğıttan origami figürleri katlamayı gösteriyor. Buluşma yeri ve katılım için bize danışın."
+  },
   "1. Verantwortlicher": {
     "en": "1. Data controller",
     "tr": "1. Veri sorumlusu"
