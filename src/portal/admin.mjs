@@ -1,5 +1,6 @@
 import {db,el,result,past,renderEvent} from './shared.mjs';
 import {coverEditor} from './cover-editor.mjs';
+import {savedAlbum} from './event-album.mjs';
 import {projectMedia,projectPhotoSource,projectPhotoUrls} from './project-photos.mjs';
 const main=document.querySelector('main'),nav=document.querySelector('#admin-nav'),notice=document.querySelector('#notice');
 let profile,events=[],version=0;
@@ -102,6 +103,16 @@ async function uploadMedia(id,kind,file,position,details={}){
 async function mediaView(row){
  view('Medienbibliothek');if(!row){await refresh();for(const r of events.filter(e=>!e.deleted_at))main.append(button(r.title,()=>mediaView(r)));return;}
  main.append(el('h2',row.title));const items=await result(db.from('event_media').select('*').eq('event_id',row.id).order('position'));
+ const saved=await savedAlbum(row.legacy_id);
+ if(saved?.photos.length){
+  const section=el('section');
+  section.append(el('h3','Fotoalbum der Website'),el('p','Diese Fotos und Beschriftungen stammen aus den Website-Dateien.'));
+  const gallery=el('div',null,{class:'photo-grid'});
+  gallery.append(...saved.photos);
+  section.append(gallery);
+  main.append(section);
+ }
+ main.append(el('h3','Hochgeladene Medien'));
  main.append(button('Titelbild auswählen oder zuschneiden',()=>edit(row)));
  const kind=input(main,'Neue Dateien verwenden als','kind','select','gallery',[['gallery','Galerie'],['documents','Flyer (PDF)']]);
  const picker=input(main,'Dateien auswählen oder hier ablegen','files','file');picker.multiple=true;picker.accept='image/png,image/jpeg,image/webp,application/pdf';

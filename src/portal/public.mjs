@@ -1,4 +1,5 @@
 import {db,el,result,past,renderEvent,isImportedPhoto} from './shared.mjs';
+import {savedAlbum} from './event-album.mjs';
 import {fallbackPhoto} from './event-photos.mjs';
 import {calendar} from '../../scripts/events.mjs';
 import './public-projects.mjs';
@@ -20,18 +21,6 @@ const originalMessages=[...root?.querySelectorAll(':scope > p:not([class]), :sco
 let lastDetail;
 let lastList;
 let loading=false;
-async function loadLegacyDetails(id){
- if(!id||!Object.hasOwn(LEGACY_EVENT_PATHS,id))return;
- try{
-  const response=await fetch('/event-content/'+lang+'/'+encodeURIComponent(id)+'.json');
-  if(!response.ok)return;
-  const {html}=await response.json();
-  const page=new DOMParser().parseFromString(html,'text/html');
-  const extras=[...page.querySelectorAll('[data-event-extra]')];
-  const photos=[...page.querySelectorAll('[data-event-album] [data-gallery] > figure')];
-  return {extras,photos};
- }catch{return;}
-}
 async function load(){
  if(slug||legacyId){
   const event=await result(db.from('events').select('*,event_media(*)').eq(slug?'slug':'legacy_id',slug||legacyId).maybeSingle());
@@ -65,7 +54,7 @@ async function load(){
    actions.append(download);
   }
   actions.append(el('a',word('Alle Veranstaltungen','All events','Tüm etkinlikler'),{href:base}));
-  const legacy=await loadLegacyDetails(event.legacy_id||legacyId);
+  const legacy=await savedAlbum(event.legacy_id||legacyId,lang);
   await renderEvent(box,event,event.event_media,lang,{actions,legacy});
   box.querySelector('h2').replaceWith(el('h1',event.title));
   main.replaceChildren(box);
