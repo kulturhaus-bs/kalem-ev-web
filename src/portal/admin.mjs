@@ -133,7 +133,8 @@ async function mediaView(row){
  const signed=items.length?await result(bucket.createSignedUrls(items.map(item=>item.path),3600)):[];
  const urls=new Map(signed.filter(item=>item.signedUrl).map(item=>[item.path,item.signedUrl]));
  const images=items.filter(item=>item.kind!=='documents'&&urls.has(item.path));
- const matches=await matchAlbumPhotos(saved?.photos??[],images.map(item=>urls.get(item.path)));
+ const collages=new Set();
+ const matches=await matchAlbumPhotos(saved?.photos??[],images.map(item=>urls.get(item.path)),collages);
  const suggestions=new Map();
  for(const item of images){
   const photo=matches.get(urls.get(item.path));
@@ -154,7 +155,10 @@ async function mediaView(row){
   }
   await mediaView(row);notify('Vorgeschlagene Beschriftungen gespeichert.');
  }));
- for(const m of items){const box=el('article');main.append(box);
+ for(const m of items){const box=el('article');
+  if(m.kind==='gallery'&&collages.has(urls.get(m.path))){
+   const details=el('details');details.append(el('summary','Collage mit vier vorhandenen Einzelfotos'),box);main.append(details);
+  }else main.append(box);
   const suggestion=suggestions.get(m.id);
   box.append(el('h3',m.title||suggestion?.title||(m.kind==='cover'?'Titelbild':m.kind==='gallery'?'Galeriebild':'Flyer')));
   const url=urls.get(m.path);

@@ -95,8 +95,9 @@ export async function renderEvent(root,row,media=[],lang='de',{actions,legacy}={
  if(cover)gallery.append(eventPhoto(cover,label('Veranstaltungsbild','Event photo','Etkinlik görseli'),urls.get(cover.path)));
  const photos=ordered.filter(item=>item.kind==='gallery'&&urls.has(item.path));
  gallery.append(...(legacy?.photos??[]));
- const duplicates=await matchAlbumPhotos(legacy?.photos??[],photos.map(item=>urls.get(item.path)));
- photos.filter(item=>!duplicates.has(urls.get(item.path))).forEach((item,index)=>gallery.append(eventPhoto(item,label('Foto','Photo','Fotoğraf')+' '+(index+1),urls.get(item.path))));
+ const collages=new Set();
+ const duplicates=await matchAlbumPhotos(legacy?.photos??[],photos.map(item=>urls.get(item.path)),collages);
+ photos.filter(item=>!duplicates.has(urls.get(item.path))&&!collages.has(urls.get(item.path))).forEach((item,index)=>gallery.append(eventPhoto(item,label('Foto','Photo','Fotoğraf')+' '+(index+1),urls.get(item.path))));
  if(gallery.childElementCount){
   const album=el('section',null,{'data-event-album':''});
   album.append(el('h2',label('Fotoalbum','Photo album','Fotoğraf albümü')),gallery);
