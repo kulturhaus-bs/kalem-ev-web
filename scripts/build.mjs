@@ -162,10 +162,13 @@ for (const event of allEvents) {
     await writeFile('dist'+url+'termin.ics',calendar(event,site.domain));
   }
   const flyer = await copyFlyer(event.flyer);
+  const hasIndividualPhotos = (event.gallery??[]).some(file=>file.startsWith('images/veranstaltungen/'));
+  const isAlbumPhoto = file => !hasIndividualPhotos || !file.startsWith('images/vereinschronik/');
   const album = (event.gallery??[])
     .map((file,i)=>({file,alt:event.galleryAlt?.[i],caption:event.galleryCaptions?.[i]}))
+    .filter(photo=>isAlbumPhoto(photo.file))
     .filter((photo,i,photos)=>photos.findIndex(other=>other.file===photo.file)===i);
-  if(event.image&&event.albumCover!==false&&!album.some(photo=>photo.file===event.image))
+  if(event.image&&isAlbumPhoto(event.image)&&event.albumCover!==false&&!album.some(photo=>photo.file===event.image))
     album.unshift({file:event.image,alt:event.imageAlt||event.title,caption:event.subtitle});
   const content = lead(event.title,event.subtitle)+body(prose(
     (eventState(event)?'<p class="notice">'+e(eventState(event))+'</p>':'')+paragraphs(event.description.split(/\n\s*\n/))+
