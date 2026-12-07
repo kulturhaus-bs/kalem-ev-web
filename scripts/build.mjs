@@ -20,6 +20,8 @@ const now = berlinClock(process.env.KALEM_BUILD_DATE ? new Date(process.env.KALE
 const year = now.slice(0,4);
 const {upcoming,past,notice} = sortEvents(events,now);
 const donationSettings = await data('donations');
+const [firstVisit,...offers] = await data('visit');
+const visitCards = items => grid(items.map(item=>'<article class="tile"><h3>'+link(item.path,item.title)+'</h3><p>'+e(item.text)+'</p></article>'));
 const projectUrl = p => '/projekte/' + p.slug + '/';
 const buildingPhoto = 'images/vereinsgebaeude.webp';
 const allImages = ['images/logo.png',buildingPhoto,...photoFiles,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
@@ -91,11 +93,18 @@ page('/','KALEM e.V. – Kulturverein in Gifhorn','KALEM e.V. fördert Bildung, 
   section('Gemeinsam in Gifhorn',prose('<p>Seit 2012 engagieren wir uns in Gifhorn für Bildung, Integration und den Austausch zwischen Kulturen.</p>'+
     '<p>Wir fördern Sprachkenntnisse, begleiten Menschen bei Fragen zu Schule, Beruf und Alltag und organisieren Angebote für Kinder, Jugendliche und Erwachsene.</p>'))+
   section('Kommende Veranstaltungen','<div data-home-events>'+list(featured,'Zurzeit sind keine kommenden Veranstaltungen veröffentlicht.')+'</div><p>'+link('/veranstaltungen/','Alle Veranstaltungen')+'</p>','tinted')+
+  section('Was möchten Sie bei KALEM machen?',visitCards([firstVisit,...offers]))+
   section('Aus dem Vereinsleben',grid(recent)+'<p>'+link('/blog-galerie/','Berichte und Fotoalben')+'</p>')+
   section('Unsere Aktivitäten',grid(activities.slice(0,3).map(activityCard))+'<p>'+link('/aktivitaeten/','Alle Aktivitäten')+'</p>')+
   (publicPartners.length?section('Kooperationspartner',sponsors(publicPartners)):'')+
   section('Mitmachen',prose('<p>Sie möchten Mitglied werden, bei einem Projekt helfen oder eine Veranstaltung mitorganisieren?</p>'+button('/mitmachen/','Möglichkeiten kennenlernen')),'tinted'),
   {schema:[org,{'@context':'https://schema.org','@type':'WebSite',url:site.domain,name:site.name,inLanguage:site.lang}]});
+for (const item of [firstVisit,...offers]) {
+  const project = projects.find(p=>projectUrl(p)===item.link);
+  const photo = project?.images[0] ?? buildingPhoto;
+  page(item.path,item.title,item.text,lead(item.title,item.text)+body(prose(image(photo,'',{priority:true})+
+    '<div class="actions">'+button(item.link,item.label)+(item===firstVisit?'':link('/kontakt/','Kontakt aufnehmen'))+'</div>')),{image:photo});
+}
 page('/ueber-uns/','Über uns','Wie KALEM e.V. in Gifhorn entstand und wofür der Verein sich einsetzt.',
   lead('Über uns','Kultur Miteinander Erleben')+body(prose('<h2 id="about">Wer wir sind</h2>'+paragraphs(about[0])+
     '<h2 id="warum">Warum „Kalem“?</h2>'+paragraphs(about[1])+'<h2>Meilensteine</h2><ol class="timeline">'+
