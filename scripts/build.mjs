@@ -1,5 +1,6 @@
 import { membership, donations } from './membership.mjs';
 import { buildPortal } from './portal-build.mjs';
+import { publishedEvents } from './public-events.mjs';
 import { fallbackPhoto, photoFiles } from '../src/portal/event-photos.mjs';
 import { languages, localize, localizedPath, missing } from './languages.mjs';
 import { readFile as read, writeFile, readdir, mkdir, rm, copyFile } from 'node:fs/promises';
@@ -213,6 +214,16 @@ page('/404.html','Seite nicht gefunden','Die angeforderte Seite ist nicht verfü
   body('<p>'+link('/','Zur Startseite')+' · '+link('/veranstaltungen/','Zu den Veranstaltungen')+' · '+link('/kontakt/','Kontakt')+'</p>'),{noindex:true});
 const home = pages.find(page=>page.path==='/');
 home.content += '<div class="legacy-links"><a id="satzungModal" href="/satzung/">Satzung</a><a id="datenschutzModal" href="/datenschutz/">Datenschutz</a><a id="impressumModal" href="/impressum/">Impressum</a></div>';
+const cmsRoutes = Object.create(null);
+if (cmsPrimary) {
+  for (const event of await publishedEvents()) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(event.slug)) continue;
+    const path = '/veranstaltungen/'+event.slug+'/';
+    if (pages.some(item=>item.path===path)) continue;
+    cmsRoutes[event.slug]=path;
+    page(path,'Veranstaltungen','Veranstaltungen',lead('Veranstaltungen'),{cmsEvent:event});
+  }
+}
 const paths = new Set(pages.map(page=>page.path));
 const locales = Object.keys(languages);
 for (const item of pages) {
@@ -232,6 +243,7 @@ await Promise.all([
     pages.filter(page=>!page.noindex).flatMap(page=>locales.map(lang=>'<url><loc>'+site.domain+localizedPath(page.path,lang)+'</loc></url>')).join('')+'</urlset>\n'),
   writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+site.domain+'/sitemap.xml\n'),
   writeFile('dist/.nojekyll',''),writeFile('dist/CNAME',new URL(site.domain).hostname+'\n'),
+  writeFile('dist/event-routes.json',JSON.stringify(cmsRoutes)),
   writeFile('dist/site.webmanifest',JSON.stringify({name:site.name,short_name:'KALEM',lang:site.lang,start_url:'/',
     display:'standalone',background_color:'#F7F7F2',theme_color:'#183D36',icons:[192,512].map(size=>({src:'/android-chrome-'+size+'x'+size+'.png',sizes:size+'x'+size,type:'image/png'}))})),
   copyFile('images/paypal-mark.jpg','dist/media/paypal-mark.jpg'),copyFile('src/assets/site.css','dist/site.css'),copyFile('src/assets/site.mjs','dist/site.mjs')

@@ -24,6 +24,7 @@ async function load(){
  const rows=await result(db.from('events').select('id,title,slug,category,start_date,end_date,end_time,summary,status,legacy_id,event_media(kind,path,alt,position)').order('start_date'));
  const pendingPhotos=new Map();
  if(!rows.length)return;
+ const routes=await fetch('/event-routes.json').then(response=>response.ok?response.json():{}).catch(()=>({}));
  const home=document.querySelector('[data-home-events]');
  const root=home||document.querySelector('[data-filter]');
  if(!root)return;
@@ -38,7 +39,8 @@ async function load(){
   const target=home|| (archive?root:(ended?sections[sections.length-1]:sections[0]));
   target.querySelector(':scope > p:not([class])')?.remove();
   const card=el('article',null,{class:'event-row','data-item':'','data-year':r.start_date.slice(0,4),'data-category':r.category,'data-date':r.start_date});
-  const body=el('div');const h=el('h3');h.append(el('a',r.title,{href:base+'?event='+encodeURIComponent(r.slug)}));
+  const path=Object.hasOwn(routes,r.slug)?(lang==='de'?'':'/'+lang)+routes[r.slug]:base+'?event='+encodeURIComponent(r.slug);
+  const body=el('div');const h=el('h3');h.append(el('a',r.title,{href:path}));
   const date=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}).format(new Date(r.start_date+'T12:00:00Z'));
   body.append(el('time',date,{datetime:r.start_date,class:'eyebrow'}),h,el('p',r.summary));card.append(picture,body);
   const media=r.event_media||[];
