@@ -1,6 +1,6 @@
 import {db,el,result,past,renderEvent} from './shared.mjs';
 import {coverEditor} from './cover-editor.mjs';
-import {savedAlbum} from './event-album.mjs';
+import {matchAlbumPhotos,savedAlbum} from './event-album.mjs';
 import {projectMedia,projectPhotoSource,projectPhotoUrls} from './project-photos.mjs';
 const main=document.querySelector('main'),nav=document.querySelector('#admin-nav'),notice=document.querySelector('#notice');
 let profile,events=[],version=0;
@@ -129,18 +129,45 @@ async function mediaView(row){
   await mediaView(row);
  }
  picker.onchange=run(()=>upload(picker.files));picker.ondragover=e=>e.preventDefault();picker.ondrop=run(async e=>{e.preventDefault();await upload(e.dataTransfer.files);});
+ const bucket=db.storage.from('event-media');
+ const signed=items.length?await result(bucket.createSignedUrls(items.map(item=>item.path),3600)):[];
+ const urls=new Map(signed.filter(item=>item.signedUrl).map(item=>[item.path,item.signedUrl]));
+ const images=items.filter(item=>item.kind!=='documents'&&urls.has(item.path));
+ const matches=await matchAlbumPhotos(saved?.photos??[],images.map(item=>urls.get(item.path)));
+ const suggestions=new Map();
+ for(const item of images){
+  const photo=matches.get(urls.get(item.path));
+  if(!photo)continue;
+  const title=photo.querySelector('figcaption h3')?.textContent?.trim();
+  const description=photo.querySelector('figcaption p')?.textContent?.trim();
+  if ((!item.title&&title)||(!item.description&&description)) suggestions.set(item.id,{title,description});
+ }
+ if(suggestions.size) main.append(button('Vorgeschlagene Beschriftungen speichern',async()=>{
+  for(const item of items){
+   const suggestion=suggestions.get(item.id);
+   if(!suggestion)continue;
+   for(const field of ['title','description']){
+    if(item[field]||!suggestion[field])continue;
+    const query=db.from('event_media').update({[field]:suggestion[field]}).eq('id',item.id);
+    await result(item[field]===null?query.is(field,null):query.eq(field,item[field]??''));
+   }
+  }
+  await mediaView(row);notify('Vorgeschlagene Beschriftungen gespeichert.');
+ }));
  for(const m of items){const box=el('article');main.append(box);
-  box.append(el('h3',m.title||(m.kind==='cover'?'Titelbild':m.kind==='gallery'?'Galeriebild':'Flyer')));
-  const signed=await result(db.storage.from('event-media').createSignedUrl(m.path,60));
-  box.append(m.kind==='documents'?el('a','PDF öffnen',{href:signed.signedUrl}):el('img',null,{src:signed.signedUrl,alt:m.alt,width:'160'}));
+  const suggestion=suggestions.get(m.id);
+  box.append(el('h3',m.title||suggestion?.title||(m.kind==='cover'?'Titelbild':m.kind==='gallery'?'Galeriebild':'Flyer')));
+  const url=urls.get(m.path);
+  if(url)box.append(m.kind==='documents'?el('a','PDF öffnen',{href:url}):el('img',null,{src:url,alt:m.alt,width:'160'}));
+  else box.append(el('p','Dateivorschau derzeit nicht verfügbar.'));
   const fields=form(async data=>{
    const values=Object.fromEntries([...data].map(([key,value])=>[key,value.trim()]));
    await result(db.from('event_media').update({...values,position:Number(values.position)}).eq('id',m.id));
    await mediaView(row);notify('Medienangaben gespeichert.');
   });
   fields.className='media-fields';
-  input(fields,'Bildtitel','title','text',m.title).maxLength=160;
-  input(fields,'Bildbeschreibung','description','textarea',m.description).maxLength=2000;
+  input(fields,'Bildtitel','title','text',m.title||suggestion?.title).maxLength=160;
+  input(fields,'Bildbeschreibung','description','textarea',m.description||suggestion?.description).maxLength=2000;
   input(fields,'Alternativtext für Screenreader','alt','text',m.alt).maxLength=1000;
   const pos=input(fields,'Reihenfolge','position','number',m.position);
   pos.min=0;pos.step=1;pos.required=true;

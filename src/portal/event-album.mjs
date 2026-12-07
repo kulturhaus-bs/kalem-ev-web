@@ -27,13 +27,15 @@ async function thumbnail(url) {
   } catch { return null; }
 }
 
-export async function duplicateGalleryUrls(saved, uploaded) {
-  if (!saved.length || !uploaded.length) return new Set();
+export async function matchAlbumPhotos(saved, uploaded) {
+  if (!saved.length || !uploaded.length) return new Map();
   const originals=await Promise.all(saved.map(photo=>thumbnail(photo.querySelector('img')?.src)));
   const matches=await Promise.all(uploaded.map(async url=>{
     const pixels=await thumbnail(url);
     if (!pixels) return null;
-    return originals.some(original=>original && pixels.reduce((sum,value,i)=>sum+Math.abs(value-original[i]),0)/pixels.length<5) ? url : null;
+    const candidates=originals.flatMap((original,index)=>original &&
+      pixels.reduce((sum,value,i)=>sum+Math.abs(value-original[i]),0)/pixels.length<5 ? [saved[index]] : []);
+    return candidates.length===1 ? [url,candidates[0]] : null;
   }));
-  return new Set(matches.filter(Boolean));
+  return new Map(matches.filter(Boolean));
 }

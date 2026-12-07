@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import {duplicateGalleryUrls} from './event-album.mjs';
+import {matchAlbumPhotos} from './event-album.mjs';
 export const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:location.pathname==='/admin/',storage:sessionStorage,detectSessionInUrl:location.pathname==='/admin/',storageKey:location.pathname==='/admin/'?'kalem-staff':'kalem-public'}});
 export function el(tag,text,attrs={}) {
  const node=document.createElement(tag);
@@ -95,7 +95,7 @@ export async function renderEvent(root,row,media=[],lang='de',{actions,legacy}={
  if(cover)gallery.append(eventPhoto(cover,label('Veranstaltungsbild','Event photo','Etkinlik görseli'),urls.get(cover.path)));
  const photos=ordered.filter(item=>item.kind==='gallery'&&urls.has(item.path));
  gallery.append(...(legacy?.photos??[]));
- const duplicates=await duplicateGalleryUrls(legacy?.photos??[],photos.map(item=>urls.get(item.path)));
+ const duplicates=await matchAlbumPhotos(legacy?.photos??[],photos.map(item=>urls.get(item.path)));
  photos.filter(item=>!duplicates.has(urls.get(item.path))).forEach((item,index)=>gallery.append(eventPhoto(item,label('Foto','Photo','Fotoğraf')+' '+(index+1),urls.get(item.path))));
  if(gallery.childElementCount){
   const album=el('section',null,{'data-event-album':''});
