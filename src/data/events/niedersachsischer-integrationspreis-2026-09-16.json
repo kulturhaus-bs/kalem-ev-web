@@ -5,6 +5,18 @@
   "startDate": "2026-09-16",
   "category": "Vereinsleben",
   "description": "Die Vereinschronik zeigt die Veranstaltung im Alten Rathaus in Hannover.",
-  "image": "images/vereinschronik/seite-55.webp",
-  "imageAlt": "Vereinschronik: Niedersächsischer Integrationspreis"
+  "image": "images/veranstaltungen/niedersachsischer-integrationspreis-2026-09-16/01-preisverleihung-im-alten-rathaus.webp",
+  "imageAlt": "Preisverleihung im Alten Rathaus",
+  "gallery": [
+    "images/veranstaltungen/niedersachsischer-integrationspreis-2026-09-16/01-preisverleihung-im-alten-rathaus.webp",
+    "images/veranstaltungen/niedersachsischer-integrationspreis-2026-09-16/02-begegnungen-bei-der-preisverleihung.webp"
+  ],
+  "galleryAlt": [
+    "Preisverleihung im Alten Rathaus",
+    "Begegnungen bei der Preisverleihung"
+  ],
+  "galleryCaptions": [
+    "Die Veranstaltung zum Niedersächsischen Integrationspreis 2026 in Hannover.",
+    "Bekannte Gesichter aus dem Landkreis Gifhorn treffen sich in Hannover."
+  ]
 }

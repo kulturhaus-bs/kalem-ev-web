@@ -5,14 +5,29 @@
   "startDate": "2025-07-08",
   "category": "Kultur und Begegnung",
   "description": "Der Abend stand im Zeichen des Teilens und der Gemeinschaft.",
-  "image": "images/vereinschronik/seite-16.webp",
-  "imageAlt": "Vereinschronik: Aşure-Tag",
+  "image": "images/veranstaltungen/asure-tag-2025-07-08/01-gemeinsam-beim-asure-tag.webp",
+  "imageAlt": "Gemeinsam beim Aşure-Tag",
   "gallery": [
-    "images/vereinschronik/seite-17.webp"
+    "images/veranstaltungen/asure-tag-2025-07-08/01-gemeinsam-beim-asure-tag.webp",
+    "images/veranstaltungen/asure-tag-2025-07-08/02-im-gesprach-beim-essen.webp",
+    "images/veranstaltungen/asure-tag-2025-07-08/03-gemeinsame-tafel.webp",
+    "images/veranstaltungen/asure-tag-2025-07-08/04-asure-und-austausch.webp",
+    "images/veranstaltungen/asure-tag-2025-07-08/05-vorbereitete-tafel.webp"
   ],
   "galleryAlt": [
-    "Eindrücke von Aşure-Tag"
+    "Gemeinsam beim Aşure-Tag",
+    "Im Gespräch beim Essen",
+    "Gemeinsame Tafel",
+    "Aşure und Austausch",
+    "Vorbereitete Tafel"
   ],
   "startTime": "18:00",
-  "venue": "Im Heidland 11B, 38518 Gifhorn"
+  "venue": "Im Heidland 11B, 38518 Gifhorn",
+  "galleryCaptions": [
+    "Die Gäste kommen an einer langen Tafel zusammen.",
+    "Beim gemeinsamen Essen entstehen Begegnungen.",
+    "Die Teilnehmenden sitzen zusammen im Vereinsraum.",
+    "Ein Vortrag begleitet den gemeinsamen Abend.",
+    "Der Tisch ist für die Veranstaltung festlich vorbereitet."
+  ]
 }

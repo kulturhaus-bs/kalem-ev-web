@@ -48,7 +48,11 @@
       "images/blog/bildungsreisen/00-bildungsreisen.png",
       "images/blog/bildungsreisen/01.jpg",
       "images/blog/bildungsreisen/02.jpg",
-      "images/vereinschronik/seite-18.webp"
+      "images/vereinschronik/seite-18.webp",
+      "images/projekte/bildungsreisen/01-lowen-im-serengeti-park.webp",
+      "images/projekte/bildungsreisen/02-ankunft-am-serengeti-park.webp",
+      "images/projekte/bildungsreisen/03-nashorner-im-serengeti-park.webp",
+      "images/projekte/bildungsreisen/04-ausblick-auf-den-parksee.webp"
     ],
     "slug": "bildungsreisen",
     "category": "Bildung",
@@ -59,7 +63,21 @@
       "Reisegruppe steigt mit Rucksäcken aus einem Bus",
       "Frau mit Smartphone vor einem Säulengang",
       "Frau mit aufgefalteter Karte auf einer Straße",
-      "Serengeti-Park: Löwen, Nashörner und das Parkgelände"
+      "Serengeti-Park: Löwen, Nashörner und das Parkgelände",
+      "Löwen im Serengeti-Park",
+      "Ankunft am Serengeti-Park",
+      "Nashörner im Serengeti-Park",
+      "Ausblick auf den Parksee"
+    ],
+    "galleryCaptions": [
+      "",
+      "",
+      "",
+      "",
+      "Löwen ruhen im Grünen im Serengeti-Park.",
+      "Die Einfahrt markiert den Beginn des Ausflugs.",
+      "Zwei Nashörner grasen auf einer offenen Wiese.",
+      "Das Riesenrad spiegelt sich im Wasser des Parks."
     ]
   },
   {

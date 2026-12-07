@@ -5,14 +5,23 @@
   "startDate": "2025-03-13",
   "category": "Kultur und Begegnung",
   "description": "Beim zweiten Märztermin kamen Gäste zum gemeinsamen Fastenbrechen und Austausch zusammen.",
-  "image": "images/vereinschronik/seite-8.webp",
-  "imageAlt": "Vereinschronik: Iftar am Tisch der Einheit",
+  "image": "images/veranstaltungen/iftar-am-tisch-der-einheit-2025-03-13/01-willkommen-zum-fastenbrechen.webp",
+  "imageAlt": "Willkommen zum Fastenbrechen",
   "gallery": [
-    "images/vereinschronik/seite-9.webp"
+    "images/veranstaltungen/iftar-am-tisch-der-einheit-2025-03-13/01-willkommen-zum-fastenbrechen.webp",
+    "images/veranstaltungen/iftar-am-tisch-der-einheit-2025-03-13/02-vor-dem-gemeinsamen-essen.webp",
+    "images/veranstaltungen/iftar-am-tisch-der-einheit-2025-03-13/03-gemeinsam-am-ramadan-tisch.webp"
   ],
   "galleryAlt": [
-    "Eindrücke von Iftar am Tisch der Einheit"
+    "Willkommen zum Fastenbrechen",
+    "Vor dem gemeinsamen Essen",
+    "Gemeinsam am Ramadan-Tisch"
   ],
   "startTime": "18:00",
-  "venue": "Im Heidland 11B, 38518 Gifhorn"
+  "venue": "Im Heidland 11B, 38518 Gifhorn",
+  "galleryCaptions": [
+    "Der Saal ist für den gemeinsamen Abend gedeckt.",
+    "Die Teilnehmenden treffen sich im vorbereiteten Saal.",
+    "Die Gäste sitzen zusammen und verfolgen das Abendprogramm."
+  ]
 }

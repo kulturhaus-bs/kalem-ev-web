@@ -52,6 +52,36 @@ test('Veranstaltungssuche, Jahresfilter, Kategorie und Zurücksetzen',async ({pa
   await page.goto('/veranstaltungen/archiv/');
   await expect(page.getByRole('link',{name:'Interkultureller Leseclub',exact:true})).toBeVisible();
 });
+test('Startseitenbuttons passen aufs Handy und öffnen Spendeninfos auf einer eigenen Seite',async ({page})=>{
+  await page.setViewportSize({width:320,height:780});
+  for (const prefix of ['', '/app']){
+    for (const locale of ['', '/en', '/tr']){
+      const base=prefix+locale;
+      await page.goto(base+'/');
+      const actions=page.locator('.hero-actions');
+      await expect(actions.locator('.button:visible')).toHaveCount(4);
+      expect(await actions.evaluate(el=>el.scrollWidth===el.clientWidth)).toBe(true);
+      const [first,second,third,fourth]=await actions.locator('.button:visible').evaluateAll(buttons=>buttons.map(button=>button.offsetTop));
+      expect(second).toBe(first);
+      expect(fourth).toBe(third);
+      expect(third).toBeGreaterThan(first);
+      await expect(actions.locator('.app-install-button img')).toHaveAttribute('src','/android-chrome-192x192.png');
+      const donate=actions.locator('.button-donate');
+      await expect(donate).toHaveAttribute('href',base+'/spenden/');
+      await expect(donate).not.toContainText('♡');
+      await expect(page.locator('.header-inner a[href$="/spenden/"], main .paypal-link')).toHaveCount(0);
+      await expect(page.getByText('IBAN',{exact:true})).toHaveCount(0);
+      await donate.click();
+      await expect(page.getByText('IBAN',{exact:true})).toBeVisible();
+      await expect(page.locator('.header-inner a[href$="/spenden/"]')).toHaveCount(0);
+    }
+  }
+  await page.goto('/app/');
+  await expect(page.locator('#app-install')).toBeVisible();
+  await page.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));
+  await expect(page.locator('#app-install')).toBeHidden();
+  await expect(page.locator('.hero-actions .button-donate')).toBeVisible();
+});
 test('Fotoansicht per Tastatur, Escape und Fokuswiederherstellung',async ({page})=>{
   await page.goto('/projekte/coding-kurse/');
   const photo = page.locator('[data-photo]').first();
@@ -75,7 +105,7 @@ test('Öffentliche Inhalte und Navigation funktionieren ohne JavaScript',async (
   await expect(page.locator('h1')).toHaveText('Interkultureller Leseclub');
   await context.close();
 });
-for (const path of ['/','/veranstaltungen/','/iftar-anmeldung-2027/','/projekte/coding-kurse/','/satzung/','/kontakt/']) {
+for (const path of ['/','/ueber-uns/','/veranstaltungen/','/iftar-anmeldung-2027/','/projekte/coding-kurse/','/satzung/','/kontakt/']) {
   test('axe '+path,async ({page})=>{
     await page.goto(path);
     const result = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();

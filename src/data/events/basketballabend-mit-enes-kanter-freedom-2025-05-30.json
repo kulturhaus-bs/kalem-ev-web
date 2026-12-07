@@ -5,8 +5,26 @@
   "startDate": "2025-05-30",
   "category": "Freizeit",
   "description": "In der Sporthalle Flutmulde in Gifhorn standen Training, das Basketballspiel Bump und Autogramme auf dem Programm.",
-  "image": "images/vereinschronik/seite-14.webp",
-  "imageAlt": "Vereinschronik: Basketballabend mit Enes Kanter Freedom",
+  "image": "images/veranstaltungen/basketballabend-mit-enes-kanter-freedom-2025-05-30/01-bericht-uber-den-basketballabend.webp",
+  "imageAlt": "Bericht über den Basketballabend",
   "startTime": "18:30",
-  "venue": "Sporthalle Flutmulde, Gifhorn"
+  "venue": "Sporthalle Flutmulde, Gifhorn",
+  "gallery": [
+    "images/veranstaltungen/basketballabend-mit-enes-kanter-freedom-2025-05-30/01-bericht-uber-den-basketballabend.webp",
+    "images/veranstaltungen/basketballabend-mit-enes-kanter-freedom-2025-05-30/02-besuch-in-der-turnhalle.webp",
+    "images/veranstaltungen/basketballabend-mit-enes-kanter-freedom-2025-05-30/03-begegnung-mit-jungen-basketballfans.webp",
+    "images/veranstaltungen/basketballabend-mit-enes-kanter-freedom-2025-05-30/04-basketball-und-autogramme.webp"
+  ],
+  "galleryAlt": [
+    "Bericht über den Basketballabend",
+    "Besuch in der Turnhalle",
+    "Begegnung mit jungen Basketballfans",
+    "Basketball und Autogramme"
+  ],
+  "galleryCaptions": [
+    "Ein Zeitungsbericht blickt auf den Besuch von Enes Kanter Freedom zurück.",
+    "Enes Kanter Freedom begegnet jungen Gästen in Gifhorn.",
+    "Jugendliche treffen den ehemaligen NBA-Spieler.",
+    "Ein Social-Media-Beitrag zeigt Eindrücke aus der Turnhalle."
+  ]
 }

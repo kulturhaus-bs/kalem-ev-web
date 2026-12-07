@@ -62,6 +62,7 @@ export function sortEvents(events, now) {
   return { upcoming:selected('upcoming'), past:selected('past').reverse(), notice:selected('notice') };
 }
 const icsText = value => String(value).replaceAll('\\','\\\\').replace(/\r?\n/g,'\\n').replaceAll(',','\\,').replaceAll(';','\\;');
+const utf8 = new TextEncoder();
 export function calendar(event, domain, now = new Date()) {
   const compact = value => value.replace(/[-:]/g,'');
   const nextDay = date => new Date(Date.parse(date) + 86400000).toISOString().slice(0,10);
@@ -84,7 +85,7 @@ export function calendar(event, domain, now = new Date()) {
   return lines.map(line => {
     let output = '', bytes = 0;
     for (const character of line) {
-      const size = Buffer.byteLength(character);
+      const size = utf8.encode(character).length;
       if (bytes + size > 75) { output += '\r\n '; bytes = 1; }
       output += character;
       bytes += size;

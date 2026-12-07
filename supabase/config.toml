@@ -7,3 +7,5 @@ enable_signup = false
 verify_jwt = false
 [functions.upload-event-media]
 verify_jwt = false
+[functions.kalem-push]
+verify_jwt = false

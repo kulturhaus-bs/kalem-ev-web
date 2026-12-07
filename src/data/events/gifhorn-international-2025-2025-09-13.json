@@ -5,15 +5,24 @@
   "startDate": "2025-09-13",
   "category": "Kultur und Begegnung",
   "description": "Beim zehnten Kulturfest der Gifhorner Zuwanderer gab es Musik, Tanz, Speisen und Informationsstände.",
-  "image": "images/vereinschronik/seite-20.webp",
-  "imageAlt": "Vereinschronik: Gifhorn International 2025",
+  "image": "images/veranstaltungen/gifhorn-international-2025-2025-09-13/03-stande-in-der-fu-gangerzone.webp",
+  "imageAlt": "Stände in der Fußgängerzone",
   "gallery": [
-    "images/vereinschronik/seite-21.webp"
+    "images/veranstaltungen/gifhorn-international-2025-2025-09-13/03-stande-in-der-fu-gangerzone.webp",
+    "images/veranstaltungen/gifhorn-international-2025-2025-09-13/01-kalem-beim-kulturfest.webp",
+    "images/veranstaltungen/gifhorn-international-2025-2025-09-13/02-begegnungen-beim-kulturfest.webp"
   ],
   "galleryAlt": [
-    "Eindrücke von Gifhorn International 2025"
+    "Stände in der Fußgängerzone",
+    "KALEM beim Kulturfest",
+    "Begegnungen beim Kulturfest"
   ],
   "startTime": "10:00",
   "endTime": "17:00",
-  "venue": "Fußgängerzone Gifhorn"
+  "venue": "Fußgängerzone Gifhorn",
+  "galleryCaptions": [
+    "Vereine und Initiativen präsentieren ihre Angebote.",
+    "Das KALEM-Team steht mit dem Vereinsbanner in der Gifhorner Fußgängerzone.",
+    "Besucher und Gäste kommen am KALEM-Stand ins Gespräch."
+  ]
 }

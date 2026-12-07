@@ -5,6 +5,15 @@
   "startDate": "2026-06-01",
   "category": "Vereinsleben",
   "description": "Die Vereinschronik dokumentiert die Ehrenamtsgala mit einem Gruppenfoto und Eindrücken aus dem Saal.",
-  "image": "images/vereinschronik/seite-39.webp",
-  "imageAlt": "Vereinschronik: Ehrenamtsgala"
+  "image": "images/veranstaltungen/ehrenamtsgala-2026-06-01/01-engagement-wird-sichtbar.webp",
+  "imageAlt": "Engagement wird sichtbar",
+  "gallery": [
+    "images/veranstaltungen/ehrenamtsgala-2026-06-01/01-engagement-wird-sichtbar.webp"
+  ],
+  "galleryAlt": [
+    "Engagement wird sichtbar"
+  ],
+  "galleryCaptions": [
+    "Ehrenamtlich Engagierte kommen zur gemeinsamen Ehrung zusammen."
+  ]
 }

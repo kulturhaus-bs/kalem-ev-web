@@ -4,16 +4,17 @@ import { existsSync,readFileSync,readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { load } from 'cheerio';
 const domain = 'https://kalem-ev.de';
+const verificationFile = 'googlef89358da9d166450.html';
 const parse = path => load(readFileSync(path,'utf8'));
 const targets = new Map(readdirSync('dist',{recursive:true})
-  .filter(name=>name.endsWith('.html')).map(name=>{
+  .filter(name=>name.endsWith('.html') && name!==verificationFile).map(name=>{
     const route = ('/'+name.replaceAll('\\','/')).replace(/index\.html$/,'');
     return [route,parse(join('dist',name))];
   }));
 test('Produktionsseiten, interne Links, Assets, Sprungmarken und Metadaten',()=>{
   assert.ok(targets.size >= 23);
   for (const [route,$] of targets) {
-    const lang = route.match(/^\/(en|tr)\//)?.[1] ?? 'de';
+    const lang = route.match(/^\/(?:app\/)?(en|tr)\//)?.[1] ?? 'de';
     assert.equal($('html').attr('lang'),lang,route);
     if(route!=='/admin/'){
       assert.equal($('.language-picker a').length,3,route);
@@ -55,6 +56,7 @@ test('Sitemap, robots.txt, CNAME, Satzung und öffentliche Dateien',()=>{
   for (const [route,$] of targets) assert.equal(urls.includes(domain+route),!$('meta[name="robots"]').attr('content').includes('noindex'),route);
   assert.match(readFileSync('dist/robots.txt','utf8'),/Sitemap: https:\/\/kalem-ev.de\/sitemap.xml/);
   assert.equal(readFileSync('dist/CNAME','utf8').trim(),'kalem-ev.de');
+  assert.equal(readFileSync('dist/'+verificationFile,'utf8').trimEnd(),'google-site-verification: '+verificationFile);
   assert.equal(targets.get('/satzung/')('main h2').length,15);
   for (const path of ['dist/docs','dist/src','dist/.github','dist/package.json']) assert.ok(!existsSync(path),path);
 });
@@ -67,8 +69,19 @@ test('Iftar-Einladung ist ausschließlich über den Direktlink erreichbar',()=>{
   assert.ok(!existsSync('dist/veranstaltungen/2027/iftar-abend'));
   assert.ok(!existsSync('dist'+path+'termin.ics'));
   for (const [route,$] of targets) {
-    if (route.replace(/^\/(en|tr)(?=\/)/,'') !== path) assert.ok(!$.html().includes(path),route);
+    if (route.replace(/^\/app(?=\/)/,'').replace(/^\/(en|tr)(?=\/)/,'') !== path) assert.ok(!$.html().includes(path),route);
     else assert.match($('meta[name="robots"]').attr('content'),/noindex/);
   }
   assert.ok(!readFileSync('dist/sitemap.xml','utf8').includes(path));
+});
+
+test('Besucher-App behält Navigation, Sprache und Installation unter /app/',()=>{
+  assert.equal(targets.get('/app/')('.header-inner #push-control').length,1);
+  assert.equal(targets.get('/')('#push-control').length,0);
+  assert.equal(targets.get('/app/en/')('#navigation a[href="/app/en/veranstaltungen/"]').length,1);
+  const manifest=JSON.parse(readFileSync('dist/app/site.webmanifest','utf8'));
+  assert.equal(manifest.scope,'/app/');
+  assert.equal(manifest.start_url,'/app/');
+  const [android]=JSON.parse(readFileSync('dist/.well-known/assetlinks.json','utf8'));
+  assert.equal(android.target.package_name,'de.kalemev.meinkalem');
 });

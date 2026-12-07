@@ -1,0 +1,66 @@
+{
+  "title": "BEARBEITEN",
+  "note": "Diese Aufnahmen sind noch keiner Veranstaltung sicher zugeordnet.",
+  "photos": [
+    {
+      "image": "images/veranstaltungen/bearbeiten/01-besuchergruppe-im-parlamentsgebaude.webp",
+      "title": "BEARBEITEN",
+      "description": "Besuchergruppe im Parlamentsgebäude"
+    },
+    {
+      "image": "images/veranstaltungen/bearbeiten/02-plenarsaal-mit-abgeordneten.webp",
+      "title": "BEARBEITEN",
+      "description": "Plenarsaal mit Abgeordneten"
+    },
+    {
+      "image": "images/veranstaltungen/bearbeiten/03-blick-auf-das-plenum.webp",
+      "title": "BEARBEITEN",
+      "description": "Blick auf das Plenum"
+    },
+    {
+      "image": "images/veranstaltungen/bearbeiten/04-teilnehmende-bei-einem-politischen-austausch.webp",
+      "title": "BEARBEITEN",
+      "description": "Teilnehmende bei einem politischen Austausch"
+    },
+    {
+      "image": "images/veranstaltungen/bearbeiten/05-ehrenamtliche-mit-kindern-bei-einer-essensausgabe.webp",
+      "title": "BEARBEITEN",
+      "description": "Ehrenamtliche mit Kindern bei einer Essensausgabe"
+    },
+    {
+      "image": "images/veranstaltungen/bearbeiten/06-personliche-begegnung-bei-einer-hilfsaktion.webp",
+      "title": "BEARBEITEN",
+      "description": "Persönliche Begegnung bei einer Hilfsaktion"
+    },
+    {
+      "image": "images/veranstaltungen/bearbeiten/07-wassertank-und-gebaude-einer-hilfsaktion.webp",
+      "title": "BEARBEITEN",
+      "description": "Wassertank und Gebäude einer Hilfsaktion"
+    },
+    {
+      "image": "images/veranstaltungen/bearbeiten/08-redner-auf-einer-buhne-mit-kalem-prasentation.webp",
+      "title": "BEARBEITEN",
+      "description": "Redner auf einer Bühne mit KALEM-Präsentation"
+    },
+    {
+      "image": "images/veranstaltungen/bearbeiten/09-zwei-gaste-bei-einer-veranstaltung.webp",
+      "title": "BEARBEITEN",
+      "description": "Zwei Gäste bei einer Veranstaltung"
+    },
+    {
+      "image": "images/veranstaltungen/bearbeiten/10-dankesnachricht-von-klare-kante.webp",
+      "title": "BEARBEITEN",
+      "description": "Dankesnachricht von Klare Kante"
+    },
+    {
+      "image": "images/veranstaltungen/bearbeiten/11-gruppenbild-nach-einem-austausch.webp",
+      "title": "BEARBEITEN",
+      "description": "Gruppenbild nach einem Austausch."
+    },
+    {
+      "image": "images/veranstaltungen/bearbeiten/12-gesprach-in-einer-veranstaltungshalle.webp",
+      "title": "BEARBEITEN",
+      "description": "Gespräch in einer Veranstaltungshalle."
+    }
+  ]
+}

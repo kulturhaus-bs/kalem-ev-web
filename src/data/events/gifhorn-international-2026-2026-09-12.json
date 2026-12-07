@@ -5,15 +5,27 @@
   "startDate": "2026-09-12",
   "category": "Kultur und Begegnung",
   "description": "Das elfte Kulturfest der Gifhorner Zuwanderer bot Musik, Tanz, Speisen und Informationsstände.",
-  "image": "images/vereinschronik/seite-53.webp",
-  "imageAlt": "Vereinschronik: Gifhorn International 2026",
+  "image": "images/veranstaltungen/gifhorn-international-2026-2026-09-12/01-kalem-stand-und-gaste.webp",
+  "imageAlt": "KALEM-Stand und Gäste",
   "gallery": [
-    "images/vereinschronik/seite-54.webp"
+    "images/veranstaltungen/gifhorn-international-2026-2026-09-12/01-kalem-stand-und-gaste.webp",
+    "images/veranstaltungen/gifhorn-international-2026-2026-09-12/02-turkischer-kaffee-am-stand.webp",
+    "images/veranstaltungen/gifhorn-international-2026-2026-09-12/03-informationen-am-kalem-stand.webp",
+    "images/veranstaltungen/gifhorn-international-2026-2026-09-12/04-marmorierkunst-zum-mitmachen.webp"
   ],
   "galleryAlt": [
-    "Eindrücke von Gifhorn International 2026"
+    "KALEM-Stand und Gäste",
+    "Türkischer Kaffee am Stand",
+    "Informationen am KALEM-Stand",
+    "Marmorierkunst zum Mitmachen"
   ],
   "startTime": "10:00",
   "endTime": "15:00",
-  "venue": "Fußgängerzone Gifhorn"
+  "venue": "Fußgängerzone Gifhorn",
+  "galleryCaptions": [
+    "Vereinsvertreter begrüßen Gäste beim Kulturfest.",
+    "Kaffee wird traditionell im heißen Sand zubereitet.",
+    "Besucher informieren sich am Stand des Vereins.",
+    "Am Stand gestalten Gäste bunte Muster im Wasserbad."
+  ]
 }

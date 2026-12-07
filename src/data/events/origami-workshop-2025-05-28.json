@@ -5,15 +5,30 @@
   "startDate": "2025-05-28",
   "category": "Bildung",
   "description": "Beim gemeinsamen Papierfalten entstanden farbige Origami-Arbeiten.",
-  "image": "images/vereinschronik/seite-12.webp",
-  "imageAlt": "Vereinschronik: Origami-Workshop",
+  "image": "images/veranstaltungen/origami-workshop-2025-05-28/01-origami-in-der-gruppe.webp",
+  "imageAlt": "Origami in der Gruppe",
   "gallery": [
-    "images/vereinschronik/seite-13.webp"
+    "images/veranstaltungen/origami-workshop-2025-05-28/01-origami-in-der-gruppe.webp",
+    "images/veranstaltungen/origami-workshop-2025-05-28/02-kreativ-am-tisch.webp",
+    "images/veranstaltungen/origami-workshop-2025-05-28/03-farbenfrohe-papierkunst.webp",
+    "images/veranstaltungen/origami-workshop-2025-05-28/04-gemeinsam-gestalten.webp",
+    "images/veranstaltungen/origami-workshop-2025-05-28/05-kreative-vorbereitung.webp"
   ],
   "galleryAlt": [
-    "Eindrücke von Origami-Workshop"
+    "Origami in der Gruppe",
+    "Kreativ am Tisch",
+    "Farbenfrohe Papierkunst",
+    "Gemeinsam gestalten",
+    "Kreative Vorbereitung"
   ],
   "startTime": "15:00",
   "endTime": "16:30",
-  "venue": "Im Heidland 11B, 38518 Gifhorn"
+  "venue": "Im Heidland 11B, 38518 Gifhorn",
+  "galleryCaptions": [
+    "Gemeinsam falten die Teilnehmenden farbige Papierformen.",
+    "Beim Workshop entstehen gefaltete Papierarbeiten.",
+    "Eine Teilnehmerin zeigt ein gefaltetes Papierobjekt.",
+    "Die Gruppe arbeitet an eigenen Origami-Ideen.",
+    "Papier und Materialien liegen für den Workshop bereit."
+  ]
 }

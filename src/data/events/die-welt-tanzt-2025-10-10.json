@@ -5,14 +5,23 @@
   "startDate": "2025-10-10",
   "category": "Kultur und Begegnung",
   "description": "Die Stabsstelle Integration des Landkreises Gifhorn lud zu Musik, Tanz und Aufführungen ein. Der Eintritt war frei.",
-  "image": "images/vereinschronik/seite-24.webp",
-  "imageAlt": "Vereinschronik: Die Welt tanzt!",
+  "image": "images/veranstaltungen/die-welt-tanzt-2025-10-10/01-tanz-auf-der-buhne.webp",
+  "imageAlt": "Tanz auf der Bühne",
   "gallery": [
-    "images/vereinschronik/seite-25.webp"
+    "images/veranstaltungen/die-welt-tanzt-2025-10-10/01-tanz-auf-der-buhne.webp",
+    "images/veranstaltungen/die-welt-tanzt-2025-10-10/02-austausch-mit-gasten.webp",
+    "images/veranstaltungen/die-welt-tanzt-2025-10-10/03-musik-auf-der-buhne.webp"
   ],
   "galleryAlt": [
-    "Eindrücke von Die Welt tanzt!"
+    "Tanz auf der Bühne",
+    "Austausch mit Gästen",
+    "Musik auf der Bühne"
   ],
   "startTime": "18:00",
-  "venue": "BSK Event Saal, Schützenplatz 3, 38518 Gifhorn"
+  "venue": "BSK Event Saal, Schützenplatz 3, 38518 Gifhorn",
+  "galleryCaptions": [
+    "Tänzerinnen und Tänzer zeigen traditionelle Kostüme.",
+    "Zwei Gesprächspartner begegnen sich während des Festes.",
+    "Eine Band sorgt für Live-Musik beim Kulturfest."
+  ]
 }

@@ -1,15 +1,20 @@
 import { membership, donations } from './membership.mjs';
 import { buildPortal } from './portal-build.mjs';
 import { publishedEvents } from './public-events.mjs';
+import { buildEventCovers } from './event-covers.mjs';
 import { fallbackPhoto, photoFiles } from '../src/portal/event-photos.mjs';
 import { languages, localize, localizedPath, missing } from './languages.mjs';
 import { readFile as read, writeFile, readdir, mkdir, rm, copyFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { createHash } from 'node:crypto';
+import { load } from 'cheerio';
 import { berlinClock, calendar, eventUrl, sortEvents, classify, registrationOpen, validateEvents } from './events.mjs';
 import { buildAssets, checkAsset, images, copyFlyer } from './assets.mjs';
-import { layout, escape as e, link, image, contact, legal } from './layout.mjs';
+import { layout, escape as e, link, image, contact, legal, socialLinks } from './layout.mjs';
 
 const data = async file => JSON.parse(await read('src/data/' + file + '.json','utf8'));
+const [siteStyles,appStyles]=await Promise.all(['site','visitor'].map(file=>read('src/assets/'+file+'.css')));
+const styleRevision=createHash('sha256').update(siteStyles).update(appStyles).digest('hex').slice(0,12);
 const [site, about, activities, projects, partners] = await Promise.all(['site','about','activities','projects','partners'].map(data));
 const publicPartners = partners.filter(partner => !partner.eventOnly && partner.visible !== false);
 const eventFiles = (await readdir('src/data/events')).filter(file => file.endsWith('.json')).sort();
@@ -25,10 +30,12 @@ const [firstVisit,...offers] = await data('visit');
 const visitCards = items => grid(items.map(item=>'<article class="tile"><h3>'+link(item.path,item.title)+'</h3><p>'+e(item.text)+'</p></article>'));
 const projectUrl = p => '/projekte/' + p.slug + '/';
 const buildingPhoto = 'images/vereinsgebaeude.webp';
-const allImages = ['images/logo.png',buildingPhoto,...photoFiles,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
-  ...activities.map(a=>a.image),...allEvents.flatMap(event=>[event.image,...(event.gallery??[])])];
+const allImages = ['images/logo.png',buildingPhoto,about.hero.image,...photoFiles,...projects.flatMap(p=>p.images),...partners.map(p=>p.logo),
+  ...activities.map(a=>a.image),...allEvents.flatMap(event=>[event.image,event.flyerImage,...(event.gallery??[])])];
 await rm('dist',{recursive:true,force:true});
 await buildAssets(allImages);
+const eventCovers=await buildEventCovers(allEvents.filter(event=>!event.directLink));
+await copyFile('googlef89358da9d166450.html','dist/googlef89358da9d166450.html');
 await mkdir('dist/downloads',{recursive:true});
 await copyFile('src/downloads/mitgliedsantrag-kalem.docx','dist/downloads/mitgliedsantrag-kalem.docx');
 
@@ -52,7 +59,8 @@ const eventDates = event => date(event.startDate)+(event.startTime?' · '+event.
 const filterAttributes = (year,category) => ' data-item data-year="'+e(year)+'" data-category="'+e(category)+'"';
 function eventCard(event) {
   return '<article class="event-row" data-legacy="'+e(event.id)+'" data-date="'+e(event.startDate)+'"'+filterAttributes(event.startDate.slice(0,4),event.category)+'>'+
-    image(event.image||event.gallery?.[0]||fallbackPhoto(event.category),event.image?event.imageAlt??'':'',{sizes:'(max-width: 700px) 100vw, 33vw'})+'<div><p class="eyebrow"><time datetime="'+event.startDate+'">'+date(event.startDate)+'</time> · '+e(event.category)+'</p>'+
+    '<a class="event-card-cover" href="'+e(eventUrl(event))+'" aria-hidden="true" tabindex="-1">'+
+    image(event.id,'',{sizes:'(max-width: 600px) 100vw, 33vw'})+'</a><div><p class="eyebrow"><time datetime="'+event.startDate+'">'+date(event.startDate)+'</time> · '+e(event.category)+'</p>'+
     '<h3>'+link(eventUrl(event),event.title)+'</h3>'+paragraphs([eventState(event),event.venue,event.description].filter(Boolean))+'</div>'+
     (registrationOpen(event,now)?button(eventUrl(event)+'#anmeldung','Zur Anmeldung'):'')+'</article>';
 }
@@ -67,30 +75,34 @@ function filters(items) {
 }
 const filterEvent = event => ({year:event.startDate.slice(0,4),category:event.category});
 const list = (items,empty) => items.length ? items.map(eventCard).join('') : '<p>'+e(empty)+'</p>';
-const gallery = (files, title, alt=[], captions=[]) => files?.length ? '<div class="photo-grid" data-gallery>'+files.map((file,i)=>{
+const gallery = (files, title, alt=[], captions=[], type='project', cover) => files?.length ? '<div class="photo-grid" data-gallery>'+files.map((file,i)=>{
   const label = alt[i] ?? (title+' – Foto '+(i+1));
-  return '<figure><a href="'+images.get(file).variants.at(-1).url+'" data-photo'+(captions[i]?' data-caption="'+e(captions[i])+'"':'')+'>'+image(file,label,{sizes:'(max-width: 700px) 48vw, 240px'})+'</a>'+(captions[i]?'<figcaption>'+e(captions[i])+'</figcaption>':'')+'</figure>';
+  const caption = type==='event' ? '<figcaption><h3>'+e(label)+'</h3>'+(captions[i]&&captions[i]!==label?'<p>'+e(captions[i])+'</p>':'')+'</figcaption>' :
+    (captions[i]?'<figcaption>'+e(captions[i])+'</figcaption>':'');
+  const attrs = type==='event' ? ' class="event-photo"'+(file===cover?' data-static-cover':'') : ' data-project-asset="'+e(file)+'" data-original-alt="'+e(label)+'" data-original-description="'+e(captions[i]??'')+'"';
+  return '<figure'+attrs+'><a href="'+images.get(file).variants.at(-1).url+'" data-photo'+(captions[i]?' data-caption="'+e(captions[i])+'"':'')+'>'+image(file,label,{sizes:'(max-width: 700px) 48vw, 240px'})+'</a>'+caption+'</figure>';
 }).join('')+'</div>' : '';
 const sponsors = items => grid(items.filter(p=>p.visible !== false).sort((a,b)=>(a.order??0)-(b.order??0)).map(p=>
   '<article class="partner">'+(p.logo?image(p.logo,'Logo von '+p.name,{sizes:'170px'}):'')+
   '<p><strong>'+(p.website?link(p.website,p.name):e(p.name))+'</strong></p>'+paragraphs([p.description].filter(Boolean))+'</article>'));
-const projectCard = p => '<article class="story"'+filterAttributes(p.year,p.category)+'><a href="'+projectUrl(p)+'" tabindex="-1" aria-hidden="true">'+
-  image(p.images[0],'',{sizes:'(max-width: 700px) 100vw, 33vw'})+'</a><p class="eyebrow">'+e(p.category)+'</p><h3>'+
-  link(projectUrl(p),p.title)+'</h3><p>'+e(p.period)+'</p></article>';
+const projectField = (name,value) => ' data-project-field="'+name+'" data-original="'+e(value??'')+'"';
+const projectCard = p => '<article class="story" data-project-card="'+e(p.slug)+'"'+filterAttributes(p.year,p.category)+'><a href="'+projectUrl(p)+'" data-project-cover="'+e(p.images[0]??'')+'" tabindex="-1" aria-hidden="true">'+
+  image(p.images[0],'',{sizes:'(max-width: 700px) 100vw, 33vw'})+'</a><p class="eyebrow"'+projectField('category',p.category)+'>'+e(p.category)+'</p><h3>'+
+  '<a href="'+projectUrl(p)+'"'+projectField('title',p.title)+'>'+e(p.title)+'</a></h3><p'+projectField('period',p.period)+'>'+e(p.period)+'</p></article>';
 const activityCard = a => '<article class="tile">'+image(a.image,a.imageAlt??'')+'<h3>'+e(a.title)+'</h3><p>'+e(a.description)+'</p>'+
   '<dl class="facts">'+[['Kategorie',a.category===a.title?'':a.category],['Zielgruppe',a.audience],['Ort',a.venue],['Termine',a.schedule],
     ['Teilnahme',a.requirements],['Kosten',a.fee],['Ansprechperson',a.contactPerson],['Status',a.status]].map(([k,v])=>meta(k,v)).join('')+'</dl>'+
   (a.registrationUrl?link(a.registrationUrl,'Zur Anmeldung'):'')+(a.contactUrl?link(a.contactUrl,'Kontakt zum Angebot'):'')+'</article>';
 const org = {'@context':'https://schema.org','@type':'Organization','@id':site.domain+'/#verein',name:site.name,url:site.domain,
-  logo:site.domain+images.get('images/logo.png').variants.at(-1).url,email:site.email,telephone:site.phoneUrl,sameAs:[site.instagram,site.whatsapp]};
+  logo:site.domain+images.get('images/logo.png').variants.at(-1).url,email:site.email,telephone:site.phoneUrl,sameAs:[site.instagram,site.facebook,site.whatsapp]};
 const featured = [...upcoming.filter(a=>a.featured),...upcoming.filter(a=>!a.featured)].slice(0,3).sort((a,b)=>upcoming.indexOf(a)-upcoming.indexOf(b));
 const recent = [...past.filter(event=>event.report).slice(0,2).map(eventCard),...projects.slice(0,3).map(projectCard)].slice(0,3);
 page('/','KALEM e.V. – Kulturverein in Gifhorn','KALEM e.V. fördert Bildung, Integration und kulturellen Austausch in Gifhorn. Entdecken Sie unsere Aktivitäten, Projekte und Veranstaltungen.',
   '<section class="hero"><div class="shell hero-grid"><div><p class="eyebrow">KALEM e.V. · Kulturverein in Gifhorn</p><h1>Kultur miteinander erleben.</h1>'+
-  '<p>Wir verbinden Menschen, fördern Bildung und schaffen Räume für Begegnung und kulturellen Austausch.</p><div class="actions">'+
-  button('/veranstaltungen/','Veranstaltungen entdecken')+button('/mitgliedsantrag/','Mitglied werden')+link('/spenden/','Spenden')+'</div></div><figure>'+
+  '<p>Wir verbinden Menschen, fördern Bildung und schaffen Räume für Begegnung und kulturellen Austausch.</p><div class="hero-actions">'+
+  link('/veranstaltungen/','Veranstaltungen entdecken','button hero-events')+
+  link('/mitgliedsantrag/','Mitglied werden','button button-outline')+link('/spenden/','Spenden','button button-donate')+'</div></div><figure>'+
   image(buildingPhoto,'Straßenansicht des KALEM-Vereinsgebäudes in Gifhorn',{priority:true,sizes:'240px'})+'<figcaption>Unser Vereinshaus in Gifhorn</figcaption></figure></div></section>'+
-  section('Unsere Vereinsarbeit unterstützen',donations(donationSettings)) +
   section('Gemeinsam in Gifhorn',prose('<p>Seit 2012 engagieren wir uns in Gifhorn für Bildung, Integration und den Austausch zwischen Kulturen.</p>'+
     '<p>Wir fördern Sprachkenntnisse, begleiten Menschen bei Fragen zu Schule, Beruf und Alltag und organisieren Angebote für Kinder, Jugendliche und Erwachsene.</p>'))+
   section('Kommende Veranstaltungen','<div data-home-events>'+list(featured,'Zurzeit sind keine kommenden Veranstaltungen veröffentlicht.')+'</div><p>'+link('/veranstaltungen/','Alle Veranstaltungen')+'</p>','tinted')+
@@ -107,12 +119,22 @@ for (const item of [firstVisit,...offers]) {
     '<div class="actions">'+button(item.link,item.label)+(item===firstVisit?'':link('/kontakt/','Kontakt aufnehmen'))+'</div>')),{image:photo});
 }
 page('/ueber-uns/','Über uns','Wie KALEM e.V. in Gifhorn entstand und wofür der Verein sich einsetzt.',
-  lead('Über uns','Kultur Miteinander Erleben')+body(prose('<h2 id="about">Wer wir sind</h2>'+paragraphs(about[0])+
-    '<h2 id="warum">Warum „Kalem“?</h2>'+paragraphs(about[1])+'<h2>Meilensteine</h2><ol class="timeline">'+
-    '<li><strong>2012</strong> Vereinsgründung in Gifhorn</li><li><strong>2023</strong> Unter anderem starten dokumentierte Angebote zur Sprachförderung, zum Programmieren und zur kreativen Bildung.</li>'+
-    '<li><strong>2025</strong> Satzungsfassung vom 9. Februar 2025</li></ol><h2>Wie der Verein organisiert ist</h2>'+
-    '<p>Die Organe des Vereins sind der Vorstand und die Mitgliederversammlung. Die Satzung regelt ihre Aufgaben und die Voraussetzungen für eine Mitgliedschaft.</p>'+
-    '<p>'+link('/satzung/','Vereinssatzung lesen')+' · '+link('/mitmachen/','Mitglied werden')+'</p>')));
+  '<section class="about-intro section"><div class="shell about-split"><div><p class="eyebrow">Über uns</p>'+
+  '<h1>'+e(about.hero.title)+'</h1><p>'+e(about.hero.description)+'</p><div class="actions">'+
+  link('/aktivitaeten/','Alle Aktivitäten','button button-outline')+link('/mitmachen/','Mitmachen','button about-outline')+
+  '</div></div><figure>'+image(about.hero.image,about.hero.imageAlt,{priority:true,sizes:'(max-width: 860px) 92vw, 40vw'})+
+  '<figcaption>'+e(about.hero.caption)+'</figcaption></figure></div></section>'+
+  '<section class="section"><div class="shell"><h2 id="about">'+e(about.examplesHeading)+'</h2><div class="about-examples">'+
+  about.examples.map(example=>'<article><h3>'+link(example.url,example.title)+'</h3><p>'+e(example.description)+'</p></article>').join('')+
+  '</div></div></section>'+
+  '<section class="section tinted"><div class="shell about-split about-story"><div><h2 id="warum">'+e(about.story.title)+'</h2>'+
+  paragraphs(about.story.paragraphs)+'</div><figure>'+
+  image(buildingPhoto,'Straßenansicht des KALEM-Vereinsgebäudes in Gifhorn',{sizes:'(max-width: 860px) 92vw, 36vw'})+
+  '<figcaption>Unser Vereinshaus in Gifhorn</figcaption></figure></div></section>'+
+  section(about.participation.title,prose(
+    '<p>'+e(about.participation.description)+'</p><div class="actions">'+button('/mitmachen/','Möglichkeiten kennenlernen')+
+    link('/satzung/','Vereinssatzung lesen')+'</div>')),
+  {image:about.hero.image});
 page('/aktivitaeten/','Aktivitäten','Bildungsangebote, kulturelle Begegnung und Beratung bei KALEM e.V.',
   lead('Aktivitäten','Unser Verein organisiert Kurse, Besuche, Ausstellungen, kulturelle Dialoge, Ethikkurse, Programmierkurse und E-Sport-Turniere.')+
   section('Angebote und Schwerpunkte',grid(activities.map(activityCard))+'<p>'+link('/kontakt/','Aktuelle Teilnahmebedingungen erfragen')+'</p>'));
@@ -129,10 +151,6 @@ page(archive,'Veranstaltungsarchiv','Vergangene Veranstaltungen von KALEM e.V. n
   {crumbs:eventCrumbs});
 for (const event of allEvents) {
   const url = eventUrl(event);
-  if(cmsPrimary && !event.directLink){
-    page(url,'Veranstaltungen','Veranstaltungen',lead('Veranstaltungen')+'<div data-legacy-detail="'+e(event.id)+'"></div>',{noindex:true});
-    continue;
-  }
   const eventPartners = partners.filter(p=>p.events?.includes(event.id));
   const open = registrationOpen(event,now);
   const upcomingEvent = classify(event,now)==='upcoming';
@@ -144,25 +162,32 @@ for (const event of allEvents) {
     await writeFile('dist'+url+'termin.ics',calendar(event,site.domain));
   }
   const flyer = await copyFlyer(event.flyer);
+  const album = (event.gallery??[])
+    .map((file,i)=>({file,alt:event.galleryAlt?.[i],caption:event.galleryCaptions?.[i]}))
+    .filter((photo,i,photos)=>photos.findIndex(other=>other.file===photo.file)===i);
+  if(event.image&&event.albumCover!==false&&!album.some(photo=>photo.file===event.image))
+    album.unshift({file:event.image,alt:event.imageAlt||event.title,caption:event.subtitle});
   const content = lead(event.title,event.subtitle)+body(prose(
-    (eventState(event)?'<p class="notice">'+e(eventState(event))+'</p>':'')+image(event.image,event.imageAlt??'',{priority:true})+
+    (eventState(event)?'<p class="notice">'+e(eventState(event))+'</p>':'')+paragraphs(event.description.split(/\n\s*\n/))+
     '<dl class="facts">'+meta('Datum',eventDates(event))+meta('Ort',event.venue)+meta('Adresse',event.address)+
     meta('Zielgruppe',event.audience)+meta('Teilnahmegebühr',event.fee)+meta('Veranstalter',event.organizer)+
     meta('Teilnehmende',event.attendance)+meta('Anmeldeschluss',event.registrationDeadline?date(event.registrationDeadline)+(event.registrationDeadlineTime?' · '+event.registrationDeadlineTime+' Uhr':''):'')+
-    '</dl>'+(event.directions?'<p>'+link(event.directions,'Route planen')+'</p>':'')+paragraphs([event.description])+
-    (event.program?.length?'<h2>Programm</h2><ul>'+event.program.map(item=>'<li>'+e(item)+'</li>').join('')+'</ul>':'')+
-    (event.report?'<h2 id="bericht">Veranstaltungsbericht</h2>'+paragraphs(event.report.split(/\n\s*\n/)):'')+
-    (flyer?'<p>'+link(flyer,'Veranstaltungsflyer öffnen')+'</p>':'')+actions+
+    '</dl>'+(event.directions?'<p data-event-extra>'+link(event.directions,'Route planen')+'</p>':'')+
+    (event.program?.length?'<section data-event-extra><h2>Programm</h2><ul>'+event.program.map(item=>'<li>'+e(item)+'</li>').join('')+'</ul></section>':'')+
+    (event.report?'<section data-event-extra><h2 id="bericht">Veranstaltungsbericht</h2>'+paragraphs(event.report.split(/\n\s*\n/))+'</section>':'')+
+    (flyer?'<p data-event-extra>'+link(flyer,'Veranstaltungsflyer öffnen')+'</p>':'')+actions+
+    (event.flyerImage?'<div class="event-flyer" data-event-extra data-gallery><a data-photo href="'+images.get(event.flyerImage).variants.at(-1).url+'">'+
+      image(event.flyerImage,event.subtitle??event.title,{sizes:'(max-width: 600px) 100vw, 34rem'})+'</a></div>':'')+
     (event.calendar&&upcomingEvent?'<p>'+link(url+'termin.ics','Kalenderdatei herunterladen')+'</p>':'')+
-    (event.contact?'<h2>Kontakt</h2>'+contact(site):'')+
-    (event.gallery?.length?'<h2>Fotogalerie</h2>'+gallery(event.gallery,event.title,event.galleryAlt,event.galleryCaptions):'')+
-    (event.website?'<p>'+link(event.website,'Weitere Informationen')+'</p>':'')+
+    (event.contact?'<section data-event-extra><h2>Kontakt</h2>'+contact(site)+'</section>':'')+
+    (event.website?'<p data-event-extra>'+link(event.website,'Weitere Informationen')+'</p>':'')+
     '<div class="actions"><button type="button" data-share hidden>Veranstaltung teilen</button><output data-share-status aria-live="polite"></output>'+
     link('/veranstaltungen/','Zur Veranstaltungsübersicht')+'</div>'))+
     ['Sponsor','Förderer','Veranstaltungspartner','Kooperationspartner'].map(category=>{
       const group = eventPartners.filter(p=>p.category===category&&p.visible!==false);
-      return group.length?section({Sponsor:'Sponsoren',Förderer:'Förderer',Veranstaltungspartner:'Veranstaltungspartner',Kooperationspartner:'Kooperationspartner'}[category],sponsors(group),'tinted'):'';
-    }).join('');
+      return group.length?'<div data-event-extra>'+section({Sponsor:'Sponsoren',Förderer:'Förderer',Veranstaltungspartner:'Veranstaltungspartner',Kooperationspartner:'Kooperationspartner'}[category],sponsors(group),'tinted')+'</div>':'';
+    }).join('')+(album.length?body(prose('<section data-event-album><h2>Fotoalbum</h2>'+
+      gallery(album.map(p=>p.file),event.title,album.map(p=>p.alt),album.map(p=>p.caption),'event',event.image)+'</section>')):'');
   const schema = !event.directLink && event.venue && event.address && event.status!=='verschoben' ? [{ '@context':'https://schema.org','@type':'Event',
     name:event.title,description:event.description,url:site.domain+url,startDate:event.startDate+(event.startTime?'T'+event.startTime+':00':''),
     ...(event.endDate||event.endTime?{endDate:(event.endDate??event.startDate)+(event.endTime?'T'+event.endTime+':00':'')}:{}),
@@ -171,6 +196,7 @@ for (const event of allEvents) {
     location:{'@type':'Place',name:event.venue,address:event.address},
     ...(event.organizer?{organizer:{'@type':'Organization',name:event.organizer}}:{}) }] : [];
   page(url,event.seoTitle??event.title,description(event.seoDescription??event.description),content,{crumbs:event.directLink ? [] : eventCrumbs,noindex:Boolean(event.directLink),schema,image:event.image});
+  if(!event.directLink)pages.at(-1).legacyEventId=event.id;
 }
 const galleryItems = [...projects.filter(p=>p.images.length),...past.filter(event=>event.gallery?.length||event.report).map(event=>({year:event.startDate.slice(0,4),category:event.category}))];
 page('/blog-galerie/','Vereinsleben und Galerie','Berichte und Fotoalben von Projekten und Veranstaltungen des KALEM e.V.',
@@ -180,11 +206,13 @@ page('/blog-galerie/','Vereinsleben und Galerie','Berichte und Fotoalben von Pro
 page('/projekte/','Projekte','Dokumentierte Bildungs-, Kultur- und Begegnungsprojekte von KALEM e.V.',
   lead('Projekte','Angebote und Erfahrungen aus der Vereinsarbeit.')+body('<div data-filter>'+filters(projects)+grid(projects.map(projectCard))+'</div>'));
 for (const p of projects) {
-  page(projectUrl(p),p.title,description(p.description),lead(p.title,p.category)+body(prose(
-    '<dl class="facts">'+meta('Zeitraum',p.period)+meta('Status',p.status)+meta('Zielgruppe',p.audience)+meta('Zielsetzung',p.goal)+
-    meta('Ergebnisse',p.results)+meta('Förderer',p.funding)+'</dl>'+paragraphs([p.description])+
+  const fact = (label,key) => '<div'+(p[key]?'':' hidden')+'><dt>'+label+'</dt><dd'+projectField(key,p[key])+'>'+e(p[key]??'')+'</dd></div>';
+  page(projectUrl(p),p.title,description(p.description),'<div data-project-detail="'+e(p.slug)+'"><div class="page-lead"><div class="shell"><h1'+projectField('title',p.title)+'>'+e(p.title)+'</h1><p'+projectField('category',p.category)+'>'+e(p.category)+'</p></div></div>'+body(prose(
+    '<p class="event-copy"'+projectField('description',p.description)+'>'+e(p.description)+'</p>'+
+    '<dl class="facts">'+fact('Zeitraum','period')+fact('Status','status')+meta('Zielgruppe',p.audience)+meta('Zielsetzung',p.goal)+
+    meta('Ergebnisse',p.results)+meta('Förderer',p.funding)+'</dl>'+
     (p.links?.length?'<ul>'+p.links.map(item=>'<li>'+link(item.url,item.label)+'</li>').join('')+'</ul>':'')+
-    (p.images.length?'<h2>Fotoalbum</h2>'+gallery(p.images,p.title,p.galleryAlt,p.galleryCaptions):'')))+
+    '<section data-project-album'+(p.images.length?'':' hidden')+'><h2>Fotoalbum</h2>'+gallery(p.images,p.title,p.galleryAlt,p.galleryCaptions)+'</section>'))+'</div>'+
     (partners.some(item=>item.projects?.includes(p.slug)&&item.visible!==false)?section('Projektpartner',sponsors(partners.filter(item=>item.projects?.includes(p.slug)))):''),
     {crumbs:[['/projekte/','Projekte']],image:p.images[0]});
 }
@@ -200,7 +228,7 @@ page('/mitmachen/','Mitmachen','Mitglied werden, ehrenamtlich mitarbeiten oder m
     '<h2>Verein unterstützen</h2><p>Für Kooperationen oder Unterstützung bei einer Veranstaltung sprechen Sie uns gerne an.</p>'+button('/kontakt/','Kontakt aufnehmen')+' · '+link('/spenden/','Für KALEM e.V. spenden'))));
 page('/kontakt/','Kontakt','Adresse, Telefon, E-Mail und Anfahrt zu KALEM e.V. in Gifhorn.',
   lead('Kontakt','Wir freuen uns auf Ihre Nachricht.')+section('So erreichen Sie uns','<div class="actions"><figure>'+image(buildingPhoto,'Straßenansicht des Vereinsgebäudes von KALEM e.V. in Gifhorn',{sizes:'120px'})+'</figure><div>'+contact(site)+
-    '<p>'+link(site.instagram,'Instagram · @kalem.ev')+' · '+link(site.whatsapp,'WhatsApp-Kanal von KALEM')+'</p>'+button(site.directions,'Route bei Google Maps planen')+'</div></div>'));
+    socialLinks(site)+button(site.directions,'Route bei Google Maps planen')+'</div></div>'));
 for (const [path,title] of legal) {
   const key = path.slice(1,-1);
   let html = await read('src/content/'+key+'.html','utf8');
@@ -227,11 +255,23 @@ if (cmsPrimary) {
 const paths = new Set(pages.map(page=>page.path));
 const locales = Object.keys(languages);
 for (const item of pages) {
- const html = layout(site,item,year);
+ const html = layout(site,item,year,styleRevision);
  for (const lang of locales) {
   const file = 'dist' + localizedPath(item.path,lang) + (item.path.endsWith('/')?'index.html':'');
   await mkdir(dirname(file),{recursive:true});
-  await writeFile(file,localize(html,item,lang,paths,site.domain));
+  const localized=localize(html,item,lang,paths,site.domain);
+  if(item.legacyEventId){
+   const $=load(localized);
+   const assets=$('main [data-event-extra], main [data-event-album]').toArray().map(node=>$.html(node)).join('');
+   const fragment='dist/event-content/'+lang+'/'+item.legacyEventId+'.json';
+   await mkdir(dirname(fragment),{recursive:true});
+   await writeFile(fragment,JSON.stringify({html:assets}));
+  }
+  if(cmsPrimary&&item.legacyEventId){
+   const shell={...item,title:'Veranstaltungen',description:'Veranstaltungen',image:undefined,schema:[],noindex:true,
+    content:lead('Veranstaltungen')+'<div data-legacy-detail="'+e(item.legacyEventId)+'"></div>'};
+   await writeFile(file,localize(layout(site,shell,year,styleRevision),shell,lang,paths,site.domain));
+  }else await writeFile(file,localized);
  }
 }
 if (missing.size) {
@@ -240,13 +280,17 @@ if (missing.size) {
 }
 await Promise.all([
   writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
-    pages.filter(page=>!page.noindex).flatMap(page=>locales.map(lang=>'<url><loc>'+site.domain+localizedPath(page.path,lang)+'</loc></url>')).join('')+'</urlset>\n'),
+    pages.filter(page=>!page.noindex&&!(cmsPrimary&&page.legacyEventId)).flatMap(page=>locales.map(lang=>'<url><loc>'+site.domain+localizedPath(page.path,lang)+'</loc></url>')).join('')+'</urlset>\n'),
   writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+site.domain+'/sitemap.xml\n'),
   writeFile('dist/.nojekyll',''),writeFile('dist/CNAME',new URL(site.domain).hostname+'\n'),
   writeFile('dist/event-routes.json',JSON.stringify(cmsRoutes)),
   writeFile('dist/site.webmanifest',JSON.stringify({name:site.name,short_name:'KALEM',lang:site.lang,start_url:'/',
     display:'standalone',background_color:'#F7F7F2',theme_color:'#183D36',icons:[192,512].map(size=>({src:'/android-chrome-'+size+'x'+size+'.png',sizes:size+'x'+size,type:'image/png'}))})),
-  copyFile('images/paypal-mark.jpg','dist/media/paypal-mark.jpg'),copyFile('src/assets/site.css','dist/site.css'),copyFile('src/assets/site.mjs','dist/site.mjs')
+  writeFile('dist/sw.js',(await read('src/portal/sw.js','utf8')).replace('__KALEM_STYLE_REVISION__',styleRevision)),
+  copyFile('images/paypal-mark.jpg','dist/media/paypal-mark.jpg'),writeFile('dist/site.css',siteStyles),copyFile('src/assets/site.mjs','dist/site.mjs')
 ]);
 console.log(pages.length*locales.length+' HTML-Seiten erzeugt.');
-await buildPortal(images.get('images/logo.png').variants[0]);
+await buildPortal(images.get('images/logo.png').variants[0],
+  Object.fromEntries(allEvents.filter(event=>!event.directLink).map(event=>[event.id,eventUrl(event)])),
+  [...new Set(projects.flatMap(project=>project.images))],eventCovers);
+await import('./visitor-site.mjs');

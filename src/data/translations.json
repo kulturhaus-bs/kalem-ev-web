@@ -2498,5 +2498,729 @@
   "Kalenderdatei herunterladen": {
     "en": "Download calendar file",
     "tr": "Takvim dosyasını indir"
+  },
+  "Ein Verein für Bildung und Begegnung in Gifhorn": {
+    "en": "A Gifhorn association for learning and bringing people together",
+    "tr": "Gifhorn’da eğitim ve buluşma için bir dernek"
+  },
+  "Seit 2012 bringen wir Menschen zusammen. Bei KALEM lernen Kinder, Jugendliche und Erwachsene miteinander, kommen über kulturelle und religiöse Unterschiede ins Gespräch und finden Unterstützung bei Fragen zu Schule, Beruf und Alltag.": {
+    "en": "We have been bringing people together since 2012. At KALEM, children, young people and adults learn together, talk about cultural and religious differences, and find support with questions about school, work and everyday life.",
+    "tr": "2012’den beri insanları bir araya getiriyoruz. KALEM’de çocuklar, gençler ve yetişkinler birlikte öğreniyor, kültürel ve dini farklılıklar hakkında sohbet ediyor, okul, iş ve günlük yaşamla ilgili konularda destek buluyor."
+  },
+  "Jugendliche sitzen an Computern und folgen einer Präsentation im Coding-Kurs": {
+    "en": "Young people at computers watch a presentation during a coding class",
+    "tr": "Gençler kodlama kursunda bilgisayar başında bir sunumu izliyor"
+  },
+  "Ein Coding-Kurs von KALEM": {
+    "en": "A KALEM coding class",
+    "tr": "KALEM’in kodlama kurslarından biri"
+  },
+  "Was wir in Gifhorn machen": {
+    "en": "What we do in Gifhorn",
+    "tr": "Gifhorn’da neler yapıyoruz?"
+  },
+  "In unseren Sprachkursen üben die Teilnehmenden mit Gesprächen und kurzen Texten das Deutsch, das sie im Alltag brauchen.": {
+    "en": "In our language classes, participants practise the German they need in everyday life through conversations and short texts.",
+    "tr": "Dil kurslarımızda katılımcılar, günlük hayatta ihtiyaç duydukları Almancayı konuşmalar ve kısa metinlerle öğreniyor."
+  },
+  "Kinder und Jugendliche lernen, Aufgaben Schritt für Schritt zu lösen und ihre Ideen in kleine Programme zu übersetzen.": {
+    "en": "Children and young people learn to solve problems step by step and turn their ideas into small programs.",
+    "tr": "Çocuklar ve gençler, problemleri adım adım çözmeyi ve fikirlerini küçük programlara dönüştürmeyi öğreniyor."
+  },
+  "Kulturelle Begegnung": {
+    "en": "Cultural exchange",
+    "tr": "Kültürel buluşmalar"
+  },
+  "Beim interkulturellen Fastenbrechen, bei gemeinsamen Besuchen und auf dem Stadtfest Gifhorn International kommen Menschen mit unterschiedlichen Erfahrungen miteinander ins Gespräch.": {
+    "en": "People with different experiences get talking at intercultural iftar dinners, group visits and the Gifhorn International town festival.",
+    "tr": "Kültürlerarası iftar sofralarında, birlikte düzenlenen ziyaretlerde ve Gifhorn International şehir festivalinde farklı deneyimlere sahip insanlar sohbet ediyor."
+  },
+  "Wie KALEM entstand": {
+    "en": "How KALEM began",
+    "tr": "KALEM nasıl kuruldu?"
+  },
+  "Gegründet wurde der gemeinnützige Verein 2012 von Eltern, die selbst erlebt hatten, wie Sprachbarrieren den Alltag erschweren können. Sie wollten Familien unterstützen und einen Ort schaffen, an dem Menschen voneinander lernen können.": {
+    "en": "Parents who had experienced how language barriers can make everyday life harder founded the non-profit association in 2012. They wanted to support families and create a place where people could learn from one another.",
+    "tr": "Kâr amacı gütmeyen dernek, dil engellerinin günlük yaşamı nasıl zorlaştırabildiğini bizzat deneyimlemiş ebeveynler tarafından 2012’de kuruldu. Amaçları, aileleri desteklemek ve insanların birbirinden öğrenebileceği bir yer oluşturmaktı."
+  },
+  "„Kalem“ heißt auf Türkisch „Stift“. Der Name steht für die Idee, dass Bildung Menschen hilft, ihre Zukunft selbst zu gestalten.": {
+    "en": "“Kalem” means “pen” in Turkish. The name reflects the idea that education helps people shape their own future.",
+    "tr": "Derneğin adı, eğitimin insanların kendi geleceklerini şekillendirmelerine yardımcı olduğu düşüncesini yansıtıyor."
+  },
+  "Bei KALEM mitmachen": {
+    "en": "Get involved with KALEM",
+    "tr": "KALEM’e katılın"
+  },
+  "Wer uns kennenlernen möchte, kann eine Veranstaltung besuchen, bei einem Projekt mithelfen oder Mitglied werden.": {
+    "en": "To get to know us, you can come to an event, help with a project or become a member.",
+    "tr": "Bizi tanımak için bir etkinliğe gelebilir, bir projeye destek olabilir veya derneğe üye olabilirsiniz."
+  },
+  "Facebook": {
+    "en": "Facebook",
+    "tr": "Facebook"
+  },
+  "Sardellen werden vorbereitet": {
+    "en": "Preparing anchovies",
+    "tr": "Hamsiler hazırlanıyor"
+  },
+  "Sardellen in der Pfanne": {
+    "en": "Anchovies in the pan",
+    "tr": "Tavada hamsi"
+  },
+  "Sardellen mit Salat": {
+    "en": "Anchovies with salad",
+    "tr": "Salatalı hamsi"
+  },
+  "Die Sardellen werden vor dem Braten in Mehl gewendet.": {
+    "en": "Anchovies are coated in flour before frying.",
+    "tr": "Hamsiler kızartılmadan önce una bulanıyor."
+  },
+  "Die gebratenen Sardellen werden mit frischem Salat serviert.": {
+    "en": "Fried anchovies are served with fresh salad.",
+    "tr": "Kızarmış hamsiler taze salatayla servis ediliyor."
+  },
+  "Abendbrot und Austausch": {
+    "en": "Dinner and conversation",
+    "tr": "Akşam yemeği ve sohbet"
+  },
+  "Am Stand gestalten Gäste bunte Muster im Wasserbad.": {
+    "en": "Guests create colorful patterns in a water bath at the stand.",
+    "tr": "Konuklar stantta su banyosunda renkli desenler oluşturuyor."
+  },
+  "Ankunft am Serengeti-Park": {
+    "en": "Arriving at Serengeti Park",
+    "tr": "Serengeti Park’a varış"
+  },
+  "Ankündigung der Sommerolympiade": {
+    "en": "Summer Olympics announcement",
+    "tr": "Yaz Olimpiyatları duyurusu"
+  },
+  "Auf dem Festplatz gibt es auch eine Hüpfburg für Kinder.": {
+    "en": "Children can also enjoy a bouncy castle at the festival.",
+    "tr": "Festival alanında çocuklar için şişme kale de var."
+  },
+  "Ausblick auf den Parksee": {
+    "en": "View over the park lake",
+    "tr": "Park gölüne bakış"
+  },
+  "Austausch am Tisch": {
+    "en": "Conversation around the table",
+    "tr": "Masa başında sohbet"
+  },
+  "Austausch in kleiner Runde": {
+    "en": "Small-group discussion",
+    "tr": "Küçük grupta sohbet"
+  },
+  "Austausch mit Christopher Finck": {
+    "en": "Conversation with Christopher Finck",
+    "tr": "Christopher Finck ile sohbet"
+  },
+  "Austausch mit Gästen": {
+    "en": "Conversation with visitors",
+    "tr": "Konuklarla sohbet"
+  },
+  "Aşure und Austausch": {
+    "en": "Aşure and conversation",
+    "tr": "Aşure ve sohbet"
+  },
+  "BEARBEITEN": {
+    "en": "TO BE EDITED",
+    "tr": "DÜZENLENECEK"
+  },
+  "Basketball und Autogramme": {
+    "en": "Basketball and autographs",
+    "tr": "Basketbol ve imzalar"
+  },
+  "Begegnung mit jungen Basketballfans": {
+    "en": "Meeting young basketball fans",
+    "tr": "Genç basketbol hayranlarıyla buluşma"
+  },
+  "Begegnungen bei der Preisverleihung": {
+    "en": "Meeting familiar faces at the awards",
+    "tr": "Ödül töreninde tanıdık yüzlerle buluşma"
+  },
+  "Begegnungen beim Kulturfest": {
+    "en": "Meeting people at the cultural festival",
+    "tr": "Kültür festivalinde buluşmalar"
+  },
+  "Begegnungen beim Quartierfest": {
+    "en": "Meeting neighbors at the neighborhood festival",
+    "tr": "Mahalle şenliğinde komşularla buluşma"
+  },
+  "Bei Tee und Gebäck bleibt Zeit für Gespräche.": {
+    "en": "Tea and pastries leave time for conversation.",
+    "tr": "Çay ve ikramlar sohbet için zaman bırakıyor."
+  },
+  "Beim Workshop entstehen gefaltete Papierarbeiten.": {
+    "en": "Participants make folded paper creations at the workshop.",
+    "tr": "Atölyede katılımcılar kâğıttan katlama çalışmaları yapıyor."
+  },
+  "Beim gemeinsamen Essen entstehen Begegnungen.": {
+    "en": "Sharing a meal brings people together.",
+    "tr": "Birlikte yemek insanları bir araya getiriyor."
+  },
+  "Bekannte Gesichter aus dem Landkreis Gifhorn treffen sich in Hannover.": {
+    "en": "Familiar faces from Gifhorn district meet in Hanover.",
+    "tr": "Gifhorn bölgesinden tanıdık yüzler Hannover’de buluşuyor."
+  },
+  "Bericht über den Basketballabend": {
+    "en": "Report on the basketball evening",
+    "tr": "Basketbol akşamı hakkında haber"
+  },
+  "Besuch bei KALEM": {
+    "en": "Visit to KALEM",
+    "tr": "KALEM ziyareti"
+  },
+  "Besuch der Holzkirche": {
+    "en": "Visit to the wooden church",
+    "tr": "Ahşap kilise ziyareti"
+  },
+  "Besuch im Vereinshaus": {
+    "en": "Visit to the association house",
+    "tr": "Dernek binasına ziyaret"
+  },
+  "Besuch in der Turnhalle": {
+    "en": "Visit to the sports hall",
+    "tr": "Spor salonu ziyareti"
+  },
+  "Besucher betrachten die Ikonen im Innenraum.": {
+    "en": "Visitors view the icons inside the church.",
+    "tr": "Ziyaretçiler kilisenin içindeki ikonları inceliyor."
+  },
+  "Besucher informieren sich am Stand des Vereins.": {
+    "en": "Visitors learn about the association at its stand.",
+    "tr": "Ziyaretçiler derneğin standında bilgi alıyor."
+  },
+  "Besucher probieren die frisch zubereiteten Sardellen.": {
+    "en": "Visitors try freshly prepared anchovies.",
+    "tr": "Ziyaretçiler taze hazırlanmış hamsilerin tadına bakıyor."
+  },
+  "Besucher und Gäste kommen am KALEM-Stand ins Gespräch.": {
+    "en": "Visitors and guests chat at the KALEM stand.",
+    "tr": "Ziyaretçiler ve konuklar KALEM standında sohbet ediyor."
+  },
+  "Besucherinnen und Besucher versammeln sich vor der Kirche.": {
+    "en": "Visitors gather in front of the church.",
+    "tr": "Ziyaretçiler kilisenin önünde toplanıyor."
+  },
+  "Blick in den Kirchenraum": {
+    "en": "View into the church interior",
+    "tr": "Kilisenin içinden bir görünüm"
+  },
+  "Bürgermeister zu Gast bei KALEM": {
+    "en": "The mayor visits KALEM",
+    "tr": "Belediye başkanı KALEM’i ziyaret ediyor"
+  },
+  "Christopher Finck im Gespräch": {
+    "en": "Christopher Finck speaking with guests",
+    "tr": "Christopher Finck konuklarla sohbet ediyor"
+  },
+  "Dank an die Gäste": {
+    "en": "Thanks to the guests",
+    "tr": "Konuklara teşekkür"
+  },
+  "Das KALEM-Team steht mit dem Vereinsbanner in der Gifhorner Fußgängerzone.": {
+    "en": "The KALEM team stands with its banner in Gifhorn pedestrian zone.",
+    "tr": "KALEM ekibi dernek pankartıyla Gifhorn yaya bölgesinde duruyor."
+  },
+  "Das Plakat informiert über Spiele und Mitmachangebote.": {
+    "en": "The poster lists games and activities.",
+    "tr": "Afiş oyunlar ve etkinlikler hakkında bilgi veriyor."
+  },
+  "Das Riesenrad spiegelt sich im Wasser des Parks.": {
+    "en": "The Ferris wheel is reflected in the park lake.",
+    "tr": "Dönme dolap park gölünde yansıyor."
+  },
+  "Der Besuch bietet Gelegenheit zum offenen Austausch.": {
+    "en": "The visit offers an opportunity for open conversation.",
+    "tr": "Ziyaret açık bir sohbet için fırsat sunuyor."
+  },
+  "Der Gast spricht im Vereinsraum mit den Teilnehmenden.": {
+    "en": "The guest speaks with participants in the association room.",
+    "tr": "Konuk dernek salonunda katılımcılarla konuşuyor."
+  },
+  "Der Gast und ein Vereinsvertreter sprechen nach dem Vortrag.": {
+    "en": "The guest and an association representative talk after the presentation.",
+    "tr": "Konuk ve dernek temsilcisi sunumdan sonra sohbet ediyor."
+  },
+  "Der Innenraum zeigt die historische Ausstattung der Kirche.": {
+    "en": "The interior shows the church’s historic features.",
+    "tr": "İç mekân kilisenin tarihî özelliklerini gösteriyor."
+  },
+  "Der Raum ist für den gemeinsamen Ramadan-Abend vorbereitet.": {
+    "en": "The room is ready for the Ramadan gathering.",
+    "tr": "Salon ortak Ramazan akşamı için hazırlandı."
+  },
+  "Der Referent spricht vor den Gästen im Vereinsraum.": {
+    "en": "The speaker addresses guests in the association room.",
+    "tr": "Konuşmacı dernek salonundaki konuklara hitap ediyor."
+  },
+  "Der Referent steht für den Austausch bereit.": {
+    "en": "The speaker is ready to answer questions.",
+    "tr": "Konuşmacı soruları yanıtlamak için hazır."
+  },
+  "Der Saal ist für den gemeinsamen Abend gedeckt.": {
+    "en": "The hall is set for the evening gathering.",
+    "tr": "Salon akşam buluşması için hazırlandı."
+  },
+  "Der Tisch ist für die Veranstaltung festlich vorbereitet.": {
+    "en": "The table is set for the event.",
+    "tr": "Masa etkinlik için özenle hazırlandı."
+  },
+  "Der Weg führt durch die Anlage zur Kirche.": {
+    "en": "The path leads through the grounds to the church.",
+    "tr": "Yol arazinin içinden kiliseye ulaşıyor."
+  },
+  "Die Einfahrt markiert den Beginn des Ausflugs.": {
+    "en": "The entrance marks the start of the trip.",
+    "tr": "Giriş, gezinin başlangıç noktasını gösteriyor."
+  },
+  "Die Gesprächsrunde sitzt an einer gemeinsamen Tafel.": {
+    "en": "The discussion group sits around a shared table.",
+    "tr": "Sohbet grubu ortak bir masada oturuyor."
+  },
+  "Die Gruppe arbeitet an eigenen Origami-Ideen.": {
+    "en": "The group works on its own origami ideas.",
+    "tr": "Grup kendi origami fikirleri üzerinde çalışıyor."
+  },
+  "Die Gruppe folgt der Führung durch Gifhorn.": {
+    "en": "The group follows the guided tour through Gifhorn.",
+    "tr": "Grup Gifhorn’daki rehberli turu takip ediyor."
+  },
+  "Die Gruppe hört den Erläuterungen im Kirchenraum zu.": {
+    "en": "The group listens to explanations inside the church.",
+    "tr": "Grup kilisenin içindeki açıklamaları dinliyor."
+  },
+  "Die Gruppe steht vor der russisch-orthodoxen Holzkirche.": {
+    "en": "The group stands in front of the Russian Orthodox wooden church.",
+    "tr": "Grup Rus Ortodoks ahşap kilisesinin önünde duruyor."
+  },
+  "Die Gruppe vor St. Nikolai": {
+    "en": "The group outside St. Nikolai",
+    "tr": "St. Nikolai önündeki grup"
+  },
+  "Die Gäste kommen an einer langen Tafel zusammen.": {
+    "en": "Guests gather around a long table.",
+    "tr": "Konuklar uzun bir masada bir araya geliyor."
+  },
+  "Die Gäste sitzen gemeinsam an einer langen Tafel.": {
+    "en": "Guests sit together around a long table.",
+    "tr": "Konuklar uzun bir masada birlikte oturuyor."
+  },
+  "Die Gäste sitzen zusammen und verfolgen das Abendprogramm.": {
+    "en": "Guests sit together and follow the evening program.",
+    "tr": "Konuklar birlikte oturup akşam programını izliyor."
+  },
+  "Die Gäste tauschen sich bei Getränken und Speisen aus.": {
+    "en": "Guests talk over food and drinks.",
+    "tr": "Konuklar yiyecek ve içecek eşliğinde sohbet ediyor."
+  },
+  "Die Gäste verbringen den Abend miteinander.": {
+    "en": "Guests spend the evening together.",
+    "tr": "Konuklar akşamı birlikte geçiriyor."
+  },
+  "Die Gäste verfolgen den Vortrag von ihren Plätzen aus.": {
+    "en": "Guests follow the talk from their seats.",
+    "tr": "Konuklar konuşmayı oturdukları yerden takip ediyor."
+  },
+  "Die Karten begleiten die Aufgaben der Sommerolympiade.": {
+    "en": "The cards accompany the Summer Olympics activities.",
+    "tr": "Kartlar Yaz Olimpiyatları etkinliklerinde kullanılıyor."
+  },
+  "Die Kinder entdecken Länder und Flaggen an der Karte.": {
+    "en": "Children discover countries and flags on the map.",
+    "tr": "Çocuklar harita üzerinde ülkeleri ve bayrakları keşfediyor."
+  },
+  "Die Kirche im Grünen": {
+    "en": "The church among the greenery",
+    "tr": "Yeşillikler içindeki kilise"
+  },
+  "Die Runde tauscht sich am Tisch aus.": {
+    "en": "The group exchanges ideas around the table.",
+    "tr": "Grup masa başında fikir alışverişinde bulunuyor."
+  },
+  "Die Sardellen braten in einer großen Pfanne im Freien.": {
+    "en": "Anchovies fry outdoors in a large pan.",
+    "tr": "Hamsiler açık havada büyük bir tavada kızartılıyor."
+  },
+  "Die Teilnehmenden sitzen gemeinsam am Tisch.": {
+    "en": "Participants sit together around the table.",
+    "tr": "Katılımcılar masada birlikte oturuyor."
+  },
+  "Die Teilnehmenden sitzen zusammen im Vereinsraum.": {
+    "en": "Participants sit together in the association room.",
+    "tr": "Katılımcılar dernek salonunda birlikte oturuyor."
+  },
+  "Die Teilnehmenden stehen nach der Führung zusammen.": {
+    "en": "Participants gather after the tour.",
+    "tr": "Katılımcılar turdan sonra birlikte duruyor."
+  },
+  "Die Teilnehmenden treffen sich im vorbereiteten Saal.": {
+    "en": "Participants gather in the prepared hall.",
+    "tr": "Katılımcılar hazırlanmış salonda buluşuyor."
+  },
+  "Die Teilnehmenden verfolgen die gemeinsame Gesprächsrunde.": {
+    "en": "Participants follow the group discussion.",
+    "tr": "Katılımcılar ortak sohbeti takip ediyor."
+  },
+  "Die Veranstaltung zum Niedersächsischen Integrationspreis 2026 in Hannover.": {
+    "en": "The 2026 Lower Saxony Integration Award event in Hanover.",
+    "tr": "Hannover’de 2026 Aşağı Saksonya Entegrasyon Ödülü etkinliği."
+  },
+  "Die Weltkarte entdecken": {
+    "en": "Discovering the world map",
+    "tr": "Dünya haritasını keşfetmek"
+  },
+  "Die Weltkarte lädt zum Entdecken und Mitmachen ein.": {
+    "en": "The world map invites visitors to explore and take part.",
+    "tr": "Dünya haritası keşfetmeye ve katılmaya davet ediyor."
+  },
+  "Ehrenamtlich Engagierte kommen zur gemeinsamen Ehrung zusammen.": {
+    "en": "Volunteers gather for a shared recognition ceremony.",
+    "tr": "Gönüllüler ortak bir takdir töreninde buluşuyor."
+  },
+  "Ein Lastenrad des Kreisjugendrings steht für gemeinsame Aktionen bereit.": {
+    "en": "The district youth council’s cargo bike is ready for group activities.",
+    "tr": "Kreisjugendring’in yük bisikleti ortak etkinlikler için hazır."
+  },
+  "Ein Social-Media-Beitrag zeigt Eindrücke aus der Turnhalle.": {
+    "en": "A social media post shares moments from the sports hall.",
+    "tr": "Sosyal medya paylaşımı spor salonundan görüntüler sunuyor."
+  },
+  "Ein Vortrag begleitet den gemeinsamen Abend.": {
+    "en": "A presentation is part of the evening gathering.",
+    "tr": "Ortak akşam programında bir sunum da yer alıyor."
+  },
+  "Ein Zeitungsbericht blickt auf den Besuch von Enes Kanter Freedom zurück.": {
+    "en": "A newspaper article looks back at Enes Kanter Freedom’s visit.",
+    "tr": "Bir gazete haberi Enes Kanter Freedom’ın ziyaretini anlatıyor."
+  },
+  "Ein persönlicher Austausch": {
+    "en": "A personal conversation",
+    "tr": "Kişisel bir sohbet"
+  },
+  "Einblick in den Vortrag": {
+    "en": "A look into the presentation",
+    "tr": "Sunumdan bir kesit"
+  },
+  "Einblicke in die Kirche": {
+    "en": "Inside the church",
+    "tr": "Kilisenin içinden görüntüler"
+  },
+  "Eine Band sorgt für Live-Musik beim Kulturfest.": {
+    "en": "A band provides live music at the cultural festival.",
+    "tr": "Kültür festivalinde bir grup canlı müzik yapıyor."
+  },
+  "Eine Grußkarte bedankt sich für den Besuch beim Sardellenfest.": {
+    "en": "A greeting card thanks visitors to the anchovy festival.",
+    "tr": "Bir tebrik kartı Sardellenfest ziyaretçilerine teşekkür ediyor."
+  },
+  "Eine Teilnehmerin zeigt ein gefaltetes Papierobjekt.": {
+    "en": "A participant shows a folded paper creation.",
+    "tr": "Bir katılımcı katlanmış bir kâğıt çalışmasını gösteriyor."
+  },
+  "Enes Kanter Freedom begegnet jungen Gästen in Gifhorn.": {
+    "en": "Enes Kanter Freedom meets young guests in Gifhorn.",
+    "tr": "Enes Kanter Freedom Gifhorn’da genç konuklarla buluşuyor."
+  },
+  "Engagement wird sichtbar": {
+    "en": "Celebrating community engagement",
+    "tr": "Gönüllü emeği görünür oluyor"
+  },
+  "Familie und Kinder entspannen nach den Spielen.": {
+    "en": "A family and children relax after the games.",
+    "tr": "Bir aile ve çocuklar oyunlardan sonra dinleniyor."
+  },
+  "Familien und Gäste teilen das Fastenbrechen im Saal.": {
+    "en": "Families and guests share iftar in the hall.",
+    "tr": "Aileler ve konuklar salonda iftar yapıyor."
+  },
+  "Familien und Nachbarn kommen auf dem Festgelände zusammen.": {
+    "en": "Families and neighbors gather at the festival.",
+    "tr": "Aileler ve komşular festival alanında buluşuyor."
+  },
+  "Farbenfrohe Papierkunst": {
+    "en": "Colorful paper art",
+    "tr": "Renkli kâğıt sanatı"
+  },
+  "Fragen an den Referenten": {
+    "en": "Questions for the speaker",
+    "tr": "Konuşmacıya sorular"
+  },
+  "Fragen und Gespräche": {
+    "en": "Questions and conversation",
+    "tr": "Sorular ve sohbet"
+  },
+  "Gebäck und Tee stehen für das gemeinsame Gespräch bereit.": {
+    "en": "Pastries and tea are ready for conversation.",
+    "tr": "Sohbet için ikramlar ve çay hazır."
+  },
+  "Gemeinsam aktiv im Quartier": {
+    "en": "Taking part in the neighborhood",
+    "tr": "Mahallede birlikte etkinlik"
+  },
+  "Gemeinsam am Ramadan-Tisch": {
+    "en": "Together at the Ramadan table",
+    "tr": "Ramazan sofrasında birlikte"
+  },
+  "Gemeinsam am Tisch": {
+    "en": "Together at the table",
+    "tr": "Masa başında birlikte"
+  },
+  "Gemeinsam beim Aşure-Tag": {
+    "en": "Together at Aşure Day",
+    "tr": "Aşure Günü’nde birlikte"
+  },
+  "Gemeinsam falten die Teilnehmenden farbige Papierformen.": {
+    "en": "Participants fold colorful paper shapes together.",
+    "tr": "Katılımcılar birlikte renkli kâğıt şekiller katlıyor."
+  },
+  "Gemeinsam gestalten": {
+    "en": "Creating together",
+    "tr": "Birlikte tasarlamak"
+  },
+  "Gemeinsame Tafel": {
+    "en": "A shared table",
+    "tr": "Ortak sofra"
+  },
+  "Gemeinsames Fastenbrechen": {
+    "en": "Sharing iftar together",
+    "tr": "Birlikte iftar"
+  },
+  "Gespräche an der Iftar-Tafel": {
+    "en": "Conversation at the iftar table",
+    "tr": "İftar sofrasında sohbet"
+  },
+  "Gespräche bei Tee und Essen": {
+    "en": "Conversation over tea and food",
+    "tr": "Çay ve yemek eşliğinde sohbet"
+  },
+  "Gesprächsrunde im Vereinshaus": {
+    "en": "Discussion at the association house",
+    "tr": "Dernek binasında sohbet"
+  },
+  "Gesprächsrunde im Vereinsraum": {
+    "en": "Discussion in the association room",
+    "tr": "Dernek salonunda sohbet"
+  },
+  "Gesprächsrunde mit Gästen": {
+    "en": "Discussion with guests",
+    "tr": "Konuklarla sohbet"
+  },
+  "Gruppenbild am Vereinshaus": {
+    "en": "Group photo at the association house",
+    "tr": "Dernek binası önünde grup fotoğrafı"
+  },
+  "Gruppenbild vor der Kirche": {
+    "en": "Group photo in front of the church",
+    "tr": "Kilisenin önünde grup fotoğrafı"
+  },
+  "Gäste in der Festhalle": {
+    "en": "Guests in the festival hall",
+    "tr": "Festival salonundaki konuklar"
+  },
+  "Gäste kommen beim Essen miteinander ins Gespräch.": {
+    "en": "Guests talk over their meal.",
+    "tr": "Konuklar yemek sırasında sohbet ediyor."
+  },
+  "Gäste sitzen an der gemeinsamen Iftar-Tafel.": {
+    "en": "Guests sit around the shared iftar table.",
+    "tr": "Konuklar ortak iftar sofrasında oturuyor."
+  },
+  "Gäste sitzen bei einem gemeinsamen Essen zusammen.": {
+    "en": "Guests sit together for a shared meal.",
+    "tr": "Konuklar birlikte yemek için oturuyor."
+  },
+  "Gäste versammeln sich vor dem KALEM-Vereinshaus.": {
+    "en": "Guests gather in front of the KALEM association house.",
+    "tr": "Konuklar KALEM dernek binasının önünde toplanıyor."
+  },
+  "Hüpfburg auf dem Festplatz": {
+    "en": "Bouncy castle at the festival",
+    "tr": "Festival alanında şişme kale"
+  },
+  "Ideen für die Spiele": {
+    "en": "Ideas for the games",
+    "tr": "Oyunlar için fikirler"
+  },
+  "Iftar in geselliger Runde": {
+    "en": "Iftar with friends and neighbors",
+    "tr": "Dostlarla ve komşularla iftar"
+  },
+  "Ikonen und Kirchenraum": {
+    "en": "Icons and church interior",
+    "tr": "İkonlar ve kilise içi"
+  },
+  "Im Gespräch beim Essen": {
+    "en": "Talking over a meal",
+    "tr": "Yemek eşliğinde sohbet"
+  },
+  "In der Halle sitzen die Gäste an gedeckten Tischen.": {
+    "en": "Guests sit at set tables in the hall.",
+    "tr": "Konuklar salonda hazırlanmış sofralarda oturuyor."
+  },
+  "Informationen am KALEM-Stand": {
+    "en": "Information at the KALEM stand",
+    "tr": "KALEM standında bilgiler"
+  },
+  "Jugendliche treffen den ehemaligen NBA-Spieler.": {
+    "en": "Young people meet the former NBA player.",
+    "tr": "Gençler eski NBA oyuncusuyla buluşuyor."
+  },
+  "KALEM beim Kulturfest": {
+    "en": "KALEM at the cultural festival",
+    "tr": "Kültür festivalinde KALEM"
+  },
+  "KALEM-Stand und Gäste": {
+    "en": "The KALEM stand and its guests",
+    "tr": "KALEM standı ve konukları"
+  },
+  "Kaffee wird traditionell im heißen Sand zubereitet.": {
+    "en": "Coffee is traditionally prepared in hot sand.",
+    "tr": "Kahve geleneksel olarak sıcak kumda hazırlanıyor."
+  },
+  "Kinder am Weltkartenspiel": {
+    "en": "Children at the world map activity",
+    "tr": "Dünya haritası etkinliğindeki çocuklar"
+  },
+  "Kinder markieren gemeinsam Orte auf der großen Weltkarte.": {
+    "en": "Children mark places together on the large world map.",
+    "tr": "Çocuklar büyük dünya haritasında yerleri birlikte işaretliyor."
+  },
+  "Kreativ am Tisch": {
+    "en": "Creating at the table",
+    "tr": "Masa başında üretmek"
+  },
+  "Kreative Vorbereitung": {
+    "en": "Creative preparation",
+    "tr": "Yaratıcı hazırlık"
+  },
+  "Löwen im Serengeti-Park": {
+    "en": "Lions at Serengeti Park",
+    "tr": "Serengeti Park’ta aslanlar"
+  },
+  "Löwen ruhen im Grünen im Serengeti-Park.": {
+    "en": "Lions rest in the greenery at Serengeti Park.",
+    "tr": "Aslanlar Serengeti Park’ın yeşillikleri arasında dinleniyor."
+  },
+  "Markierungen zeigen die Herkunft der Teilnehmenden.": {
+    "en": "Markers show where participants come from.",
+    "tr": "İşaretler katılımcıların nereden geldiğini gösteriyor."
+  },
+  "Marmorierkunst zum Mitmachen": {
+    "en": "Try water marbling",
+    "tr": "Ebru sanatını deneyin"
+  },
+  "Mitglieder und Gäste stehen gemeinsam vor dem Vereinsgebäude.": {
+    "en": "Members and guests stand together outside the association building.",
+    "tr": "Üyeler ve konuklar dernek binasının önünde birlikte duruyor."
+  },
+  "Mitglieder und Gäste stehen gemeinsam vor dem Vereinshaus.": {
+    "en": "Members and guests stand together outside the association house.",
+    "tr": "Üyeler ve konuklar dernek binasının önünde birlikte duruyor."
+  },
+  "Mitmachkarten für Kinder": {
+    "en": "Activity cards for children",
+    "tr": "Çocuklar için etkinlik kartları"
+  },
+  "Musik auf der Bühne": {
+    "en": "Music on stage",
+    "tr": "Sahnede müzik"
+  },
+  "Nashörner im Serengeti-Park": {
+    "en": "Rhinos at Serengeti Park",
+    "tr": "Serengeti Park’ta gergedanlar"
+  },
+  "Notizen halten Vorschläge für die Sommerolympiade fest.": {
+    "en": "Notes capture ideas for the Summer Olympics.",
+    "tr": "Notlar Yaz Olimpiyatları için fikirleri kaydediyor."
+  },
+  "Origami in der Gruppe": {
+    "en": "Group origami",
+    "tr": "Birlikte origami"
+  },
+  "Orte auf der Weltkarte": {
+    "en": "Places on the world map",
+    "tr": "Dünya haritasındaki yerler"
+  },
+  "Papier und Materialien liegen für den Workshop bereit.": {
+    "en": "Paper and materials are ready for the workshop.",
+    "tr": "Atölye için kâğıtlar ve malzemeler hazır."
+  },
+  "Pause im Schatten": {
+    "en": "A break in the shade",
+    "tr": "Gölgede mola"
+  },
+  "Preisverleihung im Alten Rathaus": {
+    "en": "Awards ceremony at the Old Town Hall",
+    "tr": "Eski Belediye Binası’nda ödül töreni"
+  },
+  "Ramadan-Abend im Vereinshaus": {
+    "en": "Ramadan evening at the association house",
+    "tr": "Dernek binasında Ramazan akşamı"
+  },
+  "Sardellen frisch aus der Pfanne": {
+    "en": "Fresh anchovies from the pan",
+    "tr": "Tavadan taze hamsiler"
+  },
+  "Stände in der Fußgängerzone": {
+    "en": "Stalls in the pedestrian zone",
+    "tr": "Yaya bölgesindeki stantlar"
+  },
+  "Tanz auf der Bühne": {
+    "en": "Dance on stage",
+    "tr": "Sahnede dans"
+  },
+  "Tänzerinnen und Tänzer zeigen traditionelle Kostüme.": {
+    "en": "Dancers wear traditional costumes.",
+    "tr": "Dansçılar geleneksel kostümler giyiyor."
+  },
+  "Türkischer Kaffee am Stand": {
+    "en": "Turkish coffee at the stand",
+    "tr": "Standda Türk kahvesi"
+  },
+  "Unterwegs zwischen den Kirchen": {
+    "en": "Walking between the churches",
+    "tr": "Kiliseler arasında yürüyüş"
+  },
+  "Vereine und Initiativen präsentieren ihre Angebote.": {
+    "en": "Associations and initiatives present their work.",
+    "tr": "Dernekler ve girişimler çalışmalarını tanıtıyor."
+  },
+  "Vereinsvertreter begrüßen Gäste beim Kulturfest.": {
+    "en": "Association representatives welcome guests at the cultural festival.",
+    "tr": "Dernek temsilcileri kültür festivalinde konukları karşılıyor."
+  },
+  "Vor dem gemeinsamen Essen": {
+    "en": "Before the shared meal",
+    "tr": "Ortak yemekten önce"
+  },
+  "Vorbereitete Tafel": {
+    "en": "The prepared table",
+    "tr": "Hazırlanmış sofra"
+  },
+  "Vortrag im Saal": {
+    "en": "Talk in the hall",
+    "tr": "Salonda konuşma"
+  },
+  "Weltkarte beim Mitmachangebot": {
+    "en": "World map activity",
+    "tr": "Dünya haritası etkinliği"
+  },
+  "Willkommen zum Fastenbrechen": {
+    "en": "Welcome to iftar",
+    "tr": "İftara hoş geldiniz"
+  },
+  "Zwei Gesprächspartner begegnen sich während des Festes.": {
+    "en": "Two guests meet during the festival.",
+    "tr": "İki konuk festival sırasında buluşuyor."
+  },
+  "Zwei Gäste betrachten gemeinsam ein Gerät.": {
+    "en": "Two guests look at a device together.",
+    "tr": "İki konuk bir cihaza birlikte bakıyor."
+  },
+  "Zwei Nashörner grasen auf einer offenen Wiese.": {
+    "en": "Two rhinos graze in an open meadow.",
+    "tr": "İki gergedan açık bir çayırda otluyor."
   }
 }
