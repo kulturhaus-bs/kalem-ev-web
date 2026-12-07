@@ -5,6 +5,7 @@
 .workspace label{display:grid;gap:.25rem;margin:.5rem 0;font-weight:600}.workspace input,.workspace select,.workspace textarea{font:inherit;width:100%;padding:.55rem;border:1px solid var(--sage);border-radius:.3rem}
 .workspace textarea{min-height:6rem}.workspace button{margin:.25rem}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.5rem}.stats dd{font-size:2rem;margin:0}
 .workspace table{width:100%;border-collapse:collapse}.workspace td{padding:.35rem;border-block-end:var(--border)}
+.workspace img.admin-event-thumbnail{display:block;width:9rem;aspect-ratio:16/9;object-fit:contain;background:var(--cream);border-radius:.35rem}
 .workspace main img{max-width:100%;height:auto}.workspace #notice:not(:empty){border-left:.25rem solid var(--gold);padding:.6rem}
 .cover-editor{margin:0 0 1.25rem;padding:1rem;border:var(--border);border-radius:.5rem}
 .cover-editor legend{padding:0 .4rem;color:var(--green);font:700 1.25rem var(--serif)}
