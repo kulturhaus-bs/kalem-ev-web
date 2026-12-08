@@ -11,7 +11,7 @@ test('Versandmodell prüft E-Mail-Code und adressiert denselben Anhang an Verein
     PropertiesService:{getScriptProperties:()=>({getProperty:k=>props.get(k),setProperties:obj=>Object.entries(obj).forEach(([k,v])=>props.set(k,v))})},
     LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
     MailApp:{sendEmail:msg=>messages.push(msg),getRemainingDailyQuota:()=>100},
-    Utilities:{getUuid:randomUUID,formatDate:()=> '2026-12-02',DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},
+    Utilities:{getUuid:randomUUID,formatDate:(_date,_zone,format)=>format==='yyyy'?'2026':'08.12.2026 10:00 MEZ',DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},
       computeDigest:(alg,val)=>createHash(alg).update(val).digest(),base64EncodeWebSafe:b=>b.toString('base64url'),
       newBlob:html=>({getAs:()=>({setName:name=>({name,html})})})},MimeType:{PDF:'application/pdf'}
   });
@@ -21,10 +21,15 @@ test('Versandmodell prüft E-Mail-Code und adressiert denselben Anhang an Verein
   assert.throws(()=>api.submitApplication(input));
   input.code=messages[0].body.match(/lautet ([A-F0-9]{8})/)[1];
   assert.throws(()=>api.submitApplication({...input,email:'andere@example.org'}));
-  api.submitApplication(input);api.submitApplication(input);
+  assert.match(api.submitApplication(input),/KALEM-2026-0001/);
+  assert.match(api.submitApplication(input),/KALEM-2026-0001 wurde bereits versandt/);
   assert.equal(messages.length,2);
   assert.equal(messages[1].to,'e.v.kalem@gmail.com');
   assert.equal(messages[1].bcc,email);
+  assert.equal(messages[1].subject,'KALEM-Mitgliedsantrag KALEM-2026-0001');
+  assert.equal(messages[1].attachments[0].name,'KALEM-2026-0001-Mitgliedsantrag.pdf');
+  assert.match(messages[1].body,/online unterschrieben/);
+  assert.match(messages[1].attachments[0].html,/Online unterschrieben/);
   assert.match(messages[1].attachments[0].html,/Keine Einzugsermächtigung/);
   assert.match(messages[1].attachments[0].html,/Test Person/);
 });

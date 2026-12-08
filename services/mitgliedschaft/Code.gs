@@ -1,7 +1,7 @@
 const CLUB = 'e.v.kalem@gmail.com';
 const TERMS = 'Ich beantrage die Mitgliedschaft bei KALEM e.V. und erkenne die Vereinssatzung an. Der monatliche Mitgliedsbeitrag beträgt 10 Euro. Über die Aufnahme entscheidet der Vorstand.';
-const SIGNATURE = 'Mit der Eingabe meines vollständigen Namens unterzeichne ich diesen Antrag elektronisch.';
-const VERSION = '2026-12-02';
+const SIGNATURE = 'Mit der Eingabe meines vollständigen Namens unterschreibe ich diesen Antrag online.';
+const VERSION = '2026-12-08';
 
 function doGet() {
   const view = HtmlService.createTemplateFromFile('Form');
@@ -48,10 +48,33 @@ function requestCode(address) {
 function escaped_(value) {
   return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+function applicationNumber_(now) {
+  const year=Utilities.formatDate(now,'Europe/Berlin','yyyy');
+  const key='applicationSequence-'+year;
+  const props=PropertiesService.getScriptProperties();
+  const next=Number(props.getProperty(key)||0)+1;
+  props.setProperties({[key]:String(next)});
+  return 'KALEM-'+year+'-'+String(next).padStart(4,'0');
+}
+function applicationHtml_(number, rows, signer, date) {
+  return '<!doctype html><html lang="de"><head><meta charset="UTF-8"><style>'+
+    '@page{size:A4;margin:18mm}body{font:11pt Arial,sans-serif;color:#243a33;line-height:1.45}'+
+    'h1{font-size:25pt;margin:5px 0 8px}h2{font-size:14pt;margin:22px 0 8px}'+
+    '.header{border-bottom:3px solid #183d36;padding-bottom:15px}.meta{color:#40554c}'+
+    'table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;vertical-align:top;padding:6px;border-bottom:1px solid #d5dfd8;overflow-wrap:anywhere}th{width:36%}'+
+    '.signature{background:#edf3ee;border-left:4px solid #183d36;padding:12px;page-break-inside:avoid}'+
+    '</style></head><body><div class="header"><strong>KALEM e.V.</strong><h1>Mitgliedsantrag</h1>'+
+    '<div class="meta">Antragsnummer <strong>'+escaped_(number)+'</strong></div></div>'+
+    '<h2>Angaben zur Mitgliedschaft</h2><table>'+rows.filter(row=>row[1]).map(([label,value])=>
+      '<tr><th scope="row">'+escaped_(label)+'</th><td>'+escaped_(value)+'</td></tr>').join('')+'</table>'+
+    '<h2>Erklärung</h2><p>'+escaped_(TERMS)+'</p><p>'+escaped_(SIGNATURE)+'</p>'+
+    '<div class="signature"><strong>Online unterschrieben</strong><br>'+escaped_(signer)+'<br>'+escaped_(date)+'</div>'+
+    '<p class="meta">Textfassung '+VERSION+'</p></body></html>';
+}
 function submitApplication(input) {
   account_();
   const email = email_(input.email);
-  const fields = [['Vorname','first'],['Nachname','last'],['Straße und Hausnummer','street'],['Postleitzahl','zip'],['Ort','city'],['Telefon','phone'],['Geburtsort','birthplace'],['Geburtsdatum','birthdate'],['Elektronische Unterschrift','signed']];
+  const fields = [['Vorname','first'],['Nachname','last'],['Straße und Hausnummer','street'],['Postleitzahl','zip'],['Ort','city'],['Telefon','phone'],['Geburtsort','birthplace'],['Geburtsdatum','birthdate'],['Name für die Online-Unterschrift','signed']];
   const rows = fields.map(([label,key])=>{
     const value = String(input[key] || '').trim();
     if (value.length > 160 || /[\x00-\x1f]/.test(value) || (!value && !['phone','birthplace','birthdate'].includes(key))) throw Error('Bitte prüfen Sie das Feld '+label+'.');
@@ -64,7 +87,8 @@ function submitApplication(input) {
   return locked_(()=>{
     const key='verify-'+input.id;
     const cache=CacheService.getScriptCache();
-    if (cache.get('done-'+input.id)) return 'Dieser Antrag wurde bereits versandt.';
+    const sentNumber=cache.get('done-'+input.id);
+    if (sentNumber) return sentNumber==='1'?'Dieser Antrag wurde bereits versandt.':'Antrag '+sentNumber+' wurde bereits versandt.';
     const record=JSON.parse(cache.get(key)||'null');
     if (!record || Date.now()>record.expires || record.email!==email) throw Error('Bitte fordern Sie einen neuen Code an.');
     if (record.code!==digest_(input.code.toUpperCase())) {
@@ -74,14 +98,21 @@ function submitApplication(input) {
     }
     const done='done-'+input.id;
 
-    const date=Utilities.formatDate(new Date(),'Europe/Berlin','dd.MM.yyyy HH:mm:ss z');
-    rows.push(['Bestätigte E-Mail-Adresse',email],['Zahlung',input.payment==='request'?'Bitte SEPA-Lastschriftmandat zusenden. Keine Einzugsermächtigung erteilt.':'Überweisung'],['Spendenbescheinigung gewünscht',input.receipt?'Ja':'Nein'],['Zeitpunkt',date],['Antragsnummer',input.id],['Textfassung',VERSION]);
-    const html='<html><head><meta charset="UTF-8"></head><body><h1>Mitgliedsantrag KALEM e.V.</h1><p>'+TERMS+'</p><p>'+SIGNATURE+'</p>'+rows.filter(row=>row[1]).map(([label,value])=>'<p><strong>'+escaped_(label)+'</strong><br>'+escaped_(value)+'</p>').join('')+'</body></html>';
-    const pdf=Utilities.newBlob(html,'text/html','Antrag.html').getAs(MimeType.PDF).setName('KALEM-Mitgliedsantrag-'+input.id+'.pdf');
     if (MailApp.getRemainingDailyQuota()<2) throw Error('Versand derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.');
-    MailApp.sendEmail({to:CLUB,bcc:email,replyTo:CLUB,subject:'KALEM-Mitgliedsantrag '+input.id,body:'Anbei der elektronisch unterzeichnete Mitgliedsantrag. Über die Aufnahme entscheidet der Vorstand. Für Rückfragen antworten Sie bitte an '+CLUB+'.',attachments:[pdf],name:'KALEM e.V.'});
-    cache.put(done,'1',600);
+    if (!record.number) {
+      const now=new Date();
+      record.number=applicationNumber_(now);
+      record.signedAt=Utilities.formatDate(now,'Europe/Berlin','dd.MM.yyyy HH:mm:ss z');
+      cache.put(key,JSON.stringify(record),Math.max(1,Math.floor((record.expires-Date.now())/1000)));
+    }
+    const [,signer]=rows.pop();
+    rows.push(['Bestätigte E-Mail-Adresse',email],['Zahlung',input.payment==='request'?'Bitte SEPA-Lastschriftmandat zusenden. Keine Einzugsermächtigung erteilt.':'Überweisung'],['Spendenbescheinigung gewünscht',input.receipt?'Ja':'Nein']);
+    const html=applicationHtml_(record.number,rows,signer,record.signedAt);
+    const pdf=Utilities.newBlob(html,'text/html','Antrag.html').getAs(MimeType.PDF).setName(record.number+'-Mitgliedsantrag.pdf');
+    MailApp.sendEmail({to:CLUB,bcc:email,replyTo:CLUB,subject:'KALEM-Mitgliedsantrag '+record.number,
+      body:'Antragsnummer: '+record.number+'\n\nDer Mitgliedsantrag wurde online unterschrieben. Die PDF-Kopie ist angehängt. Über die Aufnahme entscheidet der Vorstand. Für Rückfragen antworten Sie bitte an '+CLUB+'.',attachments:[pdf],name:'KALEM e.V.'});
+    cache.put(done,record.number,600);
     cache.remove(key);
-    return 'Antrag versandt. Eine Kopie mit PDF-Anhang geht an Ihre bestätigte E-Mail-Adresse.';
+    return 'Antrag '+record.number+' versandt. Eine Kopie mit PDF-Anhang geht an Ihre bestätigte E-Mail-Adresse.';
   });
 }
