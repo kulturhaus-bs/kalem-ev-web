@@ -1,4 +1,14 @@
 const CLUB = 'e.v.kalem@gmail.com';
+const WEBSITE = 'https://kalem-ev.de';
+const CONTACT_LINKS = [
+  ['Website',WEBSITE+'/'],
+  ['Instagram','https://www.instagram.com/kalem.ev/'],
+  ['WhatsApp-Kanal','https://whatsapp.com/channel/0029VbACQQT05MUhsqski038'],
+  ['Facebook','https://www.facebook.com/share/1CEiz4VTes/']
+];
+const PHONE = '0170 462 25 60';
+const PHONE_URL = '+491704622560';
+const ADDRESS = 'Im Heidland 11B, 38518 Gifhorn';
 const TERMS = 'Ich beantrage die Mitgliedschaft bei KALEM e.V. und erkenne die Vereinssatzung an. Der monatliche Mitgliedsbeitrag beträgt 10 Euro. Über die Aufnahme entscheidet der Vorstand.';
 const SIGNATURE = 'Mit der Eingabe meines vollständigen Namens unterschreibe ich diesen Antrag online.';
 const VERSION = '2026-12-08';
@@ -7,6 +17,8 @@ function doGet() {
   const view = HtmlService.createTemplateFromFile('Form');
   view.terms = TERMS;
   view.signature = SIGNATURE;
+  view.logo = WEBSITE+'/media/logo-480.webp';
+  view.contact = {email:CLUB,phone:PHONE,phoneUrl:PHONE_URL,address:ADDRESS,links:CONTACT_LINKS};
   return view.evaluate().setTitle('Mitgliedsantrag | KALEM e.V.').addMetaTag('viewport','width=device-width, initial-scale=1');
 }
 
@@ -55,6 +67,28 @@ function applicationNumber_(now) {
   const next=Number(props.getProperty(key)||0)+1;
   props.setProperties({[key]:String(next)});
   return 'KALEM-'+year+'-'+String(next).padStart(4,'0');
+}
+function confirmationMail_(number) {
+  const greeting='Guten Tag,';
+  const thanks='vielen Dank für Ihren Mitgliedsantrag bei KALEM e.V.';
+  const attachment='Ihr Antrag wurde online unterschrieben. Eine Kopie für Ihre Unterlagen finden Sie als PDF im Anhang.';
+  const next='Der Vorstand prüft Ihren Antrag. Wenn Sie Fragen haben, antworten Sie einfach auf diese E-Mail und nennen Sie bitte Ihre Antragsnummer.';
+  const signoff='Freundliche Grüße';
+  const body=[
+    greeting,thanks,'Antragsnummer: '+number,attachment,next,
+    signoff+'\nIhr Team von KALEM e.V.',
+    ['KALEM e.V.',ADDRESS,'E-Mail: '+CLUB,'Telefon: '+PHONE,...CONTACT_LINKS.map(([label,url])=>label+': '+url)].join('\n')
+  ].join('\n\n');
+  const links=CONTACT_LINKS.map(([label,url])=>'<a style="color:#183d36" href="'+escaped_(url)+'">'+escaped_(label)+'</a>').join(' &nbsp;·&nbsp; ');
+  const htmlBody='<div style="font:16px/1.6 Arial,sans-serif;color:#243a33;max-width:620px;margin:auto">'+
+    '<h1 style="font-size:25px;border-bottom:3px solid #183d36;padding-bottom:10px">Ihr Mitgliedsantrag ist eingegangen</h1>'+
+    '<p>'+greeting+'</p><p>'+thanks+'</p>'+
+    '<p style="background:#edf3ee;padding:12px"><strong>Antragsnummer '+escaped_(number)+'</strong></p>'+
+    '<p>'+attachment+'</p><p>'+next+'</p><p>'+signoff+'<br>Ihr Team von KALEM e.V.</p>'+
+    '<div style="border-top:1px solid #c9d4cd;padding-top:12px;font-size:14px"><strong>KALEM e.V.</strong><br>'+
+    escaped_(ADDRESS)+'<br><a href="mailto:'+CLUB+'">'+CLUB+'</a><br><a href="tel:'+PHONE_URL+'">'+PHONE+'</a>'+
+    '<p>'+links+'</p></div></div>';
+  return {body,htmlBody};
 }
 function applicationHtml_(number, rows, signer, date) {
   return '<!doctype html><html lang="de"><head><meta charset="UTF-8"><style>'+
@@ -110,7 +144,7 @@ function submitApplication(input) {
     const html=applicationHtml_(record.number,rows,signer,record.signedAt);
     const pdf=Utilities.newBlob(html,'text/html','Antrag.html').getAs(MimeType.PDF).setName(record.number+'-Mitgliedsantrag.pdf');
     MailApp.sendEmail({to:CLUB,bcc:email,replyTo:CLUB,subject:'KALEM-Mitgliedsantrag '+record.number,
-      body:'Antragsnummer: '+record.number+'\n\nDer Mitgliedsantrag wurde online unterschrieben. Die PDF-Kopie ist angehängt. Über die Aufnahme entscheidet der Vorstand. Für Rückfragen antworten Sie bitte an '+CLUB+'.',attachments:[pdf],name:'KALEM e.V.'});
+      ...confirmationMail_(record.number),attachments:[pdf],name:'KALEM e.V.'});
     cache.put(done,record.number,600);
     cache.remove(key);
     return 'Antrag '+record.number+' versandt. Eine Kopie mit PDF-Anhang geht an Ihre bestätigte E-Mail-Adresse.';

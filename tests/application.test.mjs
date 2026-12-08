@@ -29,6 +29,10 @@ test('Versandmodell prüft E-Mail-Code und adressiert denselben Anhang an Verein
   assert.equal(messages[1].subject,'KALEM-Mitgliedsantrag KALEM-2026-0001');
   assert.equal(messages[1].attachments[0].name,'KALEM-2026-0001-Mitgliedsantrag.pdf');
   assert.match(messages[1].body,/online unterschrieben/);
+  assert.match(messages[1].body,/WhatsApp-Kanal/);
+  assert.match(messages[1].htmlBody,/Ihr Mitgliedsantrag ist eingegangen/);
+  assert.match(messages[1].htmlBody,/href="tel:\+491704622560"/);
+  assert.match(messages[1].htmlBody,/instagram\.com\/kalem\.ev/);
   assert.match(messages[1].attachments[0].html,/Online unterschrieben/);
   assert.match(messages[1].attachments[0].html,/Keine Einzugsermächtigung/);
   assert.match(messages[1].attachments[0].html,/Test Person/);
