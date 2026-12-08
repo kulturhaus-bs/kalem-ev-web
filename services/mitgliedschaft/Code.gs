@@ -49,7 +49,8 @@ function requestCode(address) {
     const count = props.getProperty('sendDay') === day ? Number(props.getProperty('sendCount') || 0) : 0;
     if (cache.get(key) || count >= 40 || MailApp.getRemainingDailyQuota() < 4) throw Error('Bitte versuchen Sie es später erneut oder nutzen Sie den Antrag zum Ausdrucken.');
     const id = Utilities.getUuid();
-    const code = Utilities.getUuid().replace(/-/g,'').slice(0,8).toUpperCase();
+    const random = parseInt(Utilities.getUuid().replace(/-/g,'').slice(0,12),16);
+    const code = String(random%1000000).padStart(6,'0');
     cache.put(key,'1',120);
     cache.put('verify-'+id,JSON.stringify({email,code:digest_(code),attempts:0,expires:Date.now()+600000}),600);
     props.setProperties({sendDay:day,sendCount:String(count+1)});
@@ -83,7 +84,7 @@ function mail_(title, plain, content) {
   return {body,htmlBody};
 }
 function codeMail_(code) {
-  const instructions='Geben Sie diesen Code im Online-Mitgliedsantrag ein. Er ist zehn Minuten gültig.';
+  const instructions='Geben Sie diesen sechsstelligen Code im Online-Mitgliedsantrag ein. Er ist zehn Minuten gültig.';
   const unexpected='Falls Sie keinen Mitgliedsantrag begonnen haben, können Sie diese E-Mail ignorieren.';
   return mail_('Ihre E-Mail-Adresse bestätigen',
     'Ihr Code lautet '+code+'.\n\n'+instructions+'\n\n'+unexpected,
@@ -128,7 +129,7 @@ function submitApplication(input) {
   const clean = s => s.trim().replace(/\s+/g,' ').toLocaleLowerCase('de');
   if (clean(input.signed)!==clean(input.first+' '+input.last) || input.agree!==true) throw Error('Bitte bestätigen Sie den Antrag mit Ihrem vollständigen Namen.');
   if (!['transfer','request'].includes(input.payment)) throw Error('Bitte wählen Sie eine Zahlungsart.');
-  if (!/^[\da-f-]{36}$/i.test(input.id) || !/^[\da-f]{8}$/i.test(input.code)) throw Error('Bitte prüfen Sie Ihren Bestätigungscode.');
+  if (!/^[\da-f-]{36}$/i.test(input.id) || !/^[0-9]{6}$/.test(input.code)) throw Error('Bitte geben Sie den sechsstelligen Bestätigungscode ein.');
   return locked_(()=>{
     const key='verify-'+input.id;
     const cache=CacheService.getScriptCache();
@@ -136,7 +137,7 @@ function submitApplication(input) {
     if (sentNumber) return sentNumber==='1'?'Dieser Antrag wurde bereits versandt.':'Antrag '+sentNumber+' wurde bereits versandt.';
     const record=JSON.parse(cache.get(key)||'null');
     if (!record || Date.now()>record.expires || record.email!==email) throw Error('Bitte fordern Sie einen neuen Code an.');
-    if (record.code!==digest_(input.code.toUpperCase())) {
+    if (record.code!==digest_(input.code)) {
       record.attempts++;
       if (record.attempts >= 5) cache.remove(key); else cache.put(key,JSON.stringify(record),Math.max(1,Math.floor((record.expires-Date.now())/1000)));
       throw Error('Der Bestätigungscode stimmt nicht.');

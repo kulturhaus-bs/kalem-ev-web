@@ -17,9 +17,10 @@ test('Versandmodell prüft E-Mail-Code und adressiert denselben Anhang an Verein
   });
   vm.runInContext(readFileSync('services/mitgliedschaft/Code.gs','utf8'),api);
   const email='person@example.org', id=api.requestCode(email);
-  const input={id,email,code:'XXXXXXXX',first:'Test',last:'Person',signed:'Test Person',agree:true,street:'Musterweg 1',zip:'38518',city:'Gifhorn',payment:'request'};
+  const input={id,email,code:'12345',first:'Test',last:'Person',signed:'Test Person',agree:true,street:'Musterweg 1',zip:'38518',city:'Gifhorn',payment:'request'};
   assert.throws(()=>api.submitApplication(input));
-  input.code=messages[0].body.match(/lautet ([A-F0-9]{8})/)[1];
+  input.code=messages[0].body.match(/lautet ([0-9]{6})\./)[1];
+  assert.throws(()=>api.submitApplication({...input,code:input.code==='000000'?'000001':'000000'}),/stimmt nicht/);
   assert.ok(messages[0].htmlBody.includes(input.code));
   assert.match(messages[0].htmlBody,/zehn Minuten gültig/);
   assert.match(messages[0].htmlBody,/WhatsApp-Kanal/);
