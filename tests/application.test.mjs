@@ -20,6 +20,9 @@ test('Versandmodell prüft E-Mail-Code und adressiert denselben Anhang an Verein
   const input={id,email,code:'XXXXXXXX',first:'Test',last:'Person',signed:'Test Person',agree:true,street:'Musterweg 1',zip:'38518',city:'Gifhorn',payment:'request'};
   assert.throws(()=>api.submitApplication(input));
   input.code=messages[0].body.match(/lautet ([A-F0-9]{8})/)[1];
+  assert.ok(messages[0].htmlBody.includes(input.code));
+  assert.match(messages[0].htmlBody,/zehn Minuten gültig/);
+  assert.match(messages[0].htmlBody,/WhatsApp-Kanal/);
   assert.throws(()=>api.submitApplication({...input,email:'andere@example.org'}));
   assert.match(api.submitApplication(input),/KALEM-2026-0001/);
   assert.match(api.submitApplication(input),/KALEM-2026-0001 wurde bereits versandt/);

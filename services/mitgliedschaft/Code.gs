@@ -53,7 +53,7 @@ function requestCode(address) {
     cache.put(key,'1',120);
     cache.put('verify-'+id,JSON.stringify({email,code:digest_(code),attempts:0,expires:Date.now()+600000}),600);
     props.setProperties({sendDay:day,sendCount:String(count+1)});
-    MailApp.sendEmail({to:email,subject:'Bestätigungscode für Ihren KALEM-Mitgliedsantrag',body:'Ihr Code lautet '+code+'. Er ist zehn Minuten gültig. Falls Sie keinen Antrag begonnen haben, können Sie diese E-Mail ignorieren.',name:'KALEM e.V.'});
+    MailApp.sendEmail({to:email,replyTo:CLUB,subject:'Bestätigungscode für Ihren KALEM-Mitgliedsantrag',...codeMail_(code),name:'KALEM e.V.'});
     return id;
   });
 }
@@ -68,27 +68,38 @@ function applicationNumber_(now) {
   props.setProperties({[key]:String(next)});
   return 'KALEM-'+year+'-'+String(next).padStart(4,'0');
 }
+function mail_(title, plain, content) {
+  const body=[
+    title,plain,'Freundliche Grüße\nIhr Team von KALEM e.V.',
+    ['KALEM e.V.',ADDRESS,'E-Mail: '+CLUB,'Telefon: '+PHONE,...CONTACT_LINKS.map(([label,url])=>label+': '+url)].join('\n')
+  ].join('\n\n');
+  const links=CONTACT_LINKS.map(([label,url])=>'<a style="color:#183d36" href="'+escaped_(url)+'">'+escaped_(label)+'</a>').join(' &nbsp;·&nbsp; ');
+  const htmlBody='<div style="font:16px/1.6 Arial,sans-serif;color:#243a33;max-width:620px;margin:auto">'+
+    '<h1 style="font-size:25px;border-bottom:3px solid #183d36;padding-bottom:10px">'+escaped_(title)+'</h1>'+
+    content+'<p>Freundliche Grüße<br>Ihr Team von KALEM e.V.</p>'+
+    '<div style="border-top:1px solid #c9d4cd;padding-top:12px;font-size:14px"><strong>KALEM e.V.</strong><br>'+
+    escaped_(ADDRESS)+'<br><a href="mailto:'+CLUB+'">'+CLUB+'</a><br><a href="tel:'+PHONE_URL+'">'+PHONE+'</a>'+
+    '<p>'+links+'</p></div></div>';
+  return {body,htmlBody};
+}
+function codeMail_(code) {
+  const instructions='Geben Sie diesen Code im Online-Mitgliedsantrag ein. Er ist zehn Minuten gültig.';
+  const unexpected='Falls Sie keinen Mitgliedsantrag begonnen haben, können Sie diese E-Mail ignorieren.';
+  return mail_('Ihre E-Mail-Adresse bestätigen',
+    'Ihr Code lautet '+code+'.\n\n'+instructions+'\n\n'+unexpected,
+    '<p>'+instructions+'</p><p style="background:#edf3ee;border-left:4px solid #183d36;padding:12px">'+
+    '<strong style="font:700 26px monospace;letter-spacing:.1em">'+escaped_(code)+'</strong></p><p>'+unexpected+'</p>');
+}
 function confirmationMail_(number) {
   const greeting='Guten Tag,';
   const thanks='vielen Dank für Ihren Mitgliedsantrag bei KALEM e.V.';
   const attachment='Ihr Antrag wurde online unterschrieben. Eine Kopie für Ihre Unterlagen finden Sie als PDF im Anhang.';
   const next='Der Vorstand prüft Ihren Antrag. Wenn Sie Fragen haben, antworten Sie einfach auf diese E-Mail und nennen Sie bitte Ihre Antragsnummer.';
-  const signoff='Freundliche Grüße';
-  const body=[
-    greeting,thanks,'Antragsnummer: '+number,attachment,next,
-    signoff+'\nIhr Team von KALEM e.V.',
-    ['KALEM e.V.',ADDRESS,'E-Mail: '+CLUB,'Telefon: '+PHONE,...CONTACT_LINKS.map(([label,url])=>label+': '+url)].join('\n')
-  ].join('\n\n');
-  const links=CONTACT_LINKS.map(([label,url])=>'<a style="color:#183d36" href="'+escaped_(url)+'">'+escaped_(label)+'</a>').join(' &nbsp;·&nbsp; ');
-  const htmlBody='<div style="font:16px/1.6 Arial,sans-serif;color:#243a33;max-width:620px;margin:auto">'+
-    '<h1 style="font-size:25px;border-bottom:3px solid #183d36;padding-bottom:10px">Ihr Mitgliedsantrag ist eingegangen</h1>'+
+  return mail_('Ihr Mitgliedsantrag ist eingegangen',
+    [greeting,thanks,'Antragsnummer: '+number,attachment,next].join('\n\n'),
     '<p>'+greeting+'</p><p>'+thanks+'</p>'+
     '<p style="background:#edf3ee;padding:12px"><strong>Antragsnummer '+escaped_(number)+'</strong></p>'+
-    '<p>'+attachment+'</p><p>'+next+'</p><p>'+signoff+'<br>Ihr Team von KALEM e.V.</p>'+
-    '<div style="border-top:1px solid #c9d4cd;padding-top:12px;font-size:14px"><strong>KALEM e.V.</strong><br>'+
-    escaped_(ADDRESS)+'<br><a href="mailto:'+CLUB+'">'+CLUB+'</a><br><a href="tel:'+PHONE_URL+'">'+PHONE+'</a>'+
-    '<p>'+links+'</p></div></div>';
-  return {body,htmlBody};
+    '<p>'+attachment+'</p><p>'+next+'</p>');
 }
 function applicationHtml_(number, rows, signer, date) {
   return '<!doctype html><html lang="de"><head><meta charset="UTF-8"><style>'+
