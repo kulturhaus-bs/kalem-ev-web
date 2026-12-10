@@ -68,8 +68,9 @@ test('Iftar-Einladung ist ausschließlich über den Direktlink erreichbar',()=>{
   assert.match(invitation('meta[name="robots"]').attr('content'),/noindex/);
   assert.ok(!existsSync('dist/veranstaltungen/2027/iftar-abend'));
   assert.match(readFileSync('dist'+path+'termin.ics','utf8'),/DTSTART;TZID=Europe\/Berlin:20270219T170000/);
+  assert.match(readFileSync('dist'+path+'termin.ics','utf8'),/DTEND;TZID=Europe\/Berlin:20270219T203000/);
   assert.equal(invitation('a[href="'+path+'termin.ics"]').text(),'Zum Kalender hinzufügen');
-  assert.match(invitation('.event-flyer img').attr('src'),/interkultureller-iftar-2027-flyer/);
+  assert.match(invitation('.event-flyer img').attr('src'),/interkultureller-iftar-2027-flyer-2030/);
   for (const [route,$] of targets) {
     if (route.replace(/^\/app(?=\/)/,'').replace(/^\/(en|tr)(?=\/)/,'') !== path) assert.ok(!$.html().includes(path),route);
     else assert.match($('meta[name="robots"]').attr('content'),/noindex/);
