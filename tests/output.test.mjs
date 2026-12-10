@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync,readFileSync,readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { load } from 'cheerio';
+import { berlinClock } from '../scripts/events.mjs';
 const domain = 'https://kalem-ev.de';
 const verificationFile = 'googlef89358da9d166450.html';
 const parse = path => load(readFileSync(path,'utf8'));
@@ -69,7 +70,10 @@ test('Iftar-Einladung ist ausschließlich über den Direktlink erreichbar',()=>{
   assert.ok(!existsSync('dist/veranstaltungen/2027/iftar-abend'));
   assert.match(readFileSync('dist'+path+'termin.ics','utf8'),/DTSTART;TZID=Europe\/Berlin:20270219T170000/);
   assert.match(readFileSync('dist'+path+'termin.ics','utf8'),/DTEND;TZID=Europe\/Berlin:20270219T203000/);
-  assert.equal(invitation('a[href="'+path+'termin.ics"]').text(),'Zum Kalender hinzufügen');
+  const calendarButton=invitation('a[href="'+path+'termin.ics"]');
+  const beforeEnd=berlinClock(process.env.KALEM_BUILD_DATE?new Date(process.env.KALEM_BUILD_DATE):undefined)<'2027-02-19T20:30';
+  assert.equal(calendarButton.text(),beforeEnd?'Zum Kalender hinzufügen':'');
+  if(beforeEnd)assert.equal(calendarButton.attr('data-calendar-until'),'2027-02-19T20:30:00');
   assert.match(invitation('.event-flyer img').attr('src'),/interkultureller-iftar-2027-flyer-2030/);
   for (const [route,$] of targets) {
     if (route.replace(/^\/app(?=\/)/,'').replace(/^\/(en|tr)(?=\/)/,'') !== path) assert.ok(!$.html().includes(path),route);

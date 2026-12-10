@@ -86,7 +86,8 @@ export function localize(html,item,lang,paths,domain) {
     for (const text of [event.venue,event.address,event.summary,...event.description.split(/\n+/)].filter(Boolean)) details.append($('<p></p>').text(text));
     const label={de:'Anmeldung und Bilder',en:'Registration and photos',tr:'Kayıt ve fotoğraflar'}[lang];
     details.append($('<a class="button"></a>').text(label).attr('href',local('/veranstaltungen/')+'?event='+encodeURIComponent(event.slug)));
-    details.append($('<a class="button"></a>').text({de:'Zum Kalender hinzufügen',en:'Add to calendar',tr:'Takvime ekle'}[lang]).attr('href',item.path+'termin.ics'));
+    if(item.calendarUntil)details.append($('<a class="button"></a>').text({de:'Zum Kalender hinzufügen',en:'Add to calendar',tr:'Takvime ekle'}[lang])
+      .attr({'href':item.path+'termin.ics','data-calendar-until':item.calendarUntil}));
     $('main').append(details);
     if (event.venue && event.address) {
       $('head').append(jsonLd({'@context':'https://schema.org','@type':'Event',name:event.title,

@@ -47,6 +47,10 @@ export function validateEvents(events, checkAsset) {
     for (const asset of [event.image,event.flyer,...(event.gallery ?? [])].filter(Boolean)) checkAsset(asset);
   }
 }
+export function calendarCutoff(startDate,endDate,endTime) {
+  const time=endTime?.length===5?endTime+':00':endTime||'23:59:59';
+  return (endDate||startDate)+'T'+time;
+}
 export function classify(event, now) {
   const end = (event.endDate ?? event.startDate) + 'T' + (event.endTime ?? '23:59');
   if (end < now) return 'past';

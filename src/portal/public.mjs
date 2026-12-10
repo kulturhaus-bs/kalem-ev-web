@@ -1,6 +1,6 @@
-import {db,el,result,past,renderEvent,isImportedPhoto} from './shared.mjs';
+import {db,el,result,past,renderEvent,isImportedPhoto,berlinNow} from './shared.mjs';
 import {isSupersededEventMedia,savedAlbum} from './event-album.mjs';
-import {calendar} from '../../scripts/events.mjs';
+import {calendar,calendarCutoff} from '../../scripts/events.mjs';
 import './public-projects.mjs';
 const main=document.querySelector('main');
 const lang=document.documentElement.lang;
@@ -24,7 +24,9 @@ let loading=false;
 async function load(){
  if(slug||legacyId){
   const event=await result(db.from('events').select('*,event_media(*)').eq(slug?'slug':'legacy_id',slug||legacyId).maybeSingle());
-  const signature=JSON.stringify([event,event?past(event):null, event?.deadline && new Date().toLocaleString('sv-SE',{timeZone:'Europe/Berlin'}).replace(' ','T')<=event.deadline+'T'+(event.deadline_time||'23:59:59')]);
+  const calendarUntil=event?.start_date?calendarCutoff(event.start_date,event.end_date,event.end_time):null;
+  const showCalendar=calendarUntil&&berlinNow()<calendarUntil;
+  const signature=JSON.stringify([event,event?past(event):null,showCalendar,event?.deadline && berlinNow()<=event.deadline+'T'+(event.deadline_time||'23:59:59')]);
   if(signature===lastDetail)return;
   const box=el('article',null,{class:'shell section prose'});
   if(!event){
@@ -37,15 +39,16 @@ async function load(){
   if(!cmsSlug)document.querySelector('[rel="canonical"]').href=location.origin+base+'?event='+encodeURIComponent(event.slug);
   if(slug&&!cmsSlug)for(const a of document.querySelectorAll('.language-picker a'))a.search=new URLSearchParams({event:slug});
   const actions=el('div',null,{class:'actions'});
-  if(event.start_date){
+  if(showCalendar){
    const file=calendar({
     id:event.id,slug:event.slug,title:event.title,description:event.description||event.summary||'',
     startDate:event.start_date,startTime:event.start_time?.slice(0,5),endDate:event.end_date,
     endTime:event.end_time?.slice(0,5),venue:event.venue,address:event.address,
     directLink:cmsSlug?location.pathname:base+'?event='+encodeURIComponent(event.slug)
    },location.origin);
-   const download=el('button',word('Zum Kalender hinzufügen','Add to calendar','Takvime ekle'),{type:'button'});
+   const download=el('button',word('Zum Kalender hinzufügen','Add to calendar','Takvime ekle'),{type:'button','data-calendar-until':calendarUntil});
    download.addEventListener('click',()=>{
+    if(berlinNow()>=calendarUntil){download.hidden=true;return;}
     const href=URL.createObjectURL(new Blob([file],{type:'text/calendar;charset=utf-8'}));
     const link=el('a',null,{href,download:event.slug+'.ics'});
     link.click();

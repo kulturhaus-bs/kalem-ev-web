@@ -9,7 +9,7 @@ import { readFile as read, writeFile, readdir, mkdir, rm, copyFile } from 'node:
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
-import { berlinClock, calendar, eventUrl, sortEvents, classify, registrationOpen, validateEvents } from './events.mjs';
+import { berlinClock, calendar, calendarCutoff, eventUrl, sortEvents, classify, registrationOpen, validateEvents } from './events.mjs';
 import { buildAssets, checkAsset, images, copyFlyer } from './assets.mjs';
 import { layout, escape as e, link, image, contact, legal, socialLinks } from './layout.mjs';
 
@@ -150,6 +150,7 @@ page(archive,'Veranstaltungsarchiv','Vergangene Veranstaltungen von KALEM e.V. n
   {crumbs:eventCrumbs});
 for (const event of allEvents) {
   const url = eventUrl(event);
+  const calendarUntil=calendarCutoff(event.startDate,event.endDate,event.endTime);
   const eventPartners = partners.filter(p=>p.events?.includes(event.id));
   const open = registrationOpen(event,now);
   const viaWhatsApp=isWhatsAppRegistration(event.registrationUrl);
@@ -184,7 +185,8 @@ for (const event of allEvents) {
     (flyer?'<p data-event-extra>'+link(flyer,'Veranstaltungsflyer öffnen')+'</p>':'')+actions+
     (event.contact?'<section data-event-extra><h2>Kontakt</h2>'+contact(site)+'</section>':'')+
     (event.website?'<p data-event-extra>'+link(event.website,'Weitere Informationen')+'</p>':'')+
-    '<div class="actions">'+button(url+'termin.ics','Zum Kalender hinzufügen')+'<button type="button" data-share hidden>Veranstaltung teilen</button><output data-share-status aria-live="polite"></output>'+
+    '<div class="actions">'+(now+':00'<calendarUntil?'<a class="button" href="'+e(url+'termin.ics')+'" data-calendar-until="'+e(calendarUntil)+'">Zum Kalender hinzufügen</a>':'')+
+    '<button type="button" data-share hidden>Veranstaltung teilen</button><output data-share-status aria-live="polite"></output>'+
     link('/veranstaltungen/','Zur Veranstaltungsübersicht')+'</div>'))+
     ['Sponsor','Förderer','Veranstaltungspartner','Kooperationspartner'].map(category=>{
       const group = eventPartners.filter(p=>p.category===category&&p.visible!==false);
@@ -257,7 +259,8 @@ if (cmsPrimary) {
       startDate:event.start_date,startTime:event.start_time?.slice(0,5),endDate:event.end_date,
       endTime:event.end_time?.slice(0,5),venue:event.venue,address:event.address,directLink:path
     },site.domain));
-    page(path,'Veranstaltungen','Veranstaltungen',lead('Veranstaltungen'),{cmsEvent:event,image:coverLogo});
+    const calendarUntil=calendarCutoff(event.start_date,event.end_date,event.end_time);
+    page(path,'Veranstaltungen','Veranstaltungen',lead('Veranstaltungen'),{cmsEvent:event,image:coverLogo,calendarUntil:now+':00'<calendarUntil?calendarUntil:null});
   }
 }
 const paths = new Set(pages.map(page=>page.path));
