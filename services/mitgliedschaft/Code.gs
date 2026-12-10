@@ -11,7 +11,7 @@ const PHONE_URL = '+491704622560';
 const ADDRESS = 'Im Heidland 11B, 38518 Gifhorn';
 const TERMS = 'Ich beantrage die Mitgliedschaft bei KALEM e.V. und erkenne die Vereinssatzung an. Der monatliche Mitgliedsbeitrag beträgt 10 Euro. Über die Aufnahme entscheidet der Vorstand.';
 const SIGNATURE = 'Mit der Eingabe meines vollständigen Namens unterschreibe ich diesen Antrag online.';
-const VERSION = '2026-12-08';
+const VERSION = '2026-12-11';
 
 function doGet() {
   const view = HtmlService.createTemplateFromFile('Form');
@@ -117,6 +117,34 @@ function applicationHtml_(number, rows, signer, date) {
     '<div class="signature"><strong>Online unterschrieben</strong><br>'+escaped_(signer)+'<br>'+escaped_(date)+'</div>'+
     '<p class="meta">Textfassung '+VERSION+'</p></body></html>';
 }
+function paymentRows_(input) {
+  const rows=[];
+  if (input.payment==='request') {
+    const holder=String(input.accountHolder??'').trim();
+    const bank=String(input.bank??'').trim();
+    const iban=String(input.iban??'').replace(/\s/g,'').toUpperCase();
+    const bic=String(input.bic??'').replace(/\s/g,'').toUpperCase();
+    if ([holder,bank].some(value=>!value||value.length>120||/[\x00-\x1f]/.test(value))) {
+      throw Error('Bitte prüfen Sie Kontoinhaber und Bank.');
+    }
+    const digits=(iban.slice(4)+iban.slice(0,4)).replace(/[A-Z]/g,letter=>String(letter.charCodeAt(0)-55));
+    if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(iban) ||
+        [...digits].reduce((remainder,digit)=>(remainder*10+Number(digit))%97,0)!==1 ||
+        (iban.startsWith('DE')&&!/^DE[0-9]{20}$/.test(iban))) throw Error('Bitte prüfen Sie die IBAN.');
+    if (!/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic)) throw Error('Bitte prüfen Sie den BIC.');
+    rows.push(['Kontoinhaber',holder],['Bank',bank],['IBAN',iban.match(/.{1,4}/g).join(' ')],['BIC',bic]);
+  }
+  const frequency=String(input.donationFrequency??'');
+  if (frequency) {
+    const frequencies=new Map([['once','einmalig'],['monthly','monatlich'],['yearly','jährlich']]);
+    const amount=String(input.donationAmount??'').trim().replace(',','.');
+    if (!frequencies.has(frequency)||!/^[0-9]{1,9}(\.[0-9]{1,2})?$/.test(amount)||Number(amount)<=0) {
+      throw Error('Bitte prüfen Sie Betrag und Häufigkeit der freiwilligen Spende.');
+    }
+    rows.push(['Freiwillige Spende',Number(amount).toFixed(2).replace('.',',')+' Euro · '+frequencies.get(frequency)]);
+  }
+  return rows;
+}
 function submitApplication(input) {
   account_();
   const email = email_(input.email);
@@ -129,6 +157,7 @@ function submitApplication(input) {
   const clean = s => s.trim().replace(/\s+/g,' ').toLocaleLowerCase('de');
   if (clean(input.signed)!==clean(input.first+' '+input.last) || input.agree!==true) throw Error('Bitte bestätigen Sie den Antrag mit Ihrem vollständigen Namen.');
   if (!['transfer','request'].includes(input.payment)) throw Error('Bitte wählen Sie eine Zahlungsart.');
+  const paymentRows=paymentRows_(input);
   if (!/^[\da-f-]{36}$/i.test(input.id) || !/^[0-9]{6}$/.test(input.code)) throw Error('Bitte geben Sie den sechsstelligen Bestätigungscode ein.');
   return locked_(()=>{
     const key='verify-'+input.id;
@@ -152,7 +181,9 @@ function submitApplication(input) {
       cache.put(key,JSON.stringify(record),Math.max(1,Math.floor((record.expires-Date.now())/1000)));
     }
     const [,signer]=rows.pop();
-    rows.push(['Bestätigte E-Mail-Adresse',email],['Zahlung',input.payment==='request'?'Bitte SEPA-Lastschriftmandat zusenden. Keine Einzugsermächtigung erteilt.':'Überweisung'],['Spendenbescheinigung gewünscht',input.receipt?'Ja':'Nein']);
+    rows.push(['Bestätigte E-Mail-Adresse',email],['Mitgliedsbeitrag','10,00 Euro monatlich'],
+      ['Zahlung',input.payment==='request'?'Bitte SEPA-Lastschriftmandat zusenden. Keine Einzugsermächtigung erteilt.':'Überweisung'],
+      ...paymentRows,['Spendenbescheinigung gewünscht',input.receipt?'Ja':'Nein']);
     const html=applicationHtml_(record.number,rows,signer,record.signedAt);
     const pdf=Utilities.newBlob(html,'text/html','Antrag.html').getAs(MimeType.PDF).setName(record.number+'-Mitgliedsantrag.pdf');
     MailApp.sendEmail({to:CLUB,bcc:email,replyTo:CLUB,subject:'KALEM-Mitgliedsantrag '+record.number,

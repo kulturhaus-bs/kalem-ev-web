@@ -17,9 +17,13 @@ test('Versandmodell prüft E-Mail-Code und adressiert denselben Anhang an Verein
   });
   vm.runInContext(readFileSync('services/mitgliedschaft/Code.gs','utf8'),api);
   const email='person@example.org', id=api.requestCode(email);
-  const input={id,email,code:'12345',first:'Test',last:'Person',signed:'Test Person',agree:true,street:'Musterweg 1',zip:'38518',city:'Gifhorn',payment:'request'};
+  const input={id,email,code:'12345',first:'Test',last:'Person',signed:'Test Person',agree:true,street:'Musterweg 1',zip:'38518',city:'Gifhorn',payment:'request',
+    accountHolder:'Test Person',bank:'Musterbank',iban:'DE89 3704 0044 0532 0130 00',bic:'COBADEFFXXX',donationFrequency:'monthly',donationAmount:'12.50'};
   assert.throws(()=>api.submitApplication(input));
   input.code=messages[0].body.match(/lautet ([0-9]{6})\./)[1];
+  assert.throws(()=>api.submitApplication({...input,iban:'DE00 3704 0044 0532 0130 00'}),/IBAN/);
+  assert.throws(()=>api.submitApplication({...input,donationAmount:'0'}),/freiwilligen Spende/);
+  assert.equal(api.paymentRows_({payment:'transfer',accountHolder:'Test Person'}).length,0);
   assert.throws(()=>api.submitApplication({...input,code:input.code==='000000'?'000001':'000000'}),/stimmt nicht/);
   assert.ok(messages[0].htmlBody.includes(input.code));
   assert.match(messages[0].htmlBody,/zehn Minuten gültig/);
@@ -39,5 +43,8 @@ test('Versandmodell prüft E-Mail-Code und adressiert denselben Anhang an Verein
   assert.match(messages[1].htmlBody,/instagram\.com\/kalem\.ev/);
   assert.match(messages[1].attachments[0].html,/Online unterschrieben/);
   assert.match(messages[1].attachments[0].html,/Keine Einzugsermächtigung/);
+  assert.match(messages[1].attachments[0].html,/10,00 Euro monatlich/);
+  assert.match(messages[1].attachments[0].html,/DE89 3704 0044 0532 0130 00/);
+  assert.match(messages[1].attachments[0].html,/12,50 Euro · monatlich/);
   assert.match(messages[1].attachments[0].html,/Test Person/);
 });
