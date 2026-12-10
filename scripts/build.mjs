@@ -36,8 +36,6 @@ await rm('dist',{recursive:true,force:true});
 await buildAssets(allImages);
 const eventCovers=await buildEventCovers(allEvents.filter(event=>!event.directLink));
 await copyFile('googlef89358da9d166450.html','dist/googlef89358da9d166450.html');
-await mkdir('dist/downloads',{recursive:true});
-await copyFile('src/downloads/mitgliedsantrag-kalem.docx','dist/downloads/mitgliedsantrag-kalem.docx');
 
 const date = value => new Intl.DateTimeFormat('de-DE',{dateStyle:'long',timeZone:'UTC'}).format(new Date(value));
 const description = value => value.length > 155 ? value.slice(0,152).replace(/\s+\S*$/,'')+'…' : value;
@@ -223,11 +221,11 @@ for (const p of projects) {
 }
 page('/partner/','Kooperationspartner','Die Kooperationspartner von KALEM e.V. in Gifhorn.',
   lead('Kooperationspartner')+body(sponsors(publicPartners))+section('Kooperation anfragen',prose('<p>Sie möchten eine Veranstaltung unterstützen oder eine gemeinsame Idee entwickeln?</p>'+button('/kontakt/','Kontakt aufnehmen')),'tinted'));
-page('/mitgliedsantrag/','Mitgliedsantrag','Mitgliedschaft bei KALEM e.V. schriftlich beantragen.',lead('Mitgliedsantrag')+body(prose(membership(site))));
+page('/mitgliedsantrag/','Mitgliedsantrag','Mitgliedschaft bei KALEM e.V. online beantragen.',lead('Mitgliedsantrag')+body(prose(membership(site))));
 page('/spenden/','Spenden','KALEM e.V. in Gifhorn mit einer Spende unterstützen.',lead('Spenden')+body(prose(donations(donationSettings))));
 page('/mitmachen/','Mitmachen','Mitglied werden, ehrenamtlich mitarbeiten oder mit KALEM e.V. zusammenarbeiten.',
   lead('Mitmachen','Gestalten Sie das Vereinsleben mit.')+body(prose('<h2>Mitglied werden</h2>'+
-    '<p>Wer die Ziele des Vereins unterstützt, kann einen schriftlichen Antrag an den Vorstand richten. Über die Aufnahme entscheidet der Vorstand.</p>'+
+    '<p>Wer die Ziele des Vereins unterstützt, kann online einen Mitgliedsantrag stellen. Über die Aufnahme entscheidet der Vorstand.</p>'+
     '<p>'+link('/satzung/#abschnitt-5','Regelungen zur Mitgliedschaft')+' · '+button('/mitgliedsantrag/','Mitgliedsantrag ausfüllen')+'</p>'+
     '<h2>Ehrenamtlich engagieren</h2><p>Sie können sich bei Veranstaltungen, Bildungsangeboten und Projekten einbringen. Schreiben Sie uns, welche Aufgaben Sie interessieren.</p>'+
     '<h2>Verein unterstützen</h2><p>Für Kooperationen oder Unterstützung bei einer Veranstaltung sprechen Sie uns gerne an.</p>'+button('/kontakt/','Kontakt aufnehmen')+' · '+link('/spenden/','Für KALEM e.V. spenden'))));

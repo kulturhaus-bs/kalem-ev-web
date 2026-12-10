@@ -1,4 +1,16 @@
 {
+  "Mitgliedschaft bei KALEM e.V. online beantragen.": {
+    "en": "Apply online to become a member of KALEM e.V.",
+    "tr": "KALEM e.V. üyeliğine çevrimiçi başvurun."
+  },
+  "Wer die Ziele des Vereins unterstützt, kann online einen Mitgliedsantrag stellen. Über die Aufnahme entscheidet der Vorstand.": {
+    "en": "Anyone who supports the aims of the association can apply for membership online. The board decides on admission.",
+    "tr": "Derneğin amaçlarını destekleyen herkes çevrimiçi üyelik başvurusu yapabilir. Üyeliğe kabul kararını yönetim kurulu verir."
+  },
+  "Der Onlineantrag wird über eine vom Verein betriebene Anwendung bei Google Apps Script geöffnet. Sie bestätigt die E-Mail-Adresse per Code. Beim Absenden werden die Angaben einschließlich der elektronischen Erklärung als PDF über das Vereins-Postfach an den Vorstand und in Blindkopie an die bestätigte Adresse gesendet. Die Auswahl der Lastschrift ist eine Anfrage nach einem separaten Mandat. Der WhatsApp-Kanal wird als externer Link geöffnet.": {
+    "en": "The online application opens in an app run by the association on Google Apps Script. It verifies the email address with a code. On submission, the details and the electronic declaration are sent as a PDF from the association’s mailbox to the board and as a blind copy to the verified address. Selecting direct debit requests a separate mandate. The WhatsApp channel opens as an external link.",
+    "tr": "Çevrimiçi başvuru, derneğin Google Apps Script üzerinde işlettiği uygulamada açılır. Uygulama e-posta adresini bir kodla doğrular. Başvuru gönderildiğinde bilgiler ve elektronik beyan, derneğin posta kutusundan yönetim kuruluna ve gizli kopya olarak doğrulanan adrese PDF biçiminde gönderilir. Otomatik ödeme seçimi ayrı bir yetki belgesi talep eder. WhatsApp kanalı harici bağlantı olarak açılır."
+  },
   "Gäste an der langen Tafel": {"en":"Guests at the long table","tr":"Uzun masadaki misafirler"},
   "Die Gäste sitzen in der Bürgerhalle an einer langen Tafel.": {"en":"Guests sit at a long table in the community hall.","tr":"Misafirler toplantı salonunda uzun bir masada oturuyor."},
   "Zum ersten Mal bei KALEM?": {

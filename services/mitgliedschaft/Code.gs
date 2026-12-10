@@ -47,7 +47,7 @@ function requestCode(address) {
     const day = Utilities.formatDate(new Date(),'Europe/Berlin','yyyy-MM-dd');
     const props = PropertiesService.getScriptProperties();
     const count = props.getProperty('sendDay') === day ? Number(props.getProperty('sendCount') || 0) : 0;
-    if (cache.get(key) || count >= 40 || MailApp.getRemainingDailyQuota() < 4) throw Error('Bitte versuchen Sie es später erneut oder nutzen Sie den Antrag zum Ausdrucken.');
+    if (cache.get(key) || count >= 40 || MailApp.getRemainingDailyQuota() < 4) throw Error('Bitte versuchen Sie es später erneut. Bei Fragen erreichen Sie uns unter '+CLUB+'.');
     const id = Utilities.getUuid();
     const random = parseInt(Utilities.getUuid().replace(/-/g,'').slice(0,12),16);
     const code = String(random%1000000).padStart(6,'0');
