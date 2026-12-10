@@ -79,13 +79,14 @@ export function localize(html,item,lang,paths,domain) {
     $('meta[property="og:title"],meta[name="twitter:title"]').attr('content',title);
     $('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]').attr('content',event.summary||event.title);
     $('main .page-lead h1').text(event.title);
-    const details=$('<article class="shell section prose"></article>');
+    const details=$('<article class="shell section prose"></article>').attr('data-cms-event',event.slug);
     const date=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'});
     const format=value=>date.format(new Date(value+'T12:00:00Z'));
     details.append($('<p></p>').text([format(event.start_date),event.start_time?.slice(0,5),event.end_date&&event.end_date!==event.start_date?format(event.end_date):null,event.end_time?.slice(0,5)].filter(Boolean).join(' · ')));
     for (const text of [event.venue,event.address,event.summary,...event.description.split(/\n+/)].filter(Boolean)) details.append($('<p></p>').text(text));
     const label={de:'Anmeldung und Bilder',en:'Registration and photos',tr:'Kayıt ve fotoğraflar'}[lang];
     details.append($('<a class="button"></a>').text(label).attr('href',local('/veranstaltungen/')+'?event='+encodeURIComponent(event.slug)));
+    details.append($('<a class="button"></a>').text({de:'Zum Kalender hinzufügen',en:'Add to calendar',tr:'Takvime ekle'}[lang]).attr('href',item.path+'termin.ics'));
     $('main').append(details);
     if (event.venue && event.address) {
       $('head').append(jsonLd({'@context':'https://schema.org','@type':'Event',name:event.title,

@@ -3,7 +3,7 @@ const scope = new URL('.', import.meta.url);
 const pathInSite = '/' + location.pathname.slice(scope.pathname.length);
 if (document.querySelector('#push-control')) import('./push.mjs');
 if (/^\/(?:en\/|tr\/)?veranstaltungen\/(?:archiv\/)?$/.test(pathInSite)||
-    document.querySelector('[data-legacy-detail],[data-home-events],[data-project-detail],[data-project-card]')) import('./public-events.mjs');
+    document.querySelector('[data-legacy-detail],[data-cms-event],[data-home-events],[data-project-detail],[data-project-card]')) import('./public-events.mjs');
 if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js',scope)).catch(()=>{}));
 const nav = document.getElementById('navigation');
 const wide = matchMedia('(min-width: 55rem)');

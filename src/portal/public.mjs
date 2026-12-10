@@ -10,7 +10,8 @@ const scope=new URL('.',import.meta.url).pathname.replace(/\/$/,'');
 const base=scope+(lang==='de'?'':'/'+lang)+'/veranstaltungen/';
 const eventsPage=location.pathname===base;
 const archive=location.pathname===base+'archiv/';
-const slug=eventsPage?new URLSearchParams(location.search).get('event'):null;
+const cmsSlug=document.querySelector('[data-cms-event]')?.dataset.cmsEvent;
+const slug=cmsSlug||(eventsPage?new URLSearchParams(location.search).get('event'):null);
 const home=document.querySelector('[data-home-events]');
 const root=home||((eventsPage||archive)?document.querySelector('[data-filter]'):null);
 const originalPhotos=new Map([...root?.querySelectorAll('[data-legacy]')||[]].map(card=>[
@@ -33,17 +34,17 @@ async function load(){
    return;
   }
   document.title=event.title+' | KALEM e.V.';
-  document.querySelector('[rel="canonical"]').href=location.origin+base+'?event='+encodeURIComponent(event.slug);
-  if(slug)for(const a of document.querySelectorAll('.language-picker a'))a.search=new URLSearchParams({event:slug});
+  if(!cmsSlug)document.querySelector('[rel="canonical"]').href=location.origin+base+'?event='+encodeURIComponent(event.slug);
+  if(slug&&!cmsSlug)for(const a of document.querySelectorAll('.language-picker a'))a.search=new URLSearchParams({event:slug});
   const actions=el('div',null,{class:'actions'});
-  if(event.status==='published'&&!past(event)){
+  if(event.start_date){
    const file=calendar({
     id:event.id,slug:event.slug,title:event.title,description:event.description||event.summary||'',
     startDate:event.start_date,startTime:event.start_time?.slice(0,5),endDate:event.end_date,
     endTime:event.end_time?.slice(0,5),venue:event.venue,address:event.address,
-    directLink:base+'?event='+encodeURIComponent(event.slug)
+    directLink:cmsSlug?location.pathname:base+'?event='+encodeURIComponent(event.slug)
    },location.origin);
-   const download=el('button',word('Kalenderdatei herunterladen','Download calendar file','Takvim dosyasını indir'),{type:'button'});
+   const download=el('button',word('Zum Kalender hinzufügen','Add to calendar','Takvime ekle'),{type:'button'});
    download.addEventListener('click',()=>{
     const href=URL.createObjectURL(new Blob([file],{type:'text/calendar;charset=utf-8'}));
     const link=el('a',null,{href,download:event.slug+'.ics'});
@@ -111,7 +112,7 @@ async function refresh(){
  loading=true;
  try{await load();}
  catch{
-  if(slug&&lastDetail===undefined)main.replaceChildren(el('p',word('Die Veranstaltung konnte nicht geladen werden.','Unable to load event.','Etkinlik yüklenemedi.'),{class:'shell'}));
+  if(slug&&!cmsSlug&&lastDetail===undefined)main.replaceChildren(el('p',word('Die Veranstaltung konnte nicht geladen werden.','Unable to load event.','Etkinlik yüklenemedi.'),{class:'shell'}));
  }finally{loading=false;}
 }
 if(root||slug||legacyId){
