@@ -28,8 +28,8 @@ export function coverEditor() {
  const crop=el('div',null,{class:'cover-options',hidden:''});
  const x=field(crop,'Ausschnitt horizontal','input',{type:'range',min:0,max:100,value:50});
  const y=field(crop,'Ausschnitt vertikal','input',{type:'range',min:0,max:100,value:50});
- const title=field(crop,'Bildtitel für das Titelbild','input',{type:'text',maxlength:160});
- const description=field(crop,'Bildbeschreibung für das Titelbild','textarea',{maxlength:2000});
+ const title=field(crop,'Bildtitel für das Titelbild (optional)','input',{type:'text',maxlength:160});
+ const description=field(crop,'Bildbeschreibung für das Titelbild (optional)','textarea',{maxlength:2000});
  const alt=field(crop,'Alternativtext für das Titelbild (optional)','input',{type:'text',maxlength:1000});
  panel.append(crop);
  const undo=el('button','Bildauswahl entfernen',{type:'button',hidden:''});
@@ -73,7 +73,6 @@ export function coverEditor() {
    if(request!==pending){decoded.close();return;}
    bitmap=decoded;selected=file;
    frame.hidden=false;current.hidden=true;canvas.hidden=false;crop.hidden=false;
-   title.required=description.required=true;
    picker.setCustomValidity('');
    feedback.textContent=`Vorschau 16:9 · Original: ${bitmap.width} × ${bitmap.height} Pixel`;
    draw();
@@ -95,7 +94,6 @@ export function coverEditor() {
   async payload() {
    if(!selected)return;
    const imageTitle=title.value.trim(),imageDescription=description.value.trim();
-   if(!imageTitle||!imageDescription)throw Error('Bitte Bildtitel und Bildbeschreibung ausfüllen.');
    const file=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.9));
    if(!file||file.type!=='image/webp')throw Error('Das Titelbild konnte nicht als WebP gespeichert werden.');
    return {file,title:imageTitle,description:imageDescription,alt:alt.value.trim()};

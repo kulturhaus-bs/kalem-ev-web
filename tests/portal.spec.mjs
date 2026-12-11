@@ -20,9 +20,11 @@ test('Entfernte Termine werden in Website und App nach dem Laden ausgeblendet',a
  }
 });
 test('Öffentlicher Direktaufruf auf Pages zeigt den angefragten Datensatz',async({page})=>{
- await page.route(api+'/**',r=>r.fulfill({json:event}));
+ const channel='https://whatsapp.com/channel/0029VbACQQT05MUhsqski038';
+ await page.route(api+'/**',r=>r.fulfill({json:{...event,registration_url:channel}}));
  await page.goto('/veranstaltungen/?event=vereinsabend');await expect(page.getByRole('heading',{level:1})).toHaveText(event.title);
  await expect(page.getByText(event.summary)).toBeVisible();
+ await expect(page.getByRole('link',{name:'Zum WhatsApp-Kanal'})).toHaveAttribute('href',channel);
  await expect(page.locator('.language-picker a[lang="tr"]')).toHaveAttribute('href',/event=vereinsabend/);
 });
 test('Projektänderungen erscheinen auf Website und App',async({page})=>{
@@ -39,7 +41,7 @@ test('Projektänderungen erscheinen auf Website und App',async({page})=>{
   await expect(page.getByRole('link',{name:project.title,exact:true})).toBeVisible();
  }
 });
-test('Veranstaltungsbeschreibung steht oben und das bestehende Fotoalbum bleibt am Ende',async({page})=>{
+test('Veranstaltungsbilder stehen im Beitrag und der Termin lässt sich hinzufügen',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  const archive={...event,slug:'iftar-abend',legacy_id:'iftar-abend-2026-02-27',description:'Ausführliche Beschreibung.'};
  await page.route(api+'/rest/v1/events?*',r=>r.fulfill({json:archive}));
@@ -48,7 +50,8 @@ test('Veranstaltungsbeschreibung steht oben und das bestehende Fotoalbum bleibt 
   await expect(page.getByRole('heading',{level:1})).toHaveText(archive.title);
   await expect(page.getByText(archive.description)).toBeVisible();
   await expect(page.getByRole('heading',{name:'Programm',exact:true})).toBeVisible();
-  await expect(page.locator('main article > :last-child')).toHaveAttribute('data-event-album','');
+  await expect(page.locator('main article [data-event-album] + dl')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Zum Kalender hinzufügen'})).toBeVisible();
   await expect(page.locator('[data-event-album] img').first()).toBeVisible();
   await expect(page.getByRole('button',{name:'Fotoalbum',exact:true})).toHaveCount(0);
   await expect(page.getByRole('link',{name:/Fotoalbum|Weitere Veranstaltungsinfos/})).toHaveCount(0);
@@ -96,9 +99,12 @@ test('Redakteur meldet sich an, speichert einen Entwurf und meldet sich ab',asyn
  await page.getByLabel('Ansicht').selectOption('cards');
  await expect(page.locator('article .admin-event-thumbnail')).toBeVisible();
  await page.getByRole('button',{name:'Veranstaltung erstellen'}).click();await page.getByLabel('Titel',{exact:true}).fill(event.title);
+ await page.getByLabel('Anmeldeweg').selectOption('whatsapp');
+ await expect(page.getByLabel('Anmeldelink',{exact:true})).toBeHidden();
  await page.getByLabel('Startdatum').fill(event.start_date);await page.getByRole('button',{name:'Vorschau'}).click();await expect(page.getByRole('heading',{name:event.title})).toBeVisible();
  await page.getByRole('button',{name:'Speichern',exact:true}).click();await expect(page.getByRole('heading',{name:'Veranstaltung bearbeiten'})).toBeVisible();
  expect(saved.status).toBe('draft');
+ expect(saved.registration_url).toBe('https://whatsapp.com/channel/0029VbACQQT05MUhsqski038');
  await page.getByRole('button',{name:'Medien bearbeiten'}).click();
  const picker=page.getByLabel('Dateien auswählen oder hier ablegen');
  await picker.setInputFiles({name:'invalid.txt',mimeType:'text/plain',buffer:Buffer.from('Test')});

@@ -1,5 +1,6 @@
 import {db,el,result,past,renderEvent,isImportedPhoto} from './shared.mjs';
 import {coverEditor} from './cover-editor.mjs';
+import {isWhatsAppRegistration,whatsappChannel} from './event-registration.mjs';
 import {isSupersededEventMedia,matchAlbumPhotos,savedAlbum} from './event-album.mjs';
 import {projectMedia,projectPhotoSource,projectPhotoUrls} from './project-photos.mjs';
 const main=document.querySelector('main'),nav=document.querySelector('#admin-nav'),notice=document.querySelector('#notice');
@@ -36,7 +37,13 @@ function edit(row={}){
  let current=row;
  const cover=coverEditor();
  cleanupView=()=>cover.dispose();
- const values=()=>{const data=Object.fromEntries(new FormData(f));for(const [,key,type] of fields)if(['time','date'].includes(type)&&!data[key])data[key]=null;return data;};
+ const values=()=>{
+  const data=Object.fromEntries(new FormData(f));
+  delete data.registration_method;
+  if(registrationMethod.value==='whatsapp')data.registration_url=whatsappChannel;
+  for(const [,key,type] of fields)if(['time','date'].includes(type)&&!data[key])data[key]=null;
+  return data;
+ };
  const f=form(async()=>{const data=values();
   const artwork=await cover.payload();
   const deferPublish=artwork&&data.status==='published'&&current.status!=='published';
@@ -65,7 +72,18 @@ function edit(row={}){
    if(cover.panel.isConnected)cover.showCurrent(signedUrl,media);
   }catch{ /* A cover can still be selected if the previous thumbnail is unavailable. */ }
  })();
- for(const [label,key,type] of fields){const field=input(f,label,key,type,row[key]);field.required=['title','start_date'].includes(key);}
+ let registrationMethod;
+ for(const [label,key,type] of fields){
+  if(key==='registration_url'){
+   registrationMethod=input(f,'Anmeldeweg','registration_method','select',isWhatsAppRegistration(row[key])?'whatsapp':'link',
+    [['link','Eigener Anmeldelink oder keine Anmeldung'],['whatsapp','WhatsApp-Kanal von KALEM']]);
+  }
+  const field=input(f,label,key,type,key==='registration_url'&&isWhatsAppRegistration(row[key])?'':row[key]);field.required=['title','start_date'].includes(key);
+  if(key==='registration_url'){
+   const update=()=>{field.disabled=field.parentElement.hidden=registrationMethod.value==='whatsapp';};
+   registrationMethod.addEventListener('change',update);update();
+  }
+ }
  input(f,'Status','status','select',row.status||'draft',statuses);submit(f,'Speichern');
  const preview=el('section');main.append(f,button('Vorschau',async()=>{if(!f.reportValidity())return;preview.replaceChildren();const media=current.id?await result(db.from('event_media').select('*').eq('event_id',current.id)):[];await renderEvent(preview,values(),media);preview.scrollIntoView();}),preview);
  if(row.id)main.append(button('Medien bearbeiten',()=>mediaView(row)));

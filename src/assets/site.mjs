@@ -1,9 +1,21 @@
 const menu = document.querySelector('.menu');
 const scope = new URL('.', import.meta.url);
 const pathInSite = '/' + location.pathname.slice(scope.pathname.length);
+if (/\/(?:veranstaltungen|iftar-anmeldung-2027)\//.test(pathInSite)) {
+  const berlinTime=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',dateStyle:'short',timeStyle:'medium',hourCycle:'h23'});
+  const hideExpiredCalendarActions=()=>{
+    const now=berlinTime.format(new Date()).replace(' ','T');
+    for (const action of document.querySelectorAll('[data-calendar-until]')) {
+      if(now>=action.dataset.calendarUntil)action.hidden=true;
+    }
+  };
+  hideExpiredCalendarActions();
+  setInterval(hideExpiredCalendarActions,1000);
+  document.addEventListener('visibilitychange',hideExpiredCalendarActions);
+}
 if (document.querySelector('#push-control')) import('./push.mjs');
 if (/^\/(?:en\/|tr\/)?veranstaltungen\/(?:archiv\/)?$/.test(pathInSite)||
-    document.querySelector('[data-legacy-detail],[data-home-events],[data-project-detail],[data-project-card]')) import('./public-events.mjs');
+    document.querySelector('[data-legacy-detail],[data-cms-event],[data-home-events],[data-project-detail],[data-project-card]')) import('./public-events.mjs');
 if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js',scope)).catch(()=>{}));
 const nav = document.getElementById('navigation');
 const wide = matchMedia('(min-width: 55rem)');

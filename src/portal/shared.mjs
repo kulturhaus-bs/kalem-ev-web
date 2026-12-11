@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import {isSupersededEventMedia,matchAlbumPhotos} from './event-album.mjs';
+import {isWhatsAppRegistration} from './event-registration.mjs';
 export const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:location.pathname==='/admin/',storage:sessionStorage,detectSessionInUrl:location.pathname==='/admin/',storageKey:location.pathname==='/admin/'?'kalem-staff':'kalem-public'}});
 export function el(tag,text,attrs={}) {
  const node=document.createElement(tag);
@@ -59,6 +60,10 @@ export async function renderEvent(root,row,media=[],lang='de',{actions,legacy}={
  root.append(el('h2',row.title));
  if(row.summary)root.append(el('p',row.summary,{class:'event-copy'}));
  if(row.description&&row.description.trim()!==row.summary?.trim())root.append(el('p',row.description,{class:'event-copy'}));
+ const gallery=el('div',null,{class:'photo-grid','data-gallery':''});
+ const inline=el('div',null,{class:'event-inline','data-event-album':''});
+ inline.append(gallery);
+ root.append(inline);
  const facts=el('dl',null,{class:'facts'});
  for(const [name,value] of [
   [label('Datum','Date','Tarih'),eventDate(row,lang)],
@@ -71,7 +76,9 @@ export async function renderEvent(root,row,media=[],lang='de',{actions,legacy}={
  if(facts.childElementCount)root.append(facts);
  const now=berlinNow();
  if(row.status==='published'&&!past(row,now)&&(!row.deadline||row.deadline+'T'+(row.deadline_time||'23:59:59')>=now)&&safeUrl(row.registration_url))
-  root.append(el('a',label('Zur Anmeldung','Register','Kayıt ol'),{href:safeUrl(row.registration_url),class:'button'}));
+  root.append(el('a',isWhatsAppRegistration(row.registration_url)?
+   label('Zum WhatsApp-Kanal','Open WhatsApp channel','WhatsApp kanalını aç'):
+   label('Zur Anmeldung','Register','Kayıt ol'),{href:safeUrl(row.registration_url),class:'button'}));
  root.append(...(legacy?.extras??[]));
  const unique=new Map((media??[]).map(item=>[item.path,item]));
  const ordered=[...unique.values()]
@@ -90,7 +97,6 @@ export async function renderEvent(root,row,media=[],lang='de',{actions,legacy}={
   if(item.description)root.append(el('p',item.description,{class:'event-copy'}));
  }
  if(actions)root.append(actions);
- const gallery=el('div',null,{class:'photo-grid','data-gallery':''});
  const cover=ordered.find(item=>item.kind==='cover'&&urls.has(item.path));
  if(cover)gallery.append(eventPhoto(cover,label('Veranstaltungsbild','Event photo','Etkinlik görseli'),urls.get(cover.path)));
  const photos=ordered.filter(item=>item.kind==='gallery'&&urls.has(item.path));
@@ -98,9 +104,5 @@ export async function renderEvent(root,row,media=[],lang='de',{actions,legacy}={
  const collages=new Set();
  const duplicates=await matchAlbumPhotos(legacy?.photos??[],photos.map(item=>urls.get(item.path)),collages);
  photos.filter(item=>!duplicates.has(urls.get(item.path))&&!collages.has(urls.get(item.path))).forEach((item,index)=>gallery.append(eventPhoto(item,label('Foto','Photo','Fotoğraf')+' '+(index+1),urls.get(item.path))));
- if(gallery.childElementCount){
-  const album=el('section',null,{'data-event-album':''});
-  album.append(el('h2',label('Fotoalbum','Photo album','Fotoğraf albümü')),gallery);
-  root.append(album);
- }
+ if(!gallery.childElementCount)inline.remove();
 }

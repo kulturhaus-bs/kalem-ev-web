@@ -1,6 +1,7 @@
 import { membership, donations } from './membership.mjs';
 import { buildPortal } from './portal-build.mjs';
 import { publishedEvents } from './public-events.mjs';
+import { isWhatsAppRegistration } from '../src/portal/event-registration.mjs';
 import { buildEventCovers } from './event-covers.mjs';
 import { coverLogo, eventCoverPhoto } from '../src/portal/event-photos.mjs';
 import { languages, localize, localizedPath, missing } from './languages.mjs';
@@ -8,7 +9,7 @@ import { readFile as read, writeFile, readdir, mkdir, rm, copyFile } from 'node:
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
-import { berlinClock, calendar, eventUrl, sortEvents, classify, registrationOpen, validateEvents } from './events.mjs';
+import { berlinClock, calendar, calendarCutoff, eventUrl, sortEvents, classify, registrationOpen, validateEvents } from './events.mjs';
 import { buildAssets, checkAsset, images, copyFlyer } from './assets.mjs';
 import { layout, escape as e, link, image, contact, legal, socialLinks } from './layout.mjs';
 
@@ -36,8 +37,6 @@ await rm('dist',{recursive:true,force:true});
 await buildAssets(allImages);
 const eventCovers=await buildEventCovers(allEvents.filter(event=>!event.directLink));
 await copyFile('googlef89358da9d166450.html','dist/googlef89358da9d166450.html');
-await mkdir('dist/downloads',{recursive:true});
-await copyFile('src/downloads/mitgliedsantrag-kalem.docx','dist/downloads/mitgliedsantrag-kalem.docx');
 
 const date = value => new Intl.DateTimeFormat('de-DE',{dateStyle:'long',timeZone:'UTC'}).format(new Date(value));
 const description = value => value.length > 155 ? value.slice(0,152).replace(/\s+\S*$/,'')+'…' : value;
@@ -151,16 +150,15 @@ page(archive,'Veranstaltungsarchiv','Vergangene Veranstaltungen von KALEM e.V. n
   {crumbs:eventCrumbs});
 for (const event of allEvents) {
   const url = eventUrl(event);
+  const calendarUntil=calendarCutoff(event.startDate,event.endDate,event.endTime);
   const eventPartners = partners.filter(p=>p.events?.includes(event.id));
   const open = registrationOpen(event,now);
-  const upcomingEvent = classify(event,now)==='upcoming';
-  const actions = (open?'<div id="anmeldung">'+button(event.registrationUrl,new URL(event.registrationUrl).hostname === 'docs.google.com' ? 'Bei Google Forms anmelden' : 'Jetzt anmelden')+
-    '<p>Beim Öffnen des externen Formulars werden Verbindungsdaten an den Anbieter übertragen. '+link('/datenschutz/','Datenschutzhinweise')+'</p></div>':
+  const viaWhatsApp=isWhatsAppRegistration(event.registrationUrl);
+  const actions = (open?'<div id="anmeldung">'+button(event.registrationUrl,viaWhatsApp?'Zum WhatsApp-Kanal':new URL(event.registrationUrl).hostname === 'docs.google.com' ? 'Bei Google Forms anmelden' : 'Jetzt anmelden')+
+    '<p>'+(viaWhatsApp?'Der Link öffnet den WhatsApp-Kanal des Vereins.':'Beim Öffnen des externen Formulars werden Verbindungsdaten an den Anbieter übertragen.')+' '+link('/datenschutz/','Datenschutzhinweise')+'</p></div>':
     event.registrationUrl?'<p id="anmeldung">Die Anmeldung ist geschlossen.</p>':'');
-  if (event.calendar && upcomingEvent) {
-    await mkdir('dist'+url,{recursive:true});
-    await writeFile('dist'+url+'termin.ics',calendar(event,site.domain));
-  }
+  await mkdir('dist'+url,{recursive:true});
+  await writeFile('dist'+url+'termin.ics',calendar(event,site.domain));
   const flyer = await copyFlyer(event.flyer);
   const hasIndividualPhotos = (event.gallery??[]).some(file=>file.startsWith('images/veranstaltungen/'));
   const isAlbumPhoto = file => !hasIndividualPhotos || !file.startsWith('images/vereinschronik/');
@@ -172,8 +170,12 @@ for (const event of allEvents) {
     album.unshift({file:event.image,alt:event.imageAlt||event.title,caption:event.subtitle});
   const cover = !event.directLink&&!eventCoverPhoto(event)
     ? '<div data-event-extra>'+image(event.id,'',{sizes:'720px'})+'</div>' : '';
+  const inlinePhotos=album.length?'<div class="event-inline" data-event-album>'+
+    gallery(album.map(p=>p.file),event.title,album.map(p=>p.alt),album.map(p=>p.caption),'event',event.image)+'</div>':'';
+  const flyerVisual=event.flyerImage?'<div class="event-flyer" data-event-extra data-gallery><a data-photo href="'+images.get(event.flyerImage).variants.at(-1).url+'">'+
+    image(event.flyerImage,event.subtitle??event.title,{priority:true,sizes:'(max-width: 600px) 100vw, 34rem'})+'</a></div>':'';
   const content = lead(event.title,event.subtitle)+body(prose(cover+
-    (eventState(event)?'<p class="notice">'+e(eventState(event))+'</p>':'')+paragraphs(event.description.split(/\n\s*\n/))+
+    (eventState(event)?'<p class="notice">'+e(eventState(event))+'</p>':'')+paragraphs(event.description.split(/\n\s*\n/))+flyerVisual+inlinePhotos+
     '<dl class="facts">'+meta('Datum',eventDates(event))+meta('Ort',event.venue)+meta('Adresse',event.address)+
     meta('Zielgruppe',event.audience)+meta('Teilnahmegebühr',event.fee)+meta('Veranstalter',event.organizer)+
     meta('Teilnehmende',event.attendance)+meta('Anmeldeschluss',event.registrationDeadline?date(event.registrationDeadline)+(event.registrationDeadlineTime?' · '+event.registrationDeadlineTime+' Uhr':''):'')+
@@ -181,18 +183,15 @@ for (const event of allEvents) {
     (event.program?.length?'<section data-event-extra><h2>Programm</h2><ul>'+event.program.map(item=>'<li>'+e(item)+'</li>').join('')+'</ul></section>':'')+
     (event.report?'<section data-event-extra><h2 id="bericht">Veranstaltungsbericht</h2>'+paragraphs(event.report.split(/\n\s*\n/))+'</section>':'')+
     (flyer?'<p data-event-extra>'+link(flyer,'Veranstaltungsflyer öffnen')+'</p>':'')+actions+
-    (event.flyerImage?'<div class="event-flyer" data-event-extra data-gallery><a data-photo href="'+images.get(event.flyerImage).variants.at(-1).url+'">'+
-      image(event.flyerImage,event.subtitle??event.title,{sizes:'(max-width: 600px) 100vw, 34rem'})+'</a></div>':'')+
-    (event.calendar&&upcomingEvent?'<p>'+link(url+'termin.ics','Kalenderdatei herunterladen')+'</p>':'')+
     (event.contact?'<section data-event-extra><h2>Kontakt</h2>'+contact(site)+'</section>':'')+
     (event.website?'<p data-event-extra>'+link(event.website,'Weitere Informationen')+'</p>':'')+
-    '<div class="actions"><button type="button" data-share hidden>Veranstaltung teilen</button><output data-share-status aria-live="polite"></output>'+
+    '<div class="actions">'+(now+':00'<calendarUntil?'<a class="button" href="'+e(url+'termin.ics')+'" data-calendar-until="'+e(calendarUntil)+'">Zum Kalender hinzufügen</a>':'')+
+    '<button type="button" data-share hidden>Veranstaltung teilen</button><output data-share-status aria-live="polite"></output>'+
     link('/veranstaltungen/','Zur Veranstaltungsübersicht')+'</div>'))+
     ['Sponsor','Förderer','Veranstaltungspartner','Kooperationspartner'].map(category=>{
       const group = eventPartners.filter(p=>p.category===category&&p.visible!==false);
       return group.length?'<div data-event-extra>'+section({Sponsor:'Sponsoren',Förderer:'Förderer',Veranstaltungspartner:'Veranstaltungspartner',Kooperationspartner:'Kooperationspartner'}[category],sponsors(group),'tinted')+'</div>':'';
-    }).join('')+(album.length?body(prose('<section data-event-album><h2>Fotoalbum</h2>'+
-      gallery(album.map(p=>p.file),event.title,album.map(p=>p.alt),album.map(p=>p.caption),'event',event.image)+'</section>')):'');
+    }).join('');
   const schema = !event.directLink && event.venue && event.address && event.status!=='verschoben' ? [{ '@context':'https://schema.org','@type':'Event',
     name:event.title,description:event.description,url:site.domain+url,startDate:event.startDate+(event.startTime?'T'+event.startTime+':00':''),
     ...(event.endDate||event.endTime?{endDate:(event.endDate??event.startDate)+(event.endTime?'T'+event.endTime+':00':'')}:{}),
@@ -223,11 +222,11 @@ for (const p of projects) {
 }
 page('/partner/','Kooperationspartner','Die Kooperationspartner von KALEM e.V. in Gifhorn.',
   lead('Kooperationspartner')+body(sponsors(publicPartners))+section('Kooperation anfragen',prose('<p>Sie möchten eine Veranstaltung unterstützen oder eine gemeinsame Idee entwickeln?</p>'+button('/kontakt/','Kontakt aufnehmen')),'tinted'));
-page('/mitgliedsantrag/','Mitgliedsantrag','Mitgliedschaft bei KALEM e.V. schriftlich beantragen.',lead('Mitgliedsantrag')+body(prose(membership(site))));
+page('/mitgliedsantrag/','Mitgliedsantrag','Mitgliedschaft bei KALEM e.V. online beantragen.',lead('Mitgliedsantrag')+body(prose(membership(site))));
 page('/spenden/','Spenden','KALEM e.V. in Gifhorn mit einer Spende unterstützen.',lead('Spenden')+body(prose(donations(donationSettings))));
 page('/mitmachen/','Mitmachen','Mitglied werden, ehrenamtlich mitarbeiten oder mit KALEM e.V. zusammenarbeiten.',
   lead('Mitmachen','Gestalten Sie das Vereinsleben mit.')+body(prose('<h2>Mitglied werden</h2>'+
-    '<p>Wer die Ziele des Vereins unterstützt, kann einen schriftlichen Antrag an den Vorstand richten. Über die Aufnahme entscheidet der Vorstand.</p>'+
+    '<p>Wer die Ziele des Vereins unterstützt, kann online einen Mitgliedsantrag stellen. Über die Aufnahme entscheidet der Vorstand.</p>'+
     '<p>'+link('/satzung/#abschnitt-5','Regelungen zur Mitgliedschaft')+' · '+button('/mitgliedsantrag/','Mitgliedsantrag ausfüllen')+'</p>'+
     '<h2>Ehrenamtlich engagieren</h2><p>Sie können sich bei Veranstaltungen, Bildungsangeboten und Projekten einbringen. Schreiben Sie uns, welche Aufgaben Sie interessieren.</p>'+
     '<h2>Verein unterstützen</h2><p>Für Kooperationen oder Unterstützung bei einer Veranstaltung sprechen Sie uns gerne an.</p>'+button('/kontakt/','Kontakt aufnehmen')+' · '+link('/spenden/','Für KALEM e.V. spenden'))));
@@ -254,7 +253,14 @@ if (cmsPrimary) {
     const path = '/veranstaltungen/'+event.slug+'/';
     if (pages.some(item=>item.path===path)) continue;
     cmsRoutes[event.slug]=path;
-    page(path,'Veranstaltungen','Veranstaltungen',lead('Veranstaltungen'),{cmsEvent:event,image:coverLogo});
+    await mkdir('dist'+path,{recursive:true});
+    await writeFile('dist'+path+'termin.ics',calendar({
+      id:event.id,slug:event.slug,title:event.title,description:event.description||event.summary||'',
+      startDate:event.start_date,startTime:event.start_time?.slice(0,5),endDate:event.end_date,
+      endTime:event.end_time?.slice(0,5),venue:event.venue,address:event.address,directLink:path
+    },site.domain));
+    const calendarUntil=calendarCutoff(event.start_date,event.end_date,event.end_time);
+    page(path,'Veranstaltungen','Veranstaltungen',lead('Veranstaltungen'),{cmsEvent:event,image:coverLogo,calendarUntil:now+':00'<calendarUntil?calendarUntil:null});
   }
 }
 const paths = new Set(pages.map(page=>page.path));
