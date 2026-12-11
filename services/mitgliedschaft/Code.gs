@@ -11,7 +11,7 @@ const PHONE_URL = '+491704622560';
 const ADDRESS = 'Im Heidland 11B, 38518 Gifhorn';
 const TERMS = 'Ich beantrage die Mitgliedschaft bei KALEM e.V. und erkenne die Vereinssatzung an. Der monatliche Mitgliedsbeitrag beträgt 10 Euro. Über die Aufnahme entscheidet der Vorstand.';
 const SIGNATURE = 'Mit der Eingabe meines vollständigen Namens unterschreibe ich diesen Antrag online.';
-const VERSION = '2026-12-11';
+const VERSION = '2026-12-11-sepa';
 
 function doGet() {
   const view = HtmlService.createTemplateFromFile('Form');
@@ -119,21 +119,20 @@ function applicationHtml_(number, rows, signer, date) {
 }
 function paymentRows_(input) {
   const rows=[];
-  if (input.payment==='request') {
-    const holder=String(input.accountHolder??'').trim();
-    const bank=String(input.bank??'').trim();
-    const iban=String(input.iban??'').replace(/\s/g,'').toUpperCase();
-    const bic=String(input.bic??'').replace(/\s/g,'').toUpperCase();
-    if ([holder,bank].some(value=>!value||value.length>120||/[\x00-\x1f]/.test(value))) {
-      throw Error('Bitte prüfen Sie Kontoinhaber und Bank.');
-    }
-    const digits=(iban.slice(4)+iban.slice(0,4)).replace(/[A-Z]/g,letter=>String(letter.charCodeAt(0)-55));
-    if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(iban) ||
-        [...digits].reduce((remainder,digit)=>(remainder*10+Number(digit))%97,0)!==1 ||
-        (iban.startsWith('DE')&&!/^DE[0-9]{20}$/.test(iban))) throw Error('Bitte prüfen Sie die IBAN.');
-    if (!/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic)) throw Error('Bitte prüfen Sie den BIC.');
-    rows.push(['Kontoinhaber',holder],['Bank',bank],['IBAN',iban.match(/.{1,4}/g).join(' ')],['BIC',bic]);
+  if (input.sepaRequested!==true) throw Error('Bitte bestätigen Sie die Anfrage für das SEPA-Lastschriftmandat.');
+  const holder=String(input.accountHolder??'').trim();
+  const bank=String(input.bank??'').trim();
+  const iban=String(input.iban??'').replace(/\s/g,'').toUpperCase();
+  const bic=String(input.bic??'').replace(/\s/g,'').toUpperCase();
+  if ([holder,bank].some(value=>!value||value.length>120||/[\x00-\x1f]/.test(value))) {
+    throw Error('Bitte prüfen Sie Kontoinhaber und Bank.');
   }
+  const digits=(iban.slice(4)+iban.slice(0,4)).replace(/[A-Z]/g,letter=>String(letter.charCodeAt(0)-55));
+  if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(iban) ||
+      [...digits].reduce((remainder,digit)=>(remainder*10+Number(digit))%97,0)!==1 ||
+      (iban.startsWith('DE')&&!/^DE[0-9]{20}$/.test(iban))) throw Error('Bitte prüfen Sie die IBAN.');
+  if (!/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic)) throw Error('Bitte prüfen Sie den BIC.');
+  rows.push(['Kontoinhaber',holder],['Bank',bank],['IBAN',iban.match(/.{1,4}/g).join(' ')],['BIC',bic]);
   const frequency=String(input.donationFrequency??'');
   if (frequency) {
     const frequencies=new Map([['once','einmalig'],['monthly','monatlich'],['yearly','jährlich']]);
@@ -156,7 +155,6 @@ function submitApplication(input) {
   });
   const clean = s => s.trim().replace(/\s+/g,' ').toLocaleLowerCase('de');
   if (clean(input.signed)!==clean(input.first+' '+input.last) || input.agree!==true) throw Error('Bitte bestätigen Sie den Antrag mit Ihrem vollständigen Namen.');
-  if (!['transfer','request'].includes(input.payment)) throw Error('Bitte wählen Sie eine Zahlungsart.');
   const paymentRows=paymentRows_(input);
   if (!/^[\da-f-]{36}$/i.test(input.id) || !/^[0-9]{6}$/.test(input.code)) throw Error('Bitte geben Sie den sechsstelligen Bestätigungscode ein.');
   return locked_(()=>{
@@ -182,7 +180,7 @@ function submitApplication(input) {
     }
     const [,signer]=rows.pop();
     rows.push(['Bestätigte E-Mail-Adresse',email],['Mitgliedsbeitrag','10,00 Euro monatlich'],
-      ['Zahlung',input.payment==='request'?'Bitte SEPA-Lastschriftmandat zusenden. Keine Einzugsermächtigung erteilt.':'Überweisung'],
+      ['Zahlung','SEPA-Lastschriftmandat angefordert. Das Mandat wird separat erteilt.'],
       ...paymentRows,['Spendenbescheinigung gewünscht',input.receipt?'Ja':'Nein']);
     const html=applicationHtml_(record.number,rows,signer,record.signedAt);
     const pdf=Utilities.newBlob(html,'text/html','Antrag.html').getAs(MimeType.PDF).setName(record.number+'-Mitgliedsantrag.pdf');

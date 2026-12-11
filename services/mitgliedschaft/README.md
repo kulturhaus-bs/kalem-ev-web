@@ -9,4 +9,4 @@ Der Formularservice gehört zum Google-Konto e.v.kalem@gmail.com. Er verwendet d
 
 Die Unterschrift besteht aus bewusst eingegebenem Namen, bestätigter Erklärung, E-Mail-Code, Zeitstempel, Textfassung und Antragsnummer. Die PDF enthält keine qualifizierte elektronische Signatur. Der Verein bewahrt die empfangenen Anträge nach seinen festgelegten Fristen auf. Codes laufen nach zehn Minuten ab. Skript-Cache und Versandquote sind begrenzt.
 
-Das Vereinsformular enthält keine Gläubiger-ID. Der Onlineantrag fragt deshalb nach dem Wunsch, ein separates SEPA-Mandat zu erhalten. Vor einem vollständigen elektronischen Einzugsverfahren Gläubiger-ID, bankseitige Akzeptanz und Mandatstext bestätigen lassen.
+Der Onlineantrag erfasst die Bankverbindung und setzt die bestätigte Anfrage für ein separates SEPA-Mandat voraus. Für die spätere direkte Online-Erteilung sind die Gläubiger-ID, die bankseitige Akzeptanz und der freigegebene Mandatstext erforderlich.
