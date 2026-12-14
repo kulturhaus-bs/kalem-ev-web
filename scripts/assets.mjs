@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import { mkdir, copyFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { basename, extname } from 'node:path';
 export const images = new Map();
 export function checkAsset(file) {
@@ -17,8 +18,10 @@ export async function buildAssets(files) {
     const { width, height } = meta.autoOrient ?? meta;
     const variants = await Promise.all([...new Set([Math.min(480,width),Math.min(960,width),Math.min(1600,width)])].map(async size => {
       const url = '/media/' + stem + '-' + size + '.webp';
-      await source.clone().resize({width:size}).webp({quality:82}).toFile('dist' + url);
-      return {url,size};
+      const bytes = await source.clone().resize({width:size}).webp({quality:82}).toBuffer();
+      await writeFile('dist' + url,bytes);
+      const revision = createHash('sha256').update(bytes).digest('hex').slice(0,12);
+      return {url:url+'?v='+revision,size};
     }));
     images.set(file,{width,height,variants});
   }));
